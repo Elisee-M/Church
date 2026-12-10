@@ -1,15 +1,8 @@
-﻿-- ============================================================
--- GENZURA - Consolidated Supabase/PostgreSQL migration
--- Generated for single-run execution in SQL editor
--- Includes all versioned migrations in order
--- ============================================================
+-- Consolidated Genzura schema.
+-- Generated from supabase/migrations in filename order. Do not edit by hand.
+-- Regenerate after adding or changing a migration.
 
-
--- ============================================================
--- SOURCE: 20261113070000_core_organization_and_property.sql
--- ============================================================
-
-
+-- ===== 20261113070000_core_organization_and_property.sql =====
 -- Core extensions, organization, and property schema
 
 create extension if not exists pgcrypto;
@@ -117,13 +110,7 @@ create trigger set_spaces_updated_at before update on public.spaces
 for each row execute function public.set_updated_at();
 
 
-
-
--- ============================================================
--- SOURCE: 20261113070500_profiles_roles_and_tenants.sql
--- ============================================================
-
-
+-- ===== 20261113070500_profiles_roles_and_tenants.sql =====
 -- Profiles, roles, and tenants
 
 do $$
@@ -226,13 +213,7 @@ create trigger set_tenants_updated_at before update on public.tenants
 for each row execute function public.set_updated_at();
 
 
-
-
--- ============================================================
--- SOURCE: 20261113071000_rental_agreements.sql
--- ============================================================
-
-
+-- ===== 20261113071000_rental_agreements.sql =====
 -- Rental agreements and agreement spaces
 
 create extension if not exists btree_gist;
@@ -276,7 +257,6 @@ create table if not exists public.agreement_spaces (
   agreement_id uuid not null references public.rental_agreements(id) on delete cascade,
   space_id uuid not null references public.spaces(id) on delete restrict,
   monthly_rent_amount numeric(14,2) not null check (monthly_rent_amount >= 0),
-  label text,
   start_date date not null,
   end_date date,
   created_at timestamptz not null default now(),
@@ -333,13 +313,7 @@ before insert or update on public.agreement_spaces
 for each row execute function public.check_agreement_space_overlap();
 
 
-
-
--- ============================================================
--- SOURCE: 20261113071500_invoices.sql
--- ============================================================
-
-
+-- ===== 20261113071500_invoices.sql =====
 -- Invoices and invoice items
 
 do $$
@@ -400,13 +374,7 @@ create index if not exists invoice_items_invoice_idx on public.invoice_items(inv
 create index if not exists invoice_items_space_idx on public.invoice_items(space_id);
 
 
-
-
--- ============================================================
--- SOURCE: 20261113072000_payments_receipts_ebm.sql
--- ============================================================
-
-
+-- ===== 20261113072000_payments_receipts_ebm.sql =====
 -- Payments, receipts, and EBM records
 
 do $$
@@ -497,13 +465,7 @@ create trigger set_ebm_records_updated_at before update on public.ebm_records
 for each row execute function public.set_updated_at();
 
 
-
-
--- ============================================================
--- SOURCE: 20261113072500_expenses_notifications_audit.sql
--- ============================================================
-
-
+-- ===== 20261113072500_expenses_notifications_audit.sql =====
 -- Expense categories, expenses, notifications, and audit logs
 
 create table if not exists public.expense_categories (
@@ -578,13 +540,7 @@ create index if not exists audit_logs_actor_idx on public.audit_logs(actor_user_
 create index if not exists audit_logs_entity_idx on public.audit_logs(entity_type, entity_id, created_at desc);
 
 
-
-
--- ============================================================
--- SOURCE: 20261113073000_security_helpers_and_rls.sql
--- ============================================================
-
-
+-- ===== 20261113073000_security_helpers_and_rls.sql =====
 -- Security helper functions and Row Level Security policies
 
 -- Helper: check if current user has a role in an organization
@@ -1033,13 +989,7 @@ with check (
 -- no update/delete policies (denied by default with RLS enabled)
 
 
-
-
--- ============================================================
--- SOURCE: 20261113073500_storage_buckets_and_policies.sql
--- ============================================================
-
-
+-- ===== 20261113073500_storage_buckets_and_policies.sql =====
 -- Private storage buckets and access policies
 
 -- Create buckets (private)
@@ -1144,13 +1094,7 @@ with check (
 );
 
 
-
-
--- ============================================================
--- SOURCE: 20261113074000_financial_functions_and_integrity.sql
--- ============================================================
-
-
+-- ===== 20261113074000_financial_functions_and_integrity.sql =====
 -- Financial integrity: invoice recalculation, payment application, corrections, and safeguards
 
 -- Recalculate invoice amounts from successful payments and items/penalty
@@ -1549,7 +1493,10 @@ begin
 
     insert into public.invoice_items (invoice_id, space_id, description, quantity, unit_price, total)
     select v_invoice_id, ags.space_id,
-           case when ags.label is not null and btrim(ags.label) <> '' then 'Monthly rent - ' || ags.label when sp.space_code is not null or sp.name is not null then 'Monthly rent - ' || coalesce(sp.space_code, '') || ' ' || coalesce(sp.name, '') else 'Monthly rent' end,
+           case when sp.space_code is not null or sp.name is not null
+             then 'Monthly rent - ' || coalesce(sp.space_code, '') || ' ' || coalesce(sp.name, '')
+             else 'Monthly rent'
+           end,
            1, ags.monthly_rent_amount, ags.monthly_rent_amount
     from public.agreement_spaces ags
     left join public.spaces sp on sp.id = ags.space_id
@@ -1572,13 +1519,7 @@ revoke all on function public.generate_monthly_invoices(uuid,date,date,date,inte
 grant execute on function public.generate_monthly_invoices(uuid,date,date,date,integer) to authenticated;
 
 
-
-
--- ============================================================
--- SOURCE: 20261113074500_organization_settings.sql
--- ============================================================
-
-
+-- ===== 20261113074500_organization_settings.sql =====
 -- Organization-level application settings
 
 create table if not exists public.organization_settings (
@@ -1624,13 +1565,30 @@ create policy "organization_settings_admin_delete" on public.organization_settin
 using (public.is_org_admin(organization_id));
 
 
+-- ===== 20261114000000_tenant_location.sql =====
+-- Add tenant location (building, floor, room number) support
 
+alter table public.tenants
+  add column if not exists building_id uuid references public.buildings(id) on delete set null,
+  add column if not exists floor_id uuid references public.floors(id) on delete set null,
+  add column if not exists room_number text;
 
+create index if not exists tenants_building_id_idx on public.tenants(building_id);
+create index if not exists tenants_floor_id_idx on public.tenants(floor_id);
 
--- ============================================================
--- SOURCE: 20261114002000_profiles_managed_role.sql
--- ============================================================
+-- ===== 20261114001000_backfill_building_floors.sql =====
+-- Backfill floor rows for buildings created before automatic floor creation
 
+insert into public.floors (building_id, name, floor_number, description)
+select b.id, 'Floor ' || g.n, g.n, null
+from public.buildings b
+cross join lateral generate_series(1, greatest(b.number_of_floors, 0)) as g(n)
+where not exists (
+  select 1 from public.floors f
+  where f.building_id = b.id and f.floor_number = g.n
+);
+
+-- ===== 20261114002000_profiles_managed_role.sql =====
 -- Store the UI/managed role assigned by administrators (supports roles not in app_role enum)
 alter table public.profiles
   add column if not exists managed_role text;
@@ -1648,12 +1606,1507 @@ where ur.user_id = p.id
   and p.managed_role is null;
 
 
-
--- ============================================================
--- SOURCE: 20261114003000_tenants_monthly_rent.sql
--- ============================================================
-
+-- ===== 20261114003000_tenants_monthly_rent.sql =====
 -- Add default monthly rent amount for tenants (used for agreements/invoicing defaults)
 alter table public.tenants
   add column if not exists monthly_rent numeric(14,2) check (monthly_rent is null or monthly_rent >= 0);
+
+
+-- ===== 20261114004000_agreement_spaces_nullable_space.sql =====
+-- Allow agreements without a pre-created space (rent is derived from the tenant)
+
+alter table public.agreement_spaces
+  alter column space_id drop not null;
+
+
+-- ===== 20261114005000_tenants_rooms_needed.sql =====
+-- Track how many rooms/units a tenant needs
+
+alter table public.tenants
+  add column if not exists rooms_needed integer not null default 1 check (rooms_needed >= 1);
+
+
+-- ===== 20261114006000_delete_tenant_cascade.sql =====
+create or replace function public.delete_tenant_cascade(p_tenant_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  delete from public.receipts
+  where payment_id in (select id from public.payments where tenant_id = p_tenant_id);
+
+  delete from public.ebm_records where tenant_id = p_tenant_id;
+  delete from public.payments where tenant_id = p_tenant_id;
+
+  delete from public.invoice_items
+  where invoice_id in (select id from public.invoices where tenant_id = p_tenant_id);
+  delete from public.invoices where tenant_id = p_tenant_id;
+
+  update public.spaces
+  set occupancy_status = 'vacant'
+  where id in (
+    select asp.space_id
+    from public.agreement_spaces asp
+    join public.rental_agreements ra on ra.id = asp.agreement_id
+    where ra.tenant_id = p_tenant_id and asp.space_id is not null
+  );
+
+  delete from public.agreement_spaces
+  where agreement_id in (select id from public.rental_agreements where tenant_id = p_tenant_id);
+
+  delete from public.rental_agreements where tenant_id = p_tenant_id;
+  delete from public.tenants where id = p_tenant_id;
+end;
+$$;
+
+grant execute on function public.delete_tenant_cascade(uuid) to authenticated;
+
+
+-- ===== 20261114007000_tenants_rooms_json.sql =====
+-- Store per-room floor and room number details for tenants
+
+alter table public.tenants
+  add column if not exists rooms jsonb;
+
+
+-- ===== 20261114008000_generate_invoices_per_tenant.sql =====
+-- Generate invoices for all tenants (bulk) or a single tenant.
+-- Also makes invoice numbering collision-safe by deriving the next sequence
+-- from existing invoice numbers instead of a row count (which breaks when
+-- invoices are deleted or generated in separate batches).
+
+drop function if exists public.generate_monthly_invoices(uuid, date, date, date, integer);
+
+create or replace function public.generate_monthly_invoices(
+  p_organization_id uuid,
+  p_period_start date,
+  p_period_end date,
+  p_issue_date date default current_date,
+  p_due_day integer default null,
+  p_tenant_id uuid default null
+) returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_agreement record;
+  v_invoice_id uuid;
+  v_count integer := 0;
+  v_subtotal numeric(14,2);
+  v_due date;
+  v_number text;
+  v_seq integer;
+  v_billing_day integer;
+begin
+  if p_period_end < p_period_start then
+    raise exception 'Billing period end must be on or after start.';
+  end if;
+
+  for v_agreement in
+    select ra.*
+    from public.rental_agreements ra
+    where ra.organization_id = p_organization_id
+      and ra.status in ('active','expiring')
+      and ra.start_date <= p_period_end
+      and ra.end_date >= p_period_start
+      and (p_tenant_id is null or ra.tenant_id = p_tenant_id)
+  loop
+    -- skip if invoice already exists for this agreement and period
+    if exists (
+      select 1 from public.invoices i
+      where i.tenant_id = v_agreement.tenant_id
+        and i.agreement_id = v_agreement.id
+        and i.billing_period_start = p_period_start
+        and i.billing_period_end = p_period_end
+    ) then
+      continue;
+    end if;
+
+    select coalesce(sum(ags.monthly_rent_amount), 0) into v_subtotal
+    from public.agreement_spaces ags
+    where ags.agreement_id = v_agreement.id
+      and ags.start_date <= p_period_end
+      and coalesce(ags.end_date, v_agreement.end_date) >= p_period_start;
+
+    if v_subtotal <= 0 then
+      continue;
+    end if;
+
+    v_billing_day := coalesce(p_due_day, v_agreement.payment_due_day, v_agreement.billing_day, 5);
+    v_billing_day := least(greatest(v_billing_day, 1), 28);
+    v_due := make_date(extract(year from p_period_start)::int, extract(month from p_period_start)::int, v_billing_day);
+    if v_due < p_issue_date then
+      v_due := p_issue_date;
+    end if;
+
+    -- generate invoice number per org/period sequence from the highest existing number
+    select coalesce(max(cast(right(invoice_number, 4) as integer)), 0) + 1 into v_seq
+    from public.invoices
+    where organization_id = p_organization_id
+      and billing_period_start = p_period_start
+      and billing_period_end = p_period_end
+      and invoice_number ~ '-[0-9]{4}$';
+    v_number := 'INV-' || to_char(p_period_start, 'YYYYMM') || '-' || lpad(v_seq::text, 4, '0');
+
+    insert into public.invoices (
+      organization_id, tenant_id, agreement_id, invoice_number, issue_date, due_date,
+      billing_period_start, billing_period_end, subtotal, penalty_amount, total_amount,
+      amount_paid, balance_due, status, created_by
+    ) values (
+      p_organization_id, v_agreement.tenant_id, v_agreement.id, v_number, p_issue_date, v_due,
+      p_period_start, p_period_end, v_subtotal, 0, v_subtotal,
+      0, v_subtotal, 'issued', auth.uid()
+    ) returning id into v_invoice_id;
+
+    insert into public.invoice_items (invoice_id, space_id, description, quantity, unit_price, total)
+    select v_invoice_id, ags.space_id,
+           case when sp.space_code is not null or sp.name is not null
+             then 'Monthly rent - ' || coalesce(sp.space_code, '') || ' ' || coalesce(sp.name, '')
+             else 'Monthly rent'
+           end,
+           1, ags.monthly_rent_amount, ags.monthly_rent_amount
+    from public.agreement_spaces ags
+    left join public.spaces sp on sp.id = ags.space_id
+    where ags.agreement_id = v_agreement.id
+      and ags.start_date <= p_period_end
+      and coalesce(ags.end_date, v_agreement.end_date) >= p_period_start;
+
+    perform public.recalculate_invoice(v_invoice_id);
+    perform public.log_audit('invoice_generated', 'invoice', v_invoice_id, null,
+      jsonb_build_object('agreement_id', v_agreement.id, 'period_start', p_period_start, 'period_end', p_period_end),
+      'Monthly invoice generation');
+    v_count := v_count + 1;
+  end loop;
+
+  return v_count;
+end;
+$$;
+
+grant execute on function public.generate_monthly_invoices(uuid, date, date, date, integer, uuid) to authenticated;
+
+
+-- ===== 20261114009000_agreement_space_labels.sql =====
+-- Track a human-readable label for each agreement rent line (room/unit).
+-- This lets a single invoice contain multiple line items, one per room,
+-- each with its own price.
+
+alter table public.agreement_spaces
+  add column if not exists label text;
+
+create or replace function public.generate_monthly_invoices(
+  p_organization_id uuid,
+  p_period_start date,
+  p_period_end date,
+  p_issue_date date default current_date,
+  p_due_day integer default null,
+  p_tenant_id uuid default null
+) returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_agreement record;
+  v_invoice_id uuid;
+  v_count integer := 0;
+  v_subtotal numeric(14,2);
+  v_due date;
+  v_number text;
+  v_seq integer;
+  v_billing_day integer;
+begin
+  if p_period_end < p_period_start then
+    raise exception 'Billing period end must be on or after start.';
+  end if;
+
+  for v_agreement in
+    select ra.*
+    from public.rental_agreements ra
+    where ra.organization_id = p_organization_id
+      and ra.status in ('active','expiring')
+      and ra.start_date <= p_period_end
+      and ra.end_date >= p_period_start
+      and (p_tenant_id is null or ra.tenant_id = p_tenant_id)
+  loop
+    -- skip if invoice already exists for this agreement and period
+    if exists (
+      select 1 from public.invoices i
+      where i.tenant_id = v_agreement.tenant_id
+        and i.agreement_id = v_agreement.id
+        and i.billing_period_start = p_period_start
+        and i.billing_period_end = p_period_end
+    ) then
+      continue;
+    end if;
+
+    select coalesce(sum(ags.monthly_rent_amount), 0) into v_subtotal
+    from public.agreement_spaces ags
+    where ags.agreement_id = v_agreement.id
+      and ags.start_date <= p_period_end
+      and coalesce(ags.end_date, v_agreement.end_date) >= p_period_start;
+
+    if v_subtotal <= 0 then
+      continue;
+    end if;
+
+    v_billing_day := coalesce(p_due_day, v_agreement.payment_due_day, v_agreement.billing_day, 5);
+    v_billing_day := least(greatest(v_billing_day, 1), 28);
+    v_due := make_date(extract(year from p_period_start)::int, extract(month from p_period_start)::int, v_billing_day);
+    if v_due < p_issue_date then
+      v_due := p_issue_date;
+    end if;
+
+    -- generate invoice number per org/period sequence from the highest existing number
+    select coalesce(max(cast(right(invoice_number, 4) as integer)), 0) + 1 into v_seq
+    from public.invoices
+    where organization_id = p_organization_id
+      and billing_period_start = p_period_start
+      and billing_period_end = p_period_end
+      and invoice_number ~ '-[0-9]{4}$';
+    v_number := 'INV-' || to_char(p_period_start, 'YYYYMM') || '-' || lpad(v_seq::text, 4, '0');
+
+    insert into public.invoices (
+      organization_id, tenant_id, agreement_id, invoice_number, issue_date, due_date,
+      billing_period_start, billing_period_end, subtotal, penalty_amount, total_amount,
+      amount_paid, balance_due, status, created_by
+    ) values (
+      p_organization_id, v_agreement.tenant_id, v_agreement.id, v_number, p_issue_date, v_due,
+      p_period_start, p_period_end, v_subtotal, 0, v_subtotal,
+      0, v_subtotal, 'issued', auth.uid()
+    ) returning id into v_invoice_id;
+
+    insert into public.invoice_items (invoice_id, space_id, description, quantity, unit_price, total)
+    select v_invoice_id, ags.space_id,
+           case
+             when ags.label is not null and btrim(ags.label) <> ''
+               then 'Monthly rent - ' || ags.label
+             when sp.space_code is not null or sp.name is not null
+               then 'Monthly rent - ' || coalesce(sp.space_code, '') || ' ' || coalesce(sp.name, '')
+             else 'Monthly rent'
+           end,
+           1, ags.monthly_rent_amount, ags.monthly_rent_amount
+    from public.agreement_spaces ags
+    left join public.spaces sp on sp.id = ags.space_id
+    where ags.agreement_id = v_agreement.id
+      and ags.start_date <= p_period_end
+      and coalesce(ags.end_date, v_agreement.end_date) >= p_period_start;
+
+    perform public.recalculate_invoice(v_invoice_id);
+    perform public.log_audit('invoice_generated', 'invoice', v_invoice_id, null,
+      jsonb_build_object('agreement_id', v_agreement.id, 'period_start', p_period_start, 'period_end', p_period_end),
+      'Monthly invoice generation');
+    v_count := v_count + 1;
+  end loop;
+
+  return v_count;
+end;
+$$;
+
+grant execute on function public.generate_monthly_invoices(uuid, date, date, date, integer, uuid) to authenticated;
+
+
+-- ===== 20261209000000_multi_organization.sql =====
+-- Multi-organization foundation
+--
+-- A single Supabase project hosts many organizations. A user may belong to
+-- several organizations with a different role in each one. This migration:
+--   1. allows one auth user to be linked to a tenant in multiple organizations
+--   2. makes profile visibility organization-aware
+--   3. attaches audit logs and notifications to an organization
+--   4. authorizes every mutating RPC against the record's organization
+--   5. revokes direct execution of internal helpers from anon/public
+
+-- ---------------------------------------------------------------------------
+-- Membership helper
+-- ---------------------------------------------------------------------------
+create or replace function public.is_org_member(p_org_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.user_roles ur
+    where ur.organization_id = p_org_id
+      and ur.user_id = auth.uid()
+  );
+$$;
+
+revoke all on function public.is_org_member(uuid) from public;
+grant execute on function public.is_org_member(uuid) to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Profiles: staff may only see users who share one of their organizations
+-- ---------------------------------------------------------------------------
+drop policy if exists "profiles_select_self_or_staff" on public.profiles;
+
+create policy "profiles_select_self_or_staff"
+on public.profiles for select to authenticated
+using (
+  id = auth.uid()
+  or exists (
+    select 1
+    from public.user_roles me
+    join public.user_roles them
+      on them.organization_id = me.organization_id
+    where me.user_id = auth.uid()
+      and me.role in ('admin', 'accountant')
+      and them.user_id = profiles.id
+  )
+);
+
+-- ---------------------------------------------------------------------------
+-- Tenants: one login may be a tenant in more than one organization
+-- ---------------------------------------------------------------------------
+do $$
+begin
+  if exists (
+    select 1
+    from pg_constraint
+    where conrelid = 'public.tenants'::regclass
+      and conname = 'tenants_linked_user_id_key'
+  ) then
+    alter table public.tenants drop constraint tenants_linked_user_id_key;
+  end if;
+end $$;
+
+create unique index if not exists tenants_org_linked_user_uidx
+  on public.tenants(organization_id, linked_user_id)
+  where linked_user_id is not null;
+
+-- ---------------------------------------------------------------------------
+-- Organization-aware audit logs and notifications
+-- ---------------------------------------------------------------------------
+alter table public.audit_logs
+  add column if not exists organization_id uuid references public.organizations(id) on delete cascade;
+
+alter table public.notifications
+  add column if not exists organization_id uuid references public.organizations(id) on delete cascade;
+
+create index if not exists audit_logs_org_idx on public.audit_logs(organization_id, created_at desc);
+create index if not exists notifications_org_idx on public.notifications(organization_id, created_at desc);
+
+-- Backfill audit history for the entity types the application logs today.
+update public.audit_logs a
+set organization_id = coalesce(
+  case a.entity_type
+    when 'invoice' then (select i.organization_id from public.invoices i where i.id = a.entity_id)
+    when 'payment' then (select p.organization_id from public.payments p where p.id = a.entity_id)
+    when 'tenant' then (select t.organization_id from public.tenants t where t.id = a.entity_id)
+    when 'agreement' then (select ra.organization_id from public.rental_agreements ra where ra.id = a.entity_id)
+    when 'rental_agreement' then (select ra.organization_id from public.rental_agreements ra where ra.id = a.entity_id)
+    when 'expense' then (select e.organization_id from public.expenses e where e.id = a.entity_id)
+    when 'building' then (select b.organization_id from public.buildings b where b.id = a.entity_id)
+    when 'space' then (select s.organization_id from public.spaces s where s.id = a.entity_id)
+    when 'ebm_record' then (select er.organization_id from public.ebm_records er where er.id = a.entity_id)
+    when 'receipt' then (
+      select p.organization_id
+      from public.receipts r
+      join public.payments p on p.id = r.payment_id
+      where r.id = a.entity_id
+    )
+    else null
+  end
+)
+where a.organization_id is null;
+
+drop policy if exists "audit_logs_select_staff" on public.audit_logs;
+create policy "audit_logs_select_staff"
+on public.audit_logs for select to authenticated
+using (organization_id is not null and public.is_org_staff(organization_id));
+
+drop policy if exists "audit_logs_insert_staff" on public.audit_logs;
+create policy "audit_logs_insert_staff"
+on public.audit_logs for insert to authenticated
+with check (organization_id is not null and public.is_org_staff(organization_id));
+
+-- ---------------------------------------------------------------------------
+-- Audit helper: derive the organization from the related entity
+-- ---------------------------------------------------------------------------
+create or replace function public.log_audit(
+  p_action text,
+  p_entity_type text,
+  p_entity_id uuid,
+  p_old jsonb default null,
+  p_new jsonb default null,
+  p_reason text default null
+) returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_id uuid;
+  v_org_id uuid;
+begin
+  v_org_id := case p_entity_type
+    when 'invoice' then (select i.organization_id from public.invoices i where i.id = p_entity_id)
+    when 'payment' then (select p.organization_id from public.payments p where p.id = p_entity_id)
+    when 'tenant' then (select t.organization_id from public.tenants t where t.id = p_entity_id)
+    when 'agreement' then (select ra.organization_id from public.rental_agreements ra where ra.id = p_entity_id)
+    when 'rental_agreement' then (select ra.organization_id from public.rental_agreements ra where ra.id = p_entity_id)
+    when 'expense' then (select e.organization_id from public.expenses e where e.id = p_entity_id)
+    when 'building' then (select b.organization_id from public.buildings b where b.id = p_entity_id)
+    when 'space' then (select s.organization_id from public.spaces s where s.id = p_entity_id)
+    when 'ebm_record' then (select er.organization_id from public.ebm_records er where er.id = p_entity_id)
+    when 'receipt' then (
+      select p.organization_id
+      from public.receipts r
+      join public.payments p on p.id = r.payment_id
+      where r.id = p_entity_id
+    )
+    else null
+  end;
+
+  insert into public.audit_logs (
+    organization_id, actor_user_id, action, entity_type, entity_id, old_values, new_values, reason
+  )
+  values (
+    v_org_id, auth.uid(), p_action, p_entity_type, p_entity_id, p_old, p_new, p_reason
+  )
+  returning id into v_id;
+
+  return v_id;
+end;
+$$;
+
+revoke all on function public.log_audit(text, text, uuid, jsonb, jsonb, text) from public;
+revoke all on function public.log_audit(text, text, uuid, jsonb, jsonb, text) from anon;
+grant execute on function public.log_audit(text, text, uuid, jsonb, jsonb, text) to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- delete_tenant_cascade: admin of the tenant's organization only
+-- ---------------------------------------------------------------------------
+create or replace function public.delete_tenant_cascade(p_tenant_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_org_id uuid;
+begin
+  select t.organization_id into v_org_id
+  from public.tenants t
+  where t.id = p_tenant_id;
+
+  if v_org_id is null then
+    raise exception 'Tenant not found.';
+  end if;
+
+  if not public.is_org_admin(v_org_id) then
+    raise exception 'Not authorized to delete tenants in this organization.';
+  end if;
+
+  delete from public.receipts
+  where payment_id in (select id from public.payments where tenant_id = p_tenant_id);
+
+  delete from public.ebm_records where tenant_id = p_tenant_id;
+  delete from public.payments where tenant_id = p_tenant_id;
+
+  delete from public.invoice_items
+  where invoice_id in (select id from public.invoices where tenant_id = p_tenant_id);
+  delete from public.invoices where tenant_id = p_tenant_id;
+
+  update public.spaces
+  set occupancy_status = 'vacant'
+  where id in (
+    select asp.space_id
+    from public.agreement_spaces asp
+    join public.rental_agreements ra on ra.id = asp.agreement_id
+    where ra.tenant_id = p_tenant_id and asp.space_id is not null
+  );
+
+  delete from public.agreement_spaces
+  where agreement_id in (select id from public.rental_agreements where tenant_id = p_tenant_id);
+
+  delete from public.rental_agreements where tenant_id = p_tenant_id;
+  delete from public.tenants where id = p_tenant_id;
+end;
+$$;
+
+revoke all on function public.delete_tenant_cascade(uuid) from public;
+revoke all on function public.delete_tenant_cascade(uuid) from anon;
+grant execute on function public.delete_tenant_cascade(uuid) to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- generate_monthly_invoices: staff of the target organization only
+-- ---------------------------------------------------------------------------
+create or replace function public.generate_monthly_invoices(
+  p_organization_id uuid,
+  p_period_start date,
+  p_period_end date,
+  p_issue_date date default current_date,
+  p_due_day integer default null,
+  p_tenant_id uuid default null
+) returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_agreement record;
+  v_invoice_id uuid;
+  v_count integer := 0;
+  v_subtotal numeric(14,2);
+  v_due date;
+  v_number text;
+  v_seq integer;
+  v_billing_day integer;
+begin
+  if p_period_end < p_period_start then
+    raise exception 'Billing period end must be on or after start.';
+  end if;
+
+  if not public.is_org_staff(p_organization_id) then
+    raise exception 'Not authorized to generate invoices for this organization.';
+  end if;
+
+  if p_tenant_id is not null and not exists (
+    select 1 from public.tenants t
+    where t.id = p_tenant_id and t.organization_id = p_organization_id
+  ) then
+    raise exception 'Tenant does not belong to the target organization.';
+  end if;
+
+  for v_agreement in
+    select ra.*
+    from public.rental_agreements ra
+    where ra.organization_id = p_organization_id
+      and ra.status in ('active','expiring')
+      and ra.start_date <= p_period_end
+      and ra.end_date >= p_period_start
+      and (p_tenant_id is null or ra.tenant_id = p_tenant_id)
+  loop
+    if exists (
+      select 1 from public.invoices i
+      where i.tenant_id = v_agreement.tenant_id
+        and i.agreement_id = v_agreement.id
+        and i.billing_period_start = p_period_start
+        and i.billing_period_end = p_period_end
+    ) then
+      continue;
+    end if;
+
+    select coalesce(sum(ags.monthly_rent_amount), 0) into v_subtotal
+    from public.agreement_spaces ags
+    where ags.agreement_id = v_agreement.id
+      and ags.start_date <= p_period_end
+      and coalesce(ags.end_date, v_agreement.end_date) >= p_period_start;
+
+    if v_subtotal <= 0 then
+      continue;
+    end if;
+
+    v_billing_day := coalesce(p_due_day, v_agreement.payment_due_day, v_agreement.billing_day, 5);
+    v_billing_day := least(greatest(v_billing_day, 1), 28);
+    v_due := make_date(extract(year from p_period_start)::int, extract(month from p_period_start)::int, v_billing_day);
+    if v_due < p_issue_date then
+      v_due := p_issue_date;
+    end if;
+
+    select coalesce(max(cast(right(invoice_number, 4) as integer)), 0) + 1 into v_seq
+    from public.invoices
+    where organization_id = p_organization_id
+      and billing_period_start = p_period_start
+      and billing_period_end = p_period_end
+      and invoice_number ~ '-[0-9]{4}$';
+    v_number := 'INV-' || to_char(p_period_start, 'YYYYMM') || '-' || lpad(v_seq::text, 4, '0');
+
+    insert into public.invoices (
+      organization_id, tenant_id, agreement_id, invoice_number, issue_date, due_date,
+      billing_period_start, billing_period_end, subtotal, penalty_amount, total_amount,
+      amount_paid, balance_due, status, created_by
+    ) values (
+      p_organization_id, v_agreement.tenant_id, v_agreement.id, v_number, p_issue_date, v_due,
+      p_period_start, p_period_end, v_subtotal, 0, v_subtotal,
+      0, v_subtotal, 'issued', auth.uid()
+    ) returning id into v_invoice_id;
+
+    insert into public.invoice_items (invoice_id, space_id, description, quantity, unit_price, total)
+    select v_invoice_id, ags.space_id,
+           case
+             when ags.label is not null and btrim(ags.label) <> ''
+               then 'Monthly rent - ' || ags.label
+             when sp.space_code is not null or sp.name is not null
+               then 'Monthly rent - ' || coalesce(sp.space_code, '') || ' ' || coalesce(sp.name, '')
+             else 'Monthly rent'
+           end,
+           1, ags.monthly_rent_amount, ags.monthly_rent_amount
+    from public.agreement_spaces ags
+    left join public.spaces sp on sp.id = ags.space_id
+    where ags.agreement_id = v_agreement.id
+      and ags.start_date <= p_period_end
+      and coalesce(ags.end_date, v_agreement.end_date) >= p_period_start;
+
+    perform public.recalculate_invoice(v_invoice_id);
+    perform public.log_audit('invoice_generated', 'invoice', v_invoice_id, null,
+      jsonb_build_object('agreement_id', v_agreement.id, 'period_start', p_period_start, 'period_end', p_period_end),
+      'Monthly invoice generation');
+    v_count := v_count + 1;
+  end loop;
+
+  return v_count;
+end;
+$$;
+
+revoke all on function public.generate_monthly_invoices(uuid, date, date, date, integer, uuid) from public;
+revoke all on function public.generate_monthly_invoices(uuid, date, date, date, integer, uuid) from anon;
+grant execute on function public.generate_monthly_invoices(uuid, date, date, date, integer, uuid) to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- verify_payment: staff of the payment's organization only
+-- ---------------------------------------------------------------------------
+create or replace function public.verify_payment(
+  p_payment_id uuid,
+  p_approve boolean,
+  p_reason text default null
+) returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_payment public.payments%rowtype;
+  v_actor uuid;
+begin
+  v_actor := auth.uid();
+
+  select * into v_payment from public.payments where id = p_payment_id for update;
+  if not found then
+    raise exception 'Payment not found.';
+  end if;
+
+  if not public.is_org_staff(v_payment.organization_id) then
+    raise exception 'Not authorized to verify payments in this organization.';
+  end if;
+
+  if p_approve then
+    if v_payment.payment_status not in ('pending','under_review') then
+      raise exception 'Only pending or under-review payments can be approved.';
+    end if;
+    update public.payments
+    set payment_status = 'successful',
+        verified_by = v_actor,
+        verified_at = now(),
+        payment_date = coalesce(payment_date, now()),
+        notes = case when p_reason is null or trim(p_reason) = '' then notes
+                     else coalesce(notes,'') || case when notes is null or notes = '' then '' else E'\n' end || trim(p_reason) end,
+        updated_at = now()
+    where id = p_payment_id;
+    perform public.log_audit('payment_verified', 'payment', p_payment_id, to_jsonb(v_payment),
+      jsonb_build_object('payment_status','successful','verified_by',v_actor), p_reason);
+  else
+    if v_payment.payment_status = 'successful' then
+      raise exception 'Successful payments must be corrected, not rejected.';
+    end if;
+    update public.payments
+    set payment_status = 'failed',
+        verified_by = v_actor,
+        verified_at = now(),
+        notes = case when p_reason is null or trim(p_reason) = '' then notes
+                     else coalesce(notes,'') || case when notes is null or notes = '' then '' else E'\n' end || 'Rejected: ' || trim(p_reason) end,
+        updated_at = now()
+    where id = p_payment_id;
+    perform public.log_audit('payment_rejected', 'payment', p_payment_id, to_jsonb(v_payment),
+      jsonb_build_object('payment_status','failed','verified_by',v_actor), p_reason);
+  end if;
+
+  perform public.recalculate_invoice(v_payment.invoice_id);
+end;
+$$;
+
+revoke all on function public.verify_payment(uuid, boolean, text) from public;
+revoke all on function public.verify_payment(uuid, boolean, text) from anon;
+grant execute on function public.verify_payment(uuid, boolean, text) to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- correct_payment: staff of the payment's organization only
+-- ---------------------------------------------------------------------------
+create or replace function public.correct_payment(
+  p_payment_id uuid,
+  p_reason text
+) returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_src public.payments%rowtype;
+  v_actor uuid;
+begin
+  if p_reason is null or length(trim(p_reason)) = 0 then
+    raise exception 'A reason is required for payment corrections.';
+  end if;
+
+  v_actor := auth.uid();
+
+  select * into v_src from public.payments where id = p_payment_id for update;
+  if not found then
+    raise exception 'Payment not found.';
+  end if;
+
+  if not public.is_org_staff(v_src.organization_id) then
+    raise exception 'Not authorized to correct payments in this organization.';
+  end if;
+
+  if v_src.payment_status <> 'successful' then
+    raise exception 'Only successful payments can be corrected.';
+  end if;
+
+  perform set_config('app.allow_payment_correction', 'on', true);
+  update public.payments
+  set payment_status = 'cancelled',
+      notes = coalesce(notes, '') || case when notes is null or notes = '' then '' else E'\n' end
+              || '[Correction ' || now()::text || '] ' || trim(p_reason),
+      updated_at = now()
+  where id = p_payment_id;
+  perform set_config('app.allow_payment_correction', 'off', true);
+
+  perform public.log_audit(
+    'payment_corrected',
+    'payment',
+    p_payment_id,
+    to_jsonb(v_src),
+    jsonb_build_object('payment_status', 'cancelled', 'reason', trim(p_reason)),
+    trim(p_reason)
+  );
+  perform public.recalculate_invoice(v_src.invoice_id);
+end;
+$$;
+
+revoke all on function public.correct_payment(uuid, text) from public;
+revoke all on function public.correct_payment(uuid, text) from anon;
+grant execute on function public.correct_payment(uuid, text) to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Internal helpers should not be callable directly by API clients
+-- ---------------------------------------------------------------------------
+revoke all on function public.recalculate_invoice(uuid) from public;
+revoke all on function public.recalculate_invoice(uuid) from anon;
+revoke all on function public.recalculate_invoice(uuid) from authenticated;
+
+
+-- ===== 20261210000000_expand_app_roles.sql =====
+-- Expand the application role enum with the roles already offered by the UI.
+--
+-- Kept in its own migration because PostgreSQL requires a new enum value to be
+-- committed before it can be referenced as a typed literal. Later migrations
+-- compare roles as text so the consolidated script also runs safely.
+
+alter type public.app_role add value if not exists 'property_manager';
+alter type public.app_role add value if not exists 'viewer';
+
+
+-- ===== 20261210001000_role_permissions.sql =====
+-- Role permissions for the expanded app_role enum.
+--
+-- Role model:
+--   admin           full organization administrator
+--   accountant      financial operations (invoices, payments, expenses, reports)
+--   property_manager property/tenant/agreement operations
+--   viewer          read-only staff access
+--   tenant          tenant portal
+--
+-- Helper functions compare `role::text` so this file is safe to run in the same
+-- transaction as the enum expansion and from the consolidated setup script.
+
+create or replace function public.is_org_manager(p_org_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.user_roles ur
+    where ur.organization_id = p_org_id
+      and ur.user_id = auth.uid()
+      and ur.role::text in ('admin', 'property_manager')
+  );
+$$;
+
+create or replace function public.can_manage_finances(p_org_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.user_roles ur
+    where ur.organization_id = p_org_id
+      and ur.user_id = auth.uid()
+      and ur.role::text in ('admin', 'accountant')
+  );
+$$;
+
+create or replace function public.is_org_staff(p_org_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.user_roles ur
+    where ur.organization_id = p_org_id
+      and ur.user_id = auth.uid()
+      and ur.role::text in ('admin', 'accountant', 'property_manager', 'viewer')
+  );
+$$;
+
+revoke all on function public.is_org_manager(uuid) from public;
+revoke all on function public.can_manage_finances(uuid) from public;
+revoke all on function public.is_org_staff(uuid) from public;
+grant execute on function public.is_org_manager(uuid) to authenticated;
+grant execute on function public.can_manage_finances(uuid) to authenticated;
+grant execute on function public.is_org_staff(uuid) to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Profiles: every staff member sharing the organization can read the directory
+-- ---------------------------------------------------------------------------
+drop policy if exists "profiles_select_self_or_staff" on public.profiles;
+
+create policy "profiles_select_self_or_staff"
+on public.profiles for select to authenticated
+using (
+  id = auth.uid()
+  or exists (
+    select 1
+    from public.user_roles me
+    join public.user_roles them
+      on them.organization_id = me.organization_id
+    where me.user_id = auth.uid()
+      and me.role::text in ('admin', 'accountant', 'property_manager', 'viewer')
+      and them.user_id = profiles.id
+  )
+);
+
+-- ---------------------------------------------------------------------------
+-- Buildings, floors, spaces: managers can write
+-- ---------------------------------------------------------------------------
+drop policy if exists "buildings_admin_manage" on public.buildings;
+drop policy if exists "buildings_admin_update" on public.buildings;
+drop policy if exists "buildings_admin_delete" on public.buildings;
+create policy "buildings_admin_manage" on public.buildings for insert to authenticated
+with check (public.is_org_manager(organization_id));
+create policy "buildings_admin_update" on public.buildings for update to authenticated
+using (public.is_org_manager(organization_id))
+with check (public.is_org_manager(organization_id));
+create policy "buildings_admin_delete" on public.buildings for delete to authenticated
+using (public.is_org_manager(organization_id));
+
+drop policy if exists "floors_admin_insert" on public.floors;
+drop policy if exists "floors_admin_update" on public.floors;
+drop policy if exists "floors_admin_delete" on public.floors;
+create policy "floors_admin_insert" on public.floors for insert to authenticated
+with check (exists (
+  select 1 from public.buildings b
+  where b.id = building_id and public.is_org_manager(b.organization_id)
+));
+create policy "floors_admin_update" on public.floors for update to authenticated
+using (exists (
+  select 1 from public.buildings b
+  where b.id = building_id and public.is_org_manager(b.organization_id)
+))
+with check (exists (
+  select 1 from public.buildings b
+  where b.id = building_id and public.is_org_manager(b.organization_id)
+));
+create policy "floors_admin_delete" on public.floors for delete to authenticated
+using (exists (
+  select 1 from public.buildings b
+  where b.id = building_id and public.is_org_manager(b.organization_id)
+));
+
+drop policy if exists "spaces_admin_insert" on public.spaces;
+drop policy if exists "spaces_admin_update" on public.spaces;
+drop policy if exists "spaces_admin_delete" on public.spaces;
+create policy "spaces_admin_insert" on public.spaces for insert to authenticated
+with check (public.is_org_manager(organization_id));
+create policy "spaces_admin_update" on public.spaces for update to authenticated
+using (public.is_org_manager(organization_id))
+with check (public.is_org_manager(organization_id));
+create policy "spaces_admin_delete" on public.spaces for delete to authenticated
+using (public.is_org_manager(organization_id));
+
+-- ---------------------------------------------------------------------------
+-- Tenants and agreements: managers can write
+-- ---------------------------------------------------------------------------
+drop policy if exists "tenants_admin_insert" on public.tenants;
+drop policy if exists "tenants_admin_update" on public.tenants;
+drop policy if exists "tenants_admin_delete" on public.tenants;
+create policy "tenants_admin_insert" on public.tenants for insert to authenticated
+with check (public.is_org_manager(organization_id));
+create policy "tenants_admin_update" on public.tenants for update to authenticated
+using (public.is_org_manager(organization_id))
+with check (public.is_org_manager(organization_id));
+create policy "tenants_admin_delete" on public.tenants for delete to authenticated
+using (public.is_org_manager(organization_id));
+
+drop policy if exists "rental_agreements_admin_insert" on public.rental_agreements;
+drop policy if exists "rental_agreements_admin_update" on public.rental_agreements;
+drop policy if exists "rental_agreements_admin_delete" on public.rental_agreements;
+create policy "rental_agreements_admin_insert" on public.rental_agreements for insert to authenticated
+with check (public.is_org_manager(organization_id));
+create policy "rental_agreements_admin_update" on public.rental_agreements for update to authenticated
+using (public.is_org_manager(organization_id))
+with check (public.is_org_manager(organization_id));
+create policy "rental_agreements_admin_delete" on public.rental_agreements for delete to authenticated
+using (public.is_org_manager(organization_id));
+
+drop policy if exists "agreement_spaces_admin_insert" on public.agreement_spaces;
+drop policy if exists "agreement_spaces_admin_update" on public.agreement_spaces;
+drop policy if exists "agreement_spaces_admin_delete" on public.agreement_spaces;
+create policy "agreement_spaces_admin_insert" on public.agreement_spaces for insert to authenticated
+with check (exists (
+  select 1 from public.rental_agreements ra
+  where ra.id = agreement_id and public.is_org_manager(ra.organization_id)
+));
+create policy "agreement_spaces_admin_update" on public.agreement_spaces for update to authenticated
+using (exists (
+  select 1 from public.rental_agreements ra
+  where ra.id = agreement_id and public.is_org_manager(ra.organization_id)
+))
+with check (exists (
+  select 1 from public.rental_agreements ra
+  where ra.id = agreement_id and public.is_org_manager(ra.organization_id)
+));
+create policy "agreement_spaces_admin_delete" on public.agreement_spaces for delete to authenticated
+using (exists (
+  select 1 from public.rental_agreements ra
+  where ra.id = agreement_id and public.is_org_manager(ra.organization_id)
+));
+
+-- ---------------------------------------------------------------------------
+-- Financial records: administrators and accountants can write
+-- ---------------------------------------------------------------------------
+drop policy if exists "invoices_admin_insert" on public.invoices;
+drop policy if exists "invoices_admin_update" on public.invoices;
+drop policy if exists "invoices_admin_delete" on public.invoices;
+create policy "invoices_admin_insert" on public.invoices for insert to authenticated
+with check (public.can_manage_finances(organization_id));
+create policy "invoices_admin_update" on public.invoices for update to authenticated
+using (public.can_manage_finances(organization_id))
+with check (public.can_manage_finances(organization_id));
+create policy "invoices_admin_delete" on public.invoices for delete to authenticated
+using (public.can_manage_finances(organization_id));
+
+drop policy if exists "invoice_items_admin_insert" on public.invoice_items;
+drop policy if exists "invoice_items_admin_update" on public.invoice_items;
+drop policy if exists "invoice_items_admin_delete" on public.invoice_items;
+create policy "invoice_items_admin_insert" on public.invoice_items for insert to authenticated
+with check (exists (
+  select 1 from public.invoices i
+  where i.id = invoice_id and public.can_manage_finances(i.organization_id)
+));
+create policy "invoice_items_admin_update" on public.invoice_items for update to authenticated
+using (exists (
+  select 1 from public.invoices i
+  where i.id = invoice_id and public.can_manage_finances(i.organization_id)
+))
+with check (exists (
+  select 1 from public.invoices i
+  where i.id = invoice_id and public.can_manage_finances(i.organization_id)
+));
+create policy "invoice_items_admin_delete" on public.invoice_items for delete to authenticated
+using (exists (
+  select 1 from public.invoices i
+  where i.id = invoice_id and public.can_manage_finances(i.organization_id)
+));
+
+drop policy if exists "payments_staff_insert" on public.payments;
+drop policy if exists "payments_staff_update" on public.payments;
+create policy "payments_staff_insert" on public.payments for insert to authenticated
+with check (public.can_manage_finances(organization_id));
+create policy "payments_staff_update" on public.payments for update to authenticated
+using (public.can_manage_finances(organization_id))
+with check (public.can_manage_finances(organization_id));
+
+drop policy if exists "receipts_staff_insert" on public.receipts;
+drop policy if exists "receipts_staff_update" on public.receipts;
+create policy "receipts_staff_insert" on public.receipts for insert to authenticated
+with check (exists (
+  select 1 from public.payments p
+  where p.id = payment_id and public.can_manage_finances(p.organization_id)
+));
+create policy "receipts_staff_update" on public.receipts for update to authenticated
+using (exists (
+  select 1 from public.payments p
+  where p.id = payment_id and public.can_manage_finances(p.organization_id)
+))
+with check (exists (
+  select 1 from public.payments p
+  where p.id = payment_id and public.can_manage_finances(p.organization_id)
+));
+
+drop policy if exists "ebm_records_staff_insert" on public.ebm_records;
+drop policy if exists "ebm_records_staff_update" on public.ebm_records;
+drop policy if exists "ebm_records_admin_delete" on public.ebm_records;
+create policy "ebm_records_staff_insert" on public.ebm_records for insert to authenticated
+with check (public.can_manage_finances(organization_id));
+create policy "ebm_records_staff_update" on public.ebm_records for update to authenticated
+using (public.can_manage_finances(organization_id))
+with check (public.can_manage_finances(organization_id));
+create policy "ebm_records_admin_delete" on public.ebm_records for delete to authenticated
+using (public.can_manage_finances(organization_id));
+
+drop policy if exists "expense_categories_admin_insert" on public.expense_categories;
+drop policy if exists "expense_categories_admin_update" on public.expense_categories;
+drop policy if exists "expense_categories_admin_delete" on public.expense_categories;
+create policy "expense_categories_admin_insert" on public.expense_categories for insert to authenticated
+with check (public.can_manage_finances(organization_id));
+create policy "expense_categories_admin_update" on public.expense_categories for update to authenticated
+using (public.can_manage_finances(organization_id))
+with check (public.can_manage_finances(organization_id));
+create policy "expense_categories_admin_delete" on public.expense_categories for delete to authenticated
+using (public.can_manage_finances(organization_id));
+
+drop policy if exists "expenses_staff_insert" on public.expenses;
+drop policy if exists "expenses_staff_update" on public.expenses;
+drop policy if exists "expenses_admin_delete" on public.expenses;
+create policy "expenses_staff_insert" on public.expenses for insert to authenticated
+with check (public.can_manage_finances(organization_id));
+create policy "expenses_staff_update" on public.expenses for update to authenticated
+using (public.can_manage_finances(organization_id))
+with check (public.can_manage_finances(organization_id));
+create policy "expenses_admin_delete" on public.expenses for delete to authenticated
+using (public.can_manage_finances(organization_id));
+
+-- ---------------------------------------------------------------------------
+-- Mutating RPCs use the narrower permission helpers
+-- ---------------------------------------------------------------------------
+create or replace function public.delete_tenant_cascade(p_tenant_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_org_id uuid;
+begin
+  select t.organization_id into v_org_id
+  from public.tenants t
+  where t.id = p_tenant_id;
+
+  if v_org_id is null then
+    raise exception 'Tenant not found.';
+  end if;
+
+  if not public.is_org_manager(v_org_id) then
+    raise exception 'Not authorized to delete tenants in this organization.';
+  end if;
+
+  delete from public.receipts
+  where payment_id in (select id from public.payments where tenant_id = p_tenant_id);
+
+  delete from public.ebm_records where tenant_id = p_tenant_id;
+  delete from public.payments where tenant_id = p_tenant_id;
+
+  delete from public.invoice_items
+  where invoice_id in (select id from public.invoices where tenant_id = p_tenant_id);
+  delete from public.invoices where tenant_id = p_tenant_id;
+
+  update public.spaces
+  set occupancy_status = 'vacant'
+  where id in (
+    select asp.space_id
+    from public.agreement_spaces asp
+    join public.rental_agreements ra on ra.id = asp.agreement_id
+    where ra.tenant_id = p_tenant_id and asp.space_id is not null
+  );
+
+  delete from public.agreement_spaces
+  where agreement_id in (select id from public.rental_agreements where tenant_id = p_tenant_id);
+
+  delete from public.rental_agreements where tenant_id = p_tenant_id;
+  delete from public.tenants where id = p_tenant_id;
+end;
+$$;
+
+revoke all on function public.delete_tenant_cascade(uuid) from public;
+revoke all on function public.delete_tenant_cascade(uuid) from anon;
+grant execute on function public.delete_tenant_cascade(uuid) to authenticated;
+
+create or replace function public.verify_payment(
+  p_payment_id uuid,
+  p_approve boolean,
+  p_reason text default null
+) returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_payment public.payments%rowtype;
+  v_actor uuid;
+begin
+  v_actor := auth.uid();
+
+  select * into v_payment from public.payments where id = p_payment_id for update;
+  if not found then
+    raise exception 'Payment not found.';
+  end if;
+
+  if not public.can_manage_finances(v_payment.organization_id) then
+    raise exception 'Not authorized to verify payments in this organization.';
+  end if;
+
+  if p_approve then
+    if v_payment.payment_status not in ('pending','under_review') then
+      raise exception 'Only pending or under-review payments can be approved.';
+    end if;
+    update public.payments
+    set payment_status = 'successful',
+        verified_by = v_actor,
+        verified_at = now(),
+        payment_date = coalesce(payment_date, now()),
+        notes = case when p_reason is null or trim(p_reason) = '' then notes
+                     else coalesce(notes,'') || case when notes is null or notes = '' then '' else E'\n' end || trim(p_reason) end,
+        updated_at = now()
+    where id = p_payment_id;
+    perform public.log_audit('payment_verified', 'payment', p_payment_id, to_jsonb(v_payment),
+      jsonb_build_object('payment_status','successful','verified_by',v_actor), p_reason);
+  else
+    if v_payment.payment_status = 'successful' then
+      raise exception 'Successful payments must be corrected, not rejected.';
+    end if;
+    update public.payments
+    set payment_status = 'failed',
+        verified_by = v_actor,
+        verified_at = now(),
+        notes = case when p_reason is null or trim(p_reason) = '' then notes
+                     else coalesce(notes,'') || case when notes is null or notes = '' then '' else E'\n' end || 'Rejected: ' || trim(p_reason) end,
+        updated_at = now()
+    where id = p_payment_id;
+    perform public.log_audit('payment_rejected', 'payment', p_payment_id, to_jsonb(v_payment),
+      jsonb_build_object('payment_status','failed','verified_by',v_actor), p_reason);
+  end if;
+
+  perform public.recalculate_invoice(v_payment.invoice_id);
+end;
+$$;
+
+revoke all on function public.verify_payment(uuid, boolean, text) from public;
+revoke all on function public.verify_payment(uuid, boolean, text) from anon;
+grant execute on function public.verify_payment(uuid, boolean, text) to authenticated;
+
+create or replace function public.correct_payment(
+  p_payment_id uuid,
+  p_reason text
+) returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_src public.payments%rowtype;
+  v_actor uuid;
+begin
+  if p_reason is null or length(trim(p_reason)) = 0 then
+    raise exception 'A reason is required for payment corrections.';
+  end if;
+
+  v_actor := auth.uid();
+
+  select * into v_src from public.payments where id = p_payment_id for update;
+  if not found then
+    raise exception 'Payment not found.';
+  end if;
+
+  if not public.can_manage_finances(v_src.organization_id) then
+    raise exception 'Not authorized to correct payments in this organization.';
+  end if;
+
+  if v_src.payment_status <> 'successful' then
+    raise exception 'Only successful payments can be corrected.';
+  end if;
+
+  perform set_config('app.allow_payment_correction', 'on', true);
+  update public.payments
+  set payment_status = 'cancelled',
+      notes = coalesce(notes, '') || case when notes is null or notes = '' then '' else E'\n' end
+              || '[Correction ' || now()::text || '] ' || trim(p_reason),
+      updated_at = now()
+  where id = p_payment_id;
+  perform set_config('app.allow_payment_correction', 'off', true);
+
+  perform public.log_audit(
+    'payment_corrected',
+    'payment',
+    p_payment_id,
+    to_jsonb(v_src),
+    jsonb_build_object('payment_status', 'cancelled', 'reason', trim(p_reason)),
+    trim(p_reason)
+  );
+  perform public.recalculate_invoice(v_src.invoice_id);
+end;
+$$;
+
+revoke all on function public.correct_payment(uuid, text) from public;
+revoke all on function public.correct_payment(uuid, text) from anon;
+grant execute on function public.correct_payment(uuid, text) to authenticated;
+
+-- generate_monthly_invoices keeps its full body from the multi-organization
+-- migration; only the authorization check changes.
+create or replace function public.generate_monthly_invoices(
+  p_organization_id uuid,
+  p_period_start date,
+  p_period_end date,
+  p_issue_date date default current_date,
+  p_due_day integer default null,
+  p_tenant_id uuid default null
+) returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_agreement record;
+  v_invoice_id uuid;
+  v_count integer := 0;
+  v_subtotal numeric(14,2);
+  v_due date;
+  v_number text;
+  v_seq integer;
+  v_billing_day integer;
+begin
+  if p_period_end < p_period_start then
+    raise exception 'Billing period end must be on or after start.';
+  end if;
+
+  if not public.can_manage_finances(p_organization_id) then
+    raise exception 'Not authorized to generate invoices for this organization.';
+  end if;
+
+  if p_tenant_id is not null and not exists (
+    select 1 from public.tenants t
+    where t.id = p_tenant_id and t.organization_id = p_organization_id
+  ) then
+    raise exception 'Tenant does not belong to the target organization.';
+  end if;
+
+  for v_agreement in
+    select ra.*
+    from public.rental_agreements ra
+    where ra.organization_id = p_organization_id
+      and ra.status in ('active','expiring')
+      and ra.start_date <= p_period_end
+      and ra.end_date >= p_period_start
+      and (p_tenant_id is null or ra.tenant_id = p_tenant_id)
+  loop
+    if exists (
+      select 1 from public.invoices i
+      where i.tenant_id = v_agreement.tenant_id
+        and i.agreement_id = v_agreement.id
+        and i.billing_period_start = p_period_start
+        and i.billing_period_end = p_period_end
+    ) then
+      continue;
+    end if;
+
+    select coalesce(sum(ags.monthly_rent_amount), 0) into v_subtotal
+    from public.agreement_spaces ags
+    where ags.agreement_id = v_agreement.id
+      and ags.start_date <= p_period_end
+      and coalesce(ags.end_date, v_agreement.end_date) >= p_period_start;
+
+    if v_subtotal <= 0 then
+      continue;
+    end if;
+
+    v_billing_day := coalesce(p_due_day, v_agreement.payment_due_day, v_agreement.billing_day, 5);
+    v_billing_day := least(greatest(v_billing_day, 1), 28);
+    v_due := make_date(extract(year from p_period_start)::int, extract(month from p_period_start)::int, v_billing_day);
+    if v_due < p_issue_date then
+      v_due := p_issue_date;
+    end if;
+
+    select coalesce(max(cast(right(invoice_number, 4) as integer)), 0) + 1 into v_seq
+    from public.invoices
+    where organization_id = p_organization_id
+      and billing_period_start = p_period_start
+      and billing_period_end = p_period_end
+      and invoice_number ~ '-[0-9]{4}$';
+    v_number := 'INV-' || to_char(p_period_start, 'YYYYMM') || '-' || lpad(v_seq::text, 4, '0');
+
+    insert into public.invoices (
+      organization_id, tenant_id, agreement_id, invoice_number, issue_date, due_date,
+      billing_period_start, billing_period_end, subtotal, penalty_amount, total_amount,
+      amount_paid, balance_due, status, created_by
+    ) values (
+      p_organization_id, v_agreement.tenant_id, v_agreement.id, v_number, p_issue_date, v_due,
+      p_period_start, p_period_end, v_subtotal, 0, v_subtotal,
+      0, v_subtotal, 'issued', auth.uid()
+    ) returning id into v_invoice_id;
+
+    insert into public.invoice_items (invoice_id, space_id, description, quantity, unit_price, total)
+    select v_invoice_id, ags.space_id,
+           case
+             when ags.label is not null and btrim(ags.label) <> ''
+               then 'Monthly rent - ' || ags.label
+             when sp.space_code is not null or sp.name is not null
+               then 'Monthly rent - ' || coalesce(sp.space_code, '') || ' ' || coalesce(sp.name, '')
+             else 'Monthly rent'
+           end,
+           1, ags.monthly_rent_amount, ags.monthly_rent_amount
+    from public.agreement_spaces ags
+    left join public.spaces sp on sp.id = ags.space_id
+    where ags.agreement_id = v_agreement.id
+      and ags.start_date <= p_period_end
+      and coalesce(ags.end_date, v_agreement.end_date) >= p_period_start;
+
+    perform public.recalculate_invoice(v_invoice_id);
+    perform public.log_audit('invoice_generated', 'invoice', v_invoice_id, null,
+      jsonb_build_object('agreement_id', v_agreement.id, 'period_start', p_period_start, 'period_end', p_period_end),
+      'Monthly invoice generation');
+    v_count := v_count + 1;
+  end loop;
+
+  return v_count;
+end;
+$$;
+
+revoke all on function public.generate_monthly_invoices(uuid, date, date, date, integer, uuid) from public;
+revoke all on function public.generate_monthly_invoices(uuid, date, date, date, integer, uuid) from anon;
+grant execute on function public.generate_monthly_invoices(uuid, date, date, date, integer, uuid) to authenticated;
+
+
+-- ===== 20261210002000_storage_org_scope.sql =====
+-- Scope storage policies by the organization id encoded in the object path.
+--
+-- Convention: "{organization_id}/..." (and, for tenant documents,
+-- "{organization_id}/{tenant_id}/..."). Legacy objects that do not start with
+-- a UUID keep the previous staff-wide behavior so existing files remain
+-- reachable until they are migrated.
+
+create or replace function public.storage_object_org_id(p_name text)
+returns uuid
+language plpgsql
+immutable
+set search_path = public
+as $$
+begin
+  return split_part(p_name, '/', 1)::uuid;
+exception
+  when others then
+    return null;
+end;
+$$;
+
+create or replace function public.is_org_storage_reader(p_name text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select case
+    when public.storage_object_org_id(p_name) is null then public.is_staff_user()
+    else public.is_org_staff(public.storage_object_org_id(p_name))
+  end;
+$$;
+
+create or replace function public.is_org_storage_writer(p_name text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select case
+    when public.storage_object_org_id(p_name) is null then public.is_staff_user()
+    else (
+      public.is_org_manager(public.storage_object_org_id(p_name))
+      or public.can_manage_finances(public.storage_object_org_id(p_name))
+    )
+  end;
+$$;
+
+revoke all on function public.storage_object_org_id(text) from public;
+revoke all on function public.is_org_storage_reader(text) from public;
+revoke all on function public.is_org_storage_writer(text) from public;
+grant execute on function public.storage_object_org_id(text) to authenticated;
+grant execute on function public.is_org_storage_reader(text) to authenticated;
+grant execute on function public.is_org_storage_writer(text) to authenticated;
+
+drop policy if exists "staff_read_documents" on storage.objects;
+drop policy if exists "staff_write_documents" on storage.objects;
+drop policy if exists "staff_update_documents" on storage.objects;
+drop policy if exists "staff_delete_documents" on storage.objects;
+drop policy if exists "tenant_read_own_documents" on storage.objects;
+drop policy if exists "tenant_upload_own_documents" on storage.objects;
+
+create policy "staff_read_documents"
+on storage.objects for select to authenticated
+using (
+  bucket_id in ('tenant-documents','agreement-documents','payment-proofs','receipts','ebm-documents','expense-documents')
+  and public.is_org_storage_reader(name)
+);
+
+create policy "staff_write_documents"
+on storage.objects for insert to authenticated
+with check (
+  bucket_id in ('tenant-documents','agreement-documents','payment-proofs','receipts','ebm-documents','expense-documents')
+  and public.is_org_storage_writer(name)
+);
+
+create policy "staff_update_documents"
+on storage.objects for update to authenticated
+using (
+  bucket_id in ('tenant-documents','agreement-documents','payment-proofs','receipts','ebm-documents','expense-documents')
+  and public.is_org_storage_writer(name)
+)
+with check (
+  bucket_id in ('tenant-documents','agreement-documents','payment-proofs','receipts','ebm-documents','expense-documents')
+  and public.is_org_storage_writer(name)
+);
+
+create policy "staff_delete_documents"
+on storage.objects for delete to authenticated
+using (
+  bucket_id in ('tenant-documents','agreement-documents','payment-proofs','receipts','ebm-documents','expense-documents')
+  and public.is_org_storage_writer(name)
+);
+
+create policy "tenant_read_own_documents"
+on storage.objects for select to authenticated
+using (
+  bucket_id in ('tenant-documents','agreement-documents','payment-proofs','receipts','ebm-documents')
+  and exists (
+    select 1
+    from public.tenants t
+    where t.linked_user_id = auth.uid()
+      and position('/' || t.id::text || '/' in '/' || name || '/') > 0
+      and (
+        public.storage_object_org_id(name) is null
+        or t.organization_id = public.storage_object_org_id(name)
+      )
+  )
+);
+
+create policy "tenant_upload_own_documents"
+on storage.objects for insert to authenticated
+with check (
+  bucket_id in ('tenant-documents','payment-proofs')
+  and exists (
+    select 1
+    from public.tenants t
+    where t.linked_user_id = auth.uid()
+      and position('/' || t.id::text || '/' in '/' || name || '/') > 0
+      and (
+        public.storage_object_org_id(name) is null
+        or t.organization_id = public.storage_object_org_id(name)
+      )
+  )
+);
 
