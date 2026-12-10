@@ -14,7 +14,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useTranslation } from "@/lib/providers/locale-provider";
 import { createClient } from "@/lib/supabase/client";
-import { getUserRole, ROLE_HOME } from "@/lib/auth/roles";
+import { getUserMemberships, ROLE_HOME } from "@/lib/auth/roles";
+import { readActiveOrgCookie, writeActiveOrgCookie } from "@/lib/organizations/cookie";
 
 const loginSchema = z.object({
   email: z.string().min(1, "Enter your email").email("Enter a valid email address"),
@@ -65,17 +66,24 @@ export function LoginForm() {
         toast.error("Sign in failed", { description: error.message });
         return;
       }
-      const role = data.user ? await getUserRole(supabase, data.user.id) : null;
-      if (!role) {
-        await supabase.auth.signOut();
-        toast.error("No role assigned", {
-          description: "Your account is authenticated but has no role. Contact an administrator.",
+      const memberships = data.user ? await getUserMemberships(supabase, data.user.id) : [];
+      if (!memberships.length) {
+        toast.message("Create your organization", {
+          description: "Your account is not part of an organization yet. Set up your workspace to continue.",
         });
+        router.replace("/onboarding");
+        router.refresh();
         return;
       }
+
+      const preferred = readActiveOrgCookie();
+      const active =
+        memberships.find((membership) => membership.organizationId === preferred) ?? memberships[0];
+      writeActiveOrgCookie(active.organizationId);
+
       const next = searchParams.get("next");
       toast.success("Welcome to Genzura");
-      router.replace(next && next.startsWith("/") ? next : ROLE_HOME[role]);
+      router.replace(next && next.startsWith("/") ? next : ROLE_HOME[active.role]);
       router.refresh();
     } catch (e) {
       const message = e instanceof Error ? e.message : "Unable to sign in.";
