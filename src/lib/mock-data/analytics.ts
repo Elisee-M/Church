@@ -20,6 +20,22 @@ export function invoiceIsPastDue(invoice: Invoice) {
   return invoiceBalance(invoice) > 0 && invoice.dueDate < todayISO();
 }
 
+/** Invoices that still carry a balance after their due date. */
+export function getOverdueSummary(invoices: Invoice[]) {
+  const overdue = invoices
+    .filter(
+      (invoice) => invoice.status !== "draft" && invoiceIsPastDue(invoice),
+    )
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+
+  return {
+    invoices: overdue,
+    count: overdue.length,
+    amount: overdue.reduce((sum, invoice) => sum + invoiceBalance(invoice), 0),
+    oldestDueDate: overdue[0]?.dueDate,
+  };
+}
+
 export function getDashboardMetrics(db: Database) {
   const totalSpaces = db.spaces.length;
   const occupiedSpaces = db.spaces.filter((space) => space.status === "occupied").length;
