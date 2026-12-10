@@ -7,6 +7,7 @@
   Building,
   Database,
   Expense,
+  ExpenseCategory,
   Floor,
   Invoice,
   InvoiceLine,
@@ -16,6 +17,7 @@
   Tenant,
 } from "@/types";
 import { createClient } from "@/lib/supabase/client";
+import { resolveActiveOrganizationClient } from "@/lib/organizations/client";
 
 function emptySettings(): AppSettings {
   return {
@@ -84,6 +86,24 @@ function asArray<T>(v: T[] | null | undefined): T[] {
   return Array.isArray(v) ? v : [];
 }
 
+function emptyResult() {
+  return { data: [] as unknown[], error: null };
+}
+
+function normalizeExpenseCategory(value: string | null | undefined): ExpenseCategory {
+  const normalized = (value ?? "").toLowerCase();
+  const allowed: ExpenseCategory[] = [
+    "maintenance",
+    "repairs",
+    "cleaning",
+    "security",
+    "utilities",
+    "insurance",
+    "other",
+  ];
+  return allowed.includes(normalized as ExpenseCategory) ? (normalized as ExpenseCategory) : "other";
+}
+
 export async function fetchDatabaseFromSupabase(): Promise<Database> {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
     return emptyDatabase();
@@ -91,50 +111,91 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
 
   const supabase = createClient();
 
+  // Every query below is scoped to the organization the user is currently in.
+  // RLS remains the security boundary; this filter keeps workspaces from being
+  // merged in the UI when a user belongs to several organizations.
+  const active = await resolveActiveOrganizationClient(supabase);
+  if (!active) return emptyDatabase();
+  const orgId = active.organizationId;
+
   /* eslint-disable @typescript-eslint/no-explicit-any */
   const [
     orgRes,
     buildingsRes,
-    floorsRes,
     spacesRes,
     tenantsRes,
     agreementsRes,
-    agreementSpacesRes,
     invoicesRes,
-    invoiceItemsRes,
     paymentsRes,
-    receiptsRes,
     ebmRes,
+    categoriesRes,
     expensesRes,
-    profilesRes,
     userRolesRes,
     notificationsRes,
     auditRes,
     settingsRes,
   ] = await Promise.all([
-    supabase.from("organizations").select("*").limit(1).maybeSingle(),
-    supabase.from("buildings").select("*").order("created_at", { ascending: true }),
-    supabase.from("floors").select("*").order("floor_number", { ascending: true }),
-    supabase.from("spaces").select("*").order("space_code", { ascending: true }),
-    supabase.from("tenants").select("*").order("created_at", { ascending: true }),
-    supabase.from("rental_agreements").select("*").order("created_at", { ascending: false }),
-    supabase.from("agreement_spaces").select("*"),
-    supabase.from("invoices").select("*").order("issue_date", { ascending: false }),
-    supabase.from("invoice_items").select("*"),
-    supabase.from("payments").select("*").order("created_at", { ascending: false }),
-    supabase.from("receipts").select("*").order("issued_at", { ascending: false }),
-    supabase.from("ebm_records").select("*").order("created_at", { ascending: false }),
-    supabase.from("expense_categories").select("*"),
-    supabase.from("expenses").select("*").order("expense_date", { ascending: false }),
-    supabase.from("profiles").select("*"),
-    supabase.from("user_roles").select("*"),
+    supabase.from("organizations").select("*").eq("id", orgId).maybeSingle(),
+    supabase.from("buildings").select("*").eq("organization_id", orgId).order("created_at", { ascending: true }),
+    supabase.from("spaces").select("*").eq("organization_id", orgId).order("space_code", { ascending: true }),
+    supabase.from("tenants").select("*").eq("organization_id", orgId).order("created_at", { ascending: true }),
+    supabase
+      .from("rental_agreements")
+      .select("*")
+      .eq("organization_id", orgId)
+      .order("created_at", { ascending: false }),
+    supabase.from("invoices").select("*").eq("organization_id", orgId).order("issue_date", { ascending: false }),
+    supabase.from("payments").select("*").eq("organization_id", orgId).order("created_at", { ascending: false }),
+    supabase.from("ebm_records").select("*").eq("organization_id", orgId).order("created_at", { ascending: false }),
+    supabase.from("expense_categories").select("*").eq("organization_id", orgId),
+    supabase.from("expenses").select("*").eq("organization_id", orgId).order("expense_date", { ascending: false }),
+    supabase.from("user_roles").select("*").eq("organization_id", orgId),
     supabase.from("notifications").select("*").order("created_at", { ascending: false }),
-    supabase.from("audit_logs").select("*").order("created_at", { ascending: false }).limit(100),
-    supabase.from("organization_settings").select("*").limit(1).maybeSingle(),
+    supabase
+      .from("audit_logs")
+      .select("*")
+      .eq("organization_id", orgId)
+      .order("created_at", { ascending: false })
+      .limit(100),
+    supabase.from("organization_settings").select("*").eq("organization_id", orgId).maybeSingle(),
+  ]);
+
+  if (orgRes.error) console.error("[fetchDatabase] organizations:", orgRes.error.message);
+  if (userRolesRes.error) console.error("[fetchDatabase] user_roles:", userRolesRes.error.message);
+  if (settingsRes.error) console.error("[fetchDatabase] organization_settings:", settingsRes.error.message);
+  if (auditRes.error) console.error("[fetchDatabase] audit_logs:", auditRes.error.message);
+
+  const buildingIds = asArray<any>(buildingsRes.data).map((b) => b.id);
+  const agreementIds = asArray<any>(agreementsRes.data).map((a) => a.id);
+  const invoiceIds = asArray<any>(invoicesRes.data).map((i) => i.id);
+  const paymentIds = asArray<any>(paymentsRes.data).map((p) => p.id);
+  const userIds = asArray<any>(userRolesRes.data).map((r) => r.user_id);
+
+  const [floorsRes, agreementSpacesRes, invoiceItemsRes, receiptsRes, profilesRes] = await Promise.all([
+    buildingIds.length
+      ? supabase
+          .from("floors")
+          .select("*")
+          .in("building_id", buildingIds)
+          .order("floor_number", { ascending: true })
+      : emptyResult(),
+    agreementIds.length
+      ? supabase.from("agreement_spaces").select("*").in("agreement_id", agreementIds)
+      : emptyResult(),
+    invoiceIds.length
+      ? supabase.from("invoice_items").select("*").in("invoice_id", invoiceIds)
+      : emptyResult(),
+    paymentIds.length
+      ? supabase
+          .from("receipts")
+          .select("*")
+          .in("payment_id", paymentIds)
+          .order("issued_at", { ascending: false })
+      : emptyResult(),
+    userIds.length ? supabase.from("profiles").select("*").in("id", userIds) : emptyResult(),
   ]);
 
   if (profilesRes.error) console.error("[fetchDatabase] profiles:", profilesRes.error.message);
-  if (userRolesRes.error) console.error("[fetchDatabase] user_roles:", userRolesRes.error.message);
 
   const org = orgRes.data as any;
   const settingsBase = emptySettings();
@@ -169,7 +230,7 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
     settingsBase.ebm.note = s.ebm_note ?? settingsBase.ebm.note;
   }
 
-  const buildings: Building[] = asArray(buildingsRes.data).map((b: any) => ({
+  const buildings: Building[] = asArray<any>(buildingsRes.data).map((b) => ({
     id: b.id,
     name: b.name,
     address: b.address ?? "",
@@ -180,19 +241,23 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
     yearBuilt: 0,
   }));
 
-  const floors: Floor[] = asArray(floorsRes.data).map((f: any) => ({
+  const floors: Floor[] = asArray<any>(floorsRes.data).map((f) => ({
     id: f.id,
     buildingId: f.building_id,
     name: f.name ?? `Floor ${f.floor_number}`,
     level: f.floor_number ?? 0,
   }));
 
-  const agreementSpaces = asArray(agreementSpacesRes.data) as any[];
-  const agreementsRaw = asArray(agreementsRes.data) as any[];
+  const agreementSpaces = asArray<any>(agreementSpacesRes.data);
+  const agreementsRaw = asArray<any>(agreementsRes.data);
   const spacesByAgreement = new Map<string, AgreementLine[]>();
   for (const ags of agreementSpaces) {
     const list = spacesByAgreement.get(ags.agreement_id) ?? [];
-    list.push({ spaceId: ags.space_id ?? undefined, label: ags.label ?? undefined, monthlyRent: Number(ags.monthly_rent_amount ?? 0) });
+    list.push({
+      spaceId: ags.space_id ?? undefined,
+      label: ags.label ?? undefined,
+      monthlyRent: Number(ags.monthly_rent_amount ?? 0),
+    });
     spacesByAgreement.set(ags.agreement_id, list);
   }
   const spaceTenant = new Map<string, string>();
@@ -204,7 +269,7 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
     }
   }
 
-  const spaces: Space[] = asArray(spacesRes.data).map((sp: any) => ({
+  const spaces: Space[] = asArray<any>(spacesRes.data).map((sp) => ({
     id: sp.id,
     code: sp.space_code ?? "",
     name: sp.name ?? "",
@@ -220,7 +285,7 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
     history: [],
   }));
 
-  const tenants: Tenant[] = asArray(tenantsRes.data).map((t: any) => ({
+  const tenants: Tenant[] = asArray<any>(tenantsRes.data).map((t) => ({
     id: t.id,
     type: t.tenant_type ?? "individual",
     name: t.full_name ?? t.company_name ?? "",
@@ -235,7 +300,12 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
     buildingId: t.building_id ?? undefined,
     floorId: t.floor_id ?? undefined,
     roomNumber: t.room_number ?? undefined,
-    roomNumbers: t.room_number ? String(t.room_number).split(",").map((value: string) => value.trim()).filter(Boolean) : undefined,
+    roomNumbers: t.room_number
+      ? String(t.room_number)
+          .split(",")
+          .map((value: string) => value.trim())
+          .filter(Boolean)
+      : undefined,
     rooms: Array.isArray(t.rooms) ? t.rooms : undefined,
     monthlyRent: t.monthly_rent != null ? Number(t.monthly_rent) : undefined,
     roomsNeeded: t.rooms_needed != null ? Number(t.rooms_needed) : undefined,
@@ -245,7 +315,7 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
     notes: undefined,
   }));
 
-  const agreements: Agreement[] = agreementsRaw.map((a: any) => ({
+  const agreements: Agreement[] = agreementsRaw.map((a) => ({
     id: a.id,
     reference: a.agreement_number ?? a.id.slice(0, 8),
     tenantId: a.tenant_id,
@@ -262,7 +332,7 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
     createdAt: a.created_at,
   }));
 
-  const invoiceItemsRaw = asArray(invoiceItemsRes.data) as any[];
+  const invoiceItemsRaw = asArray<any>(invoiceItemsRes.data);
   const itemsByInvoice = new Map<string, InvoiceLine[]>();
   for (const it of invoiceItemsRaw) {
     const list = itemsByInvoice.get(it.invoice_id) ?? [];
@@ -276,18 +346,19 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
   }
 
   const ebmByInvoice = new Map<string, any[]>();
-  for (const e of asArray(ebmRes.data) as any[]) {
+  for (const e of asArray<any>(ebmRes.data)) {
     const list = ebmByInvoice.get(e.invoice_id) ?? [];
     list.push(e);
     ebmByInvoice.set(e.invoice_id, list);
   }
 
-  const invoices: Invoice[] = asArray(invoicesRes.data).map((inv: any) => {
+  const invoices: Invoice[] = asArray<any>(invoicesRes.data).map((inv) => {
     const ebms = ebmByInvoice.get(inv.id) ?? [];
     const ebm = ebms[0];
     let status = inv.status as string;
     if (status === "issued") status = "pending";
     if (status === "cancelled") status = "draft";
+    if (status === "partially_paid") status = "partial";
     return {
       id: inv.id,
       number: inv.invoice_number,
@@ -315,10 +386,10 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
     if (m === "cash") return "cash";
     return "bank_transfer";
   }
-  function mapPaymentStatus(s: string): "completed" | "pending" | "failed" | "reversed" {
-    if (s === "successful") return "completed";
-    if (s === "under_review") return "pending";
-    if (s === "failed" || s === "cancelled") return "failed";
+  function mapPaymentStatus(status: string): "completed" | "pending" | "failed" | "reversed" {
+    if (status === "successful") return "completed";
+    if (status === "under_review") return "pending";
+    if (status === "failed" || status === "cancelled") return "failed";
     return "pending";
   }
   function mapVerification(p: any): "verified" | "pending" | "rejected" | "not_required" {
@@ -328,7 +399,7 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
     return "not_required";
   }
 
-  const payments: Payment[] = asArray(paymentsRes.data).map((p: any) => ({
+  const payments: Payment[] = asArray<any>(paymentsRes.data).map((p) => ({
     id: p.id,
     reference: p.transaction_reference ?? p.provider_transaction_id ?? p.id.slice(0, 8),
     invoiceId: p.invoice_id,
@@ -348,11 +419,16 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
     createdAt: p.created_at,
   }));
 
-  const expenses: Expense[] = asArray(expensesRes.data).map((e: any) => ({
+  const categoryNameById = new Map<string, string>();
+  for (const category of asArray<any>(categoriesRes.data)) {
+    categoryNameById.set(category.id, category.name);
+  }
+
+  const expenses: Expense[] = asArray<any>(expensesRes.data).map((e) => ({
     id: e.id,
     reference: e.id.slice(0, 8).toUpperCase(),
     title: e.description ?? "Expense",
-    category: "other" as any,
+    category: normalizeExpenseCategory(categoryNameById.get(e.category_id)),
     buildingId: e.building_id ?? "",
     amount: Number(e.amount ?? 0),
     date: e.expense_date,
@@ -363,8 +439,8 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
     receiptName: e.receipt_document_path ? e.receipt_document_path.split("/").pop() : undefined,
   }));
 
-  const profiles = asArray(profilesRes.data) as any[];
-  const roles = asArray(userRolesRes.data) as any[];
+  const profiles = asArray<any>(profilesRes.data);
+  const roles = asArray<any>(userRolesRes.data);
   const rolesByUser = new Map<string, string[]>();
   for (const r of roles) {
     const list = rolesByUser.get(r.user_id) ?? [];
@@ -380,12 +456,19 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
     return "Viewer";
   }
   function permissionsForRole(role: string): string[] {
-    if (role === "Administrator") return ["Manage users and roles", "Manage properties and agreements", "View and manage finances", "Access all reports and settings"];
-    if (role === "Accountant") return ["Record and verify payments", "Manage invoices and expenses", "View financial reports"];
+    if (role === "Administrator")
+      return [
+        "Manage users and roles",
+        "Manage properties and agreements",
+        "View and manage finances",
+        "Access all reports and settings",
+      ];
+    if (role === "Accountant")
+      return ["Record and verify payments", "Manage invoices and expenses", "View financial reports"];
     if (role === "Tenant") return ["View own rentals and invoices", "View payment history and receipts"];
     return ["View assigned information"];
   }
-  const users: SystemUser[] = profiles.map((p: any) => {
+  const users: SystemUser[] = profiles.map((p) => {
     const rs = rolesByUser.get(p.id) ?? [];
     const role = roleLabel(rs, p.managed_role);
     return {
@@ -401,7 +484,7 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
     } as any;
   });
 
-  const notifications: AppNotification[] = asArray(notificationsRes.data).map((n: any) => ({
+  const notifications: AppNotification[] = asArray<any>(notificationsRes.data).map((n) => ({
     id: n.id,
     title: n.title ?? "",
     body: n.message ?? "",
@@ -411,7 +494,7 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
     tenantId: undefined,
   }));
 
-  const activities = asArray(auditRes.data).map((a: any) => ({
+  const activities = asArray<any>(auditRes.data).map((a) => ({
     id: a.id,
     type: "system" as const,
     title: a.action ?? "Activity",
@@ -421,7 +504,7 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
   }));
 
   const documents: AppDocument[] = [
-    ...asArray(receiptsRes.data).map((r: any) => ({
+    ...asArray<any>(receiptsRes.data).map((r) => ({
       id: r.id,
       name: r.receipt_number ? `Receipt ${r.receipt_number}` : "Receipt",
       type: "payment_receipt" as const,
@@ -431,7 +514,7 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
       fileSize: "",
       mime: "application/pdf",
     })),
-    ...asArray(ebmRes.data).map((e: any) => ({
+    ...asArray<any>(ebmRes.data).map((e) => ({
       id: e.id,
       name: e.ebm_invoice_number ?? e.ebm_reference ?? "EBM document",
       type: "ebm_invoice" as const,
