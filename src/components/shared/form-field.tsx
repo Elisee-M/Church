@@ -20,16 +20,16 @@ export function Field({
   optional?: boolean;
 }) {
   return (
-    <div className={cn("space-y-1.5", className)}>
+    <div className={cn("space-y-2", className)}>
       <div className="flex items-center justify-between gap-2">
         <Label htmlFor={htmlFor}>{label}</Label>
-        {optional && <span className="text-[10px] text-muted-foreground">Optional</span>}
+        {optional && <span className="text-xs text-muted-foreground">Optional</span>}
       </div>
       {children}
       {error ? (
-        <p className="text-[11px] text-destructive">{error}</p>
+        <p className="text-[13px] leading-5 text-destructive">{error}</p>
       ) : hint ? (
-        <p className="text-[10.5px] leading-relaxed text-muted-foreground">{hint}</p>
+        <p className="text-[13px] leading-5 text-muted-foreground">{hint}</p>
       ) : null}
     </div>
   );
