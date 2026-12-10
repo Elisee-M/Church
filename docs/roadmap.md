@@ -99,16 +99,19 @@ a page reload after an edit preserves every field.
 
 ## Phase 3 — Product completeness
 
-- [ ] Replace the disabled/simulated mobile-money payment flow with a real
-      provider integration or an explicit "record intent" flow that respects
-      RLS.
-- [ ] Replace hardcoded dashboard periods (`Jan - Nov 2026`,
+- [x] Replace the disabled/simulated mobile-money payment flow with an
+      explicit "record intent" flow that respects RLS. Tenants report a MoMo,
+      Airtel, bank or cash payment; nothing counts as collected until staff
+      verify it.
+- [x] Replace hardcoded dashboard periods (`Jan - Nov 2026`,
       `November 2026 rent cycle`) with computed periods.
-- [ ] Invite/manage members per organization, including cross-org users.
-- [ ] Add organization-level audit trail views.
-- [ ] Add document upload/download UX wired to the private storage buckets.
-- [ ] Add role-aware navigation for Property Manager/Viewer if Phase 1
-      promotes them to real roles.
+- [x] Invite/manage members per organization, including cross-org users.
+      Removing a member ends access to the active organization only.
+- [x] Add organization-level audit trail views at `/admin/activity`.
+- [x] Add document upload/download UX wired to the private storage buckets at
+      `/admin/documents` and under the tenant document library.
+- [x] Add role-aware navigation for Property Manager/Viewer. Both use the admin
+      portal with restricted navigation; viewers get read-only storage access.
 
 Definition of done: every visible control performs a real, authorized action.
 
