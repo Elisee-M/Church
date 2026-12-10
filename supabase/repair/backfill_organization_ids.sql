@@ -41,6 +41,19 @@ where n.organization_id is null
   and n.related_entity_type is not null
   and n.related_entity_id is not null;
 
+-- If this workspace only has one organization, historical rows that point to
+-- deleted records can only belong to it. This clears the last orphans after a
+-- single-organization migration.
+update public.audit_logs
+set organization_id = (select id from public.organizations limit 1)
+where organization_id is null
+  and (select count(*) from public.organizations) = 1;
+
+update public.notifications
+set organization_id = (select id from public.organizations limit 1)
+where organization_id is null
+  and (select count(*) from public.organizations) = 1;
+
 -- Make sure every organization has a settings row.
 insert into public.organization_settings (organization_id)
 select o.id
