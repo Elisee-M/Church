@@ -42,8 +42,8 @@ export function PortalShell({
     <div className="min-h-dvh bg-background">
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-40 hidden border-r border-sidebar-border transition-[width] duration-200 lg:block",
-          collapsed ? "w-[76px]" : "w-[256px]",
+          "fixed inset-y-0 left-0 z-40 hidden transition-[width] duration-200 lg:block",
+          collapsed ? "w-20" : "w-64",
         )}
       >
         <Sidebar role={role} membershipRole={resolvedRole} collapsed={collapsed} onToggle={toggle} />
@@ -52,14 +52,14 @@ export function PortalShell({
       <div
         className={cn(
           "flex min-h-dvh flex-col transition-[padding] duration-200",
-          collapsed ? "lg:pl-[76px]" : "lg:pl-[256px]",
+          collapsed ? "lg:pl-20" : "lg:pl-64",
         )}
       >
         <Topbar membershipRole={resolvedRole} onMenu={() => setMobileOpen(true)} />
-        <main className="mx-auto w-full max-w-[1560px] flex-1 px-4 py-5 md:px-6 lg:px-8 lg:py-7">
+        <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 md:px-6 lg:px-8 lg:py-8">
           {children}
         </main>
-        <footer className="mx-auto flex w-full max-w-[1560px] flex-wrap items-center justify-between gap-2 px-4 pb-6 pt-2 text-[10px] text-muted-foreground/70 md:px-6 lg:px-8">
+        <footer className="mx-auto flex w-full max-w-[1280px] flex-wrap items-center justify-between gap-2 px-4 pb-6 pt-2 text-xs text-muted-foreground md:px-6 lg:px-8">
           <span>Genzura — Property Management Made Simple.</span>
           <span>Secure, role-based property and rental management</span>
         </footer>
