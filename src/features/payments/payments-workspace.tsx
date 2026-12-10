@@ -99,7 +99,6 @@ export function PaymentsWorkspace({
   const failedOther = rows.filter(
     (payment) => payment.status === "failed" && payment.verification !== "rejected",
   );
-  const failed = [...rejectedTransfers, ...failedOther];
   const reversals = rows.filter((payment) => payment.amount < 0);
   const statusChartData = [
     { name: "Verified", value: confirmed.length, amount: collected, color: "var(--color-success, #16a34a)" },
