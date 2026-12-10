@@ -1,17 +1,17 @@
 "use client";
 
 import { createClient } from "@/lib/supabase/client";
+import { requireActiveOrganizationId } from "@/lib/organizations/client";
 import { refreshDatabase } from "./store";
 
 export async function generateMonthlyInvoices(period: string, tenantId?: string) {
   const supabase = createClient();
-  const { data: org } = await supabase.from("organizations").select("id").limit(1).maybeSingle();
-  if (!org?.id) throw new Error("No organization found.");
+  const organizationId = await requireActiveOrganizationId(supabase);
   const [y, m] = period.split("-").map(Number);
   const start = `${period}-01`;
   const endDate = new Date(y, m, 0).toISOString().slice(0, 10);
   const { data, error } = await supabase.rpc("generate_monthly_invoices", {
-    p_organization_id: org.id,
+    p_organization_id: organizationId,
     p_period_start: start,
     p_period_end: endDate,
     p_issue_date: new Date().toISOString().slice(0, 10),
