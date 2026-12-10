@@ -96,6 +96,12 @@ export function PaymentReceiptDocument({
               <p className="mt-0.5 text-[11px] font-medium">{payment.bankName}</p>
             </div>
           )}
+          {payment.cashReceivedBy && (
+            <div>
+              <p className="text-[9px] uppercase tracking-wide text-slate-500">Cash received by</p>
+              <p className="mt-0.5 text-[11px] font-medium">{payment.cashReceivedBy}</p>
+            </div>
+          )}
         </div>
 
         {payment.notes && (
