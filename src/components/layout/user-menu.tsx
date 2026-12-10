@@ -5,8 +5,9 @@ import { usePathname, useRouter } from "next/navigation";
 import { KeyRound, LogOut, Settings, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { initials } from "@/lib/utils";
-import { ROLE_HOME, type AppRole } from "@/lib/auth/roles";
+import type { AppRole } from "@/lib/auth/roles";
 import { createClient } from "@/lib/supabase/client";
+import { clearActiveOrgCookie } from "@/lib/organizations/cookie";
 import { ChangePasswordDialog } from "@/features/auth/change-password-dialog";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -81,6 +82,7 @@ export function UserMenu() {
             variant="destructive"
             onClick={async () => {
               try {
+                clearActiveOrgCookie();
                 if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
                   const supabase = createClient();
                   await supabase.auth.signOut();
