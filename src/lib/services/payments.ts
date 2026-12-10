@@ -11,7 +11,9 @@ export type RecordPaymentInput = {
   date?: string;
   phone?: string;
   bankName?: string;
+  reference?: string;
   proofName?: string;
+  cashReceivedBy?: string;
   notes?: string;
   status?: Extract<PaymentStatus, "completed" | "pending">;
   verification?: VerificationStatus;
@@ -54,8 +56,11 @@ export async function recordPayment(input: RecordPaymentInput) {
       amount: Math.round(input.amount),
       payment_method: dbMethod(input.method),
       provider: input.method,
-      transaction_reference: ref,
+      transaction_reference: input.reference?.trim() || ref,
       phone_number: input.phone || null,
+      bank_name: input.bankName || null,
+      proof_document_path: input.proofName || null,
+      cash_received_by: input.cashReceivedBy || null,
       payment_status: status,
       payment_date: input.date ? new Date(input.date).toISOString() : new Date().toISOString(),
       notes: input.notes || null,
@@ -167,13 +172,15 @@ export async function submitBankTransferProof(input: {
     payment_method: dbMethod,
     provider: method === "bank_transfer" ? input.bankName || "bank" : method,
     transaction_reference: ref,
+    bank_name: input.bankName?.trim() || null,
+    proof_document_path: input.proofPath || input.proofName || null,
+    cash_received_by: input.cashReceivedBy?.trim() || null,
     payment_status: "under_review",
     payment_date: new Date().toISOString(),
-    notes: [
-      method === "cash" ? "Cash payment submitted. Awaiting verification." : `${method === "bank_transfer" ? "Bank transfer" : method === "mtn_momo" ? "MTN MoMo" : "Airtel Money"} payment submitted. Awaiting verification.`,
-      method === "cash" && input.cashReceivedBy?.trim() ? `Received by: ${input.cashReceivedBy.trim()}` : null,
-      input.proofPath ? `Proof path: ${input.proofPath}` : input.proofName ? `Proof: ${input.proofName}` : null,
-    ].filter(Boolean).join(" "),
+    notes:
+      method === "cash"
+        ? "Cash payment submitted. Awaiting verification."
+        : `${method === "bank_transfer" ? "Bank transfer" : method === "mtn_momo" ? "MTN MoMo" : "Airtel Money"} payment submitted. Awaiting verification.`,
   });
   if (error) throw new Error(error.message);
   await refreshDatabase();
