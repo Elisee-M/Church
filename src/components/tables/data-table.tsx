@@ -129,12 +129,12 @@ export function DataTable<T>({
   };
 
   return (
-    <div className={cn("overflow-hidden rounded-xl border border-border bg-card shadow-soft", className)}>
+    <div className={cn("overflow-hidden rounded-card bg-surface", className)}>
       {(searchable || toolbar || actions) && (
-        <div className="flex flex-col gap-3 border-b border-border/80 p-3.5 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
           {searchable && getSearchText && (
-            <div className="relative w-full sm:max-w-[280px]">
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+            <div className="relative w-full sm:max-w-[320px]">
+              <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={query}
                 onChange={(event) => {
@@ -142,7 +142,7 @@ export function DataTable<T>({
                   setPage(1);
                 }}
                 placeholder={searchPlaceholder}
-                className="h-8.5 bg-background pl-8 text-xs"
+                className="h-11 rounded-input bg-background pl-12 text-sm"
               />
             </div>
           )}
@@ -163,7 +163,7 @@ export function DataTable<T>({
       ) : (
         <Table className={tableClassName}>
           <TableHeader>
-            <TableRow className="bg-muted/35 hover:bg-muted/35">
+            <TableRow className="border-border/60 bg-transparent hover:bg-transparent">
               {columns.map((column) => {
                 const active = sort?.id === column.id;
                 return (
@@ -179,7 +179,7 @@ export function DataTable<T>({
                       <button
                         onClick={() => toggleSort(column)}
                         className={cn(
-                          "inline-flex items-center gap-1 uppercase tracking-[0.07em] transition hover:text-foreground",
+                          "inline-flex items-center gap-1 transition hover:text-foreground",
                           active && "text-foreground",
                           column.align === "right" && "flex-row-reverse",
                         )}
@@ -216,7 +216,10 @@ export function DataTable<T>({
                     : undefined
                 }
                 tabIndex={onRowClick ? 0 : undefined}
-                className={cn(onRowClick && "cursor-pointer")}
+                className={cn(
+                  "border-border/60 hover:bg-background/70",
+                  onRowClick && "cursor-pointer",
+                )}
               >
                 {columns.map((column) => (
                   <TableCell
@@ -237,13 +240,13 @@ export function DataTable<T>({
       )}
 
       {!loading && sorted.length > 0 && (
-        <div className="flex flex-col gap-3 border-t border-border/80 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
+        <div className="flex flex-col gap-3 border-t border-border/60 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3 text-xs text-muted-foreground">
             <span>
               Showing <span className="font-medium text-foreground">{start}–{end}</span> of{" "}
               <span className="font-medium text-foreground">{sorted.length}</span>
             </span>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               <span className="hidden sm:inline">Rows</span>
               <Select
                 value={String(pageSize)}
@@ -252,7 +255,7 @@ export function DataTable<T>({
                   setPage(1);
                 }}
               >
-                <SelectTrigger size="sm" className="h-7 w-[64px] bg-background text-[11px]">
+                <SelectTrigger size="sm" className="h-9 w-[72px] rounded-input bg-background text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -265,28 +268,30 @@ export function DataTable<T>({
               </Select>
             </div>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             <Button
-              variant="outline"
-              size="icon-xs"
+              variant="ghost"
+              size="sm"
+              className="h-11 sm:h-9"
               disabled={safePage <= 1}
               onClick={() => setPage((value) => Math.max(1, value - 1))}
             >
               <ChevronLeft />
-              <span className="sr-only">Previous page</span>
+              Previous
             </Button>
-            <span className="min-w-[76px] text-center text-[11px] text-muted-foreground">
+            <span className="min-w-[84px] text-center text-xs text-muted-foreground">
               Page <span className="font-medium text-foreground">{safePage}</span> of{" "}
               <span className="font-medium text-foreground">{totalPages}</span>
             </span>
             <Button
-              variant="outline"
-              size="icon-xs"
+              variant="ghost"
+              size="sm"
+              className="h-11 sm:h-9"
               disabled={safePage >= totalPages}
               onClick={() => setPage((value) => Math.min(totalPages, value + 1))}
             >
+              Next
               <ChevronRight />
-              <span className="sr-only">Next page</span>
             </Button>
           </div>
         </div>
