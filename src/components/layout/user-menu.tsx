@@ -22,6 +22,8 @@ import {
 const ROLE_LABEL: Record<AppRole, string> = {
   admin: "Administrator",
   accountant: "Accountant",
+  property_manager: "Property Manager",
+  viewer: "Viewer",
   tenant: "Tenant",
 };
 
@@ -66,7 +68,9 @@ export function UserMenu() {
                   ? "/tenant/profile"
                   : role === "admin"
                     ? "/admin/settings"
-                    : "/accountant/dashboard",
+                    : role === "accountant"
+                      ? "/accountant/dashboard"
+                      : "/admin/dashboard",
               )
             }
           >
