@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import type {
+  AppSettings,
   EbmSettings,
   InvoiceSettings,
   OrganizationSettings,
@@ -41,13 +42,38 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 export function SettingsWorkspace() {
   const db = useDatabase();
   const ready = usePageReady();
-  const [organization, setOrganization] = React.useState<OrganizationSettings>(
-    db.settings.organization,
+
+  if (!ready) {
+    return (
+      <>
+        <PageHeader title="Settings" description="Loading workspace settings…" />
+        <LoadingPanel />
+      </>
+    );
+  }
+
+  return (
+    <SettingsForm
+      initialSettings={db.settings}
+      ebmReferenceCount={db.invoices.filter((invoice) => invoice.ebmReference).length}
+    />
   );
-  const [payments, setPayments] = React.useState<PaymentSettings>(db.settings.payments);
-  const [invoices, setInvoices] = React.useState<InvoiceSettings>(db.settings.invoices);
-  const [penalties, setPenalties] = React.useState<PenaltySettings>(db.settings.penalties);
-  const [ebm, setEbm] = React.useState<EbmSettings>(db.settings.ebm);
+}
+
+function SettingsForm({
+  initialSettings,
+  ebmReferenceCount,
+}: {
+  initialSettings: AppSettings;
+  ebmReferenceCount: number;
+}) {
+  const [organization, setOrganization] = React.useState<OrganizationSettings>(
+    initialSettings.organization,
+  );
+  const [payments, setPayments] = React.useState<PaymentSettings>(initialSettings.payments);
+  const [invoices, setInvoices] = React.useState<InvoiceSettings>(initialSettings.invoices);
+  const [penalties, setPenalties] = React.useState<PenaltySettings>(initialSettings.penalties);
+  const [ebm, setEbm] = React.useState<EbmSettings>(initialSettings.ebm);
 
   const saveOrganization = async () => {
     try { await updateSettings({ organization });
@@ -69,21 +95,12 @@ export function SettingsWorkspace() {
     toast.success("EBM settings saved"); } catch(e){ toast.error(e instanceof Error?e.message:"Could not save settings."); }
   };
 
-  if (!ready) {
-    return (
-      <>
-        <PageHeader title="Settings" description="Loading workspace settings…" />
-        <LoadingPanel />
-      </>
-    );
-  }
-
   return (
     <div className="animate-fade-in">
       <PageHeader
         title="Settings"
         description="Organization profile, invoice rules, payment channels and fiscal references."
-        badge={<Badge variant="neutral">Demo configuration</Badge>}
+        badge={<Badge variant="success">Saved to your workspace</Badge>}
       />
 
       <Tabs defaultValue="organization">
@@ -223,11 +240,11 @@ export function SettingsWorkspace() {
                 <Info className="size-4" />
               </span>
               <div>
-                <p className="text-[11.5px] font-semibold">Frontend demonstration</p>
+                <p className="text-[11.5px] font-semibold">Workspace settings</p>
                 <p className="mt-0.5 text-[10.5px] leading-relaxed text-muted-foreground">
-                  Settings are stored in memory for this demo. A future Supabase integration will
-                  persist changes and enforce role-based access. No email, SMS or payment rail is
-                  contacted from this prototype.
+                  Changes are saved to this organization only. Other organizations keep their own
+                  profile, invoice rules, payment details and fiscal references. No email, SMS or
+                  live payment rail is contacted from this app.
                 </p>
               </div>
             </div>
@@ -560,7 +577,7 @@ export function SettingsWorkspace() {
                   <Check className="size-3.5 text-success" /> Fiscal documents remain external
                 </span>
                 <span className="text-[10px] text-muted-foreground">
-                  {db.invoices.filter((invoice) => invoice.ebmReference).length} references on record
+                  {ebmReferenceCount} references on record
                 </span>
               </div>
 
