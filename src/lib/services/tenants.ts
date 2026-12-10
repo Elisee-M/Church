@@ -53,6 +53,7 @@ export async function createTenant(input: {
     monthly_rent: roomsMonthlyTotal(input.rooms) ?? input.monthlyRent ?? null,
     rooms_needed: input.roomsNeeded ?? null,
     emergency_contact_phone: input.altPhone || null,
+    status: "active",
   });
   if (error) throw new Error(error.message);
   await refreshDatabase();
@@ -79,6 +80,7 @@ export async function updateTenant(
     monthlyRent?: number;
     roomsNeeded?: number;
     notes?: string;
+    status?: "active" | "inactive";
   }>,
 ) {
   const supabase = createClient();
@@ -110,6 +112,7 @@ export async function updateTenant(
     else if (input.monthlyRent !== undefined) patch.monthly_rent = input.monthlyRent ?? null;
   } else if (input.monthlyRent !== undefined) patch.monthly_rent = input.monthlyRent ?? null;
   if (input.roomsNeeded !== undefined) patch.rooms_needed = input.roomsNeeded ?? null;
+  if (input.status !== undefined) patch.status = input.status;
   const { error } = await supabase.from("tenants").update(patch).eq("id", id);
   if (error) throw new Error(error.message);
   await refreshDatabase();
@@ -141,8 +144,9 @@ export async function createTenantWithAccount(input: {
 }
 
 export async function setTenantStatus(id: string, status: "active" | "inactive") {
-  void id; void status;
-  // No status column in tenants schema; could be modeled via linked profile/is_active later.
+  const supabase = createClient();
+  const { error } = await supabase.from("tenants").update({ status }).eq("id", id);
+  if (error) throw new Error(error.message);
   await refreshDatabase();
 }
 
