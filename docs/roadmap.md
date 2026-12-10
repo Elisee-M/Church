@@ -55,10 +55,10 @@ documents, or settings.
 
 ## Phase 1 — Security hardening
 
-- [ ] Authorize every `security definer` RPC against the record's
+- [x] Authorize every `security definer` RPC against the record's
       organization (payment verification/correction, invoice generation,
       tenant cascade delete, audit logging).
-- [ ] Revoke `execute` from `anon`/`public` on internal RPCs; grant only to
+- [x] Revoke `execute` from `anon`/`public` on internal RPCs; grant only to
       `authenticated` where intended.
 - [ ] Resolve the unsupported `Property Manager` / `Viewer` roles. Either add
       proper enum values plus RLS policies, or remove them from the UI and
@@ -66,10 +66,11 @@ documents, or settings.
 - [ ] Regenerate `supabase/all migration.sql` from `supabase/migrations/`
       (the consolidated file is missing later migrations and is unsafe for
       fresh installs).
-- [ ] Fix the remaining lint errors in `src/features/tenant/tenant-pay.tsx`.
+- [x] Fix the remaining lint errors in `src/features/tenant/tenant-pay.tsx`.
 - [ ] Scope storage policies by organization path.
-- [ ] Add a seed/repair script that backfills `organization_id` on audit logs
-      and notifications.
+- [x] Backfill `organization_id` on existing audit-log rows.
+- [ ] Add a repair script for notifications and audit rows whose entity type
+      could not be mapped to an organization.
 
 Definition of done: a tenant or a staff member of organization A cannot invoke
 an RPC or read a file that belongs to organization B.
