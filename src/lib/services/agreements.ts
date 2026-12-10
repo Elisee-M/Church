@@ -2,6 +2,7 @@
 
 import type { AgreementLine, AgreementStatus } from "@/types";
 import { createClient } from "@/lib/supabase/client";
+import { requireActiveOrganizationId } from "@/lib/organizations/client";
 import { refreshDatabase } from "./store";
 
 export type AgreementInput = {
@@ -24,13 +25,6 @@ export function statusForEndDate(endDate: string): AgreementStatus {
   return days <= 90 ? "expiring" : "active";
 }
 
-async function getOrgId() {
-  const supabase = createClient();
-  const { data } = await supabase.from("organizations").select("id").limit(1).maybeSingle();
-  if (!data?.id) throw new Error("No organization found.");
-  return data.id as string;
-}
-
 function nextAgreementNumber(startDate: string) {
   const year = (startDate || new Date().toISOString()).slice(0, 4);
   return `AGR-${year}-${Date.now().toString().slice(-6)}`;
@@ -38,7 +32,7 @@ function nextAgreementNumber(startDate: string) {
 
 export async function createAgreement(input: AgreementInput) {
   const supabase = createClient();
-  const orgId = await getOrgId();
+  const orgId = await requireActiveOrganizationId(supabase);
   const status = statusForEndDate(input.endDate);
   const { data: agreement, error } = await supabase
     .from("rental_agreements")
