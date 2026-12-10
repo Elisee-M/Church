@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { generateMonthlyInvoices } from "@/lib/services";
 import { useDatabase } from "@/hooks/use-database";
 import { currentMonthKey, invoiceBalance } from "@/lib/mock-data/analytics";
-import { formatCurrency, monthLabel } from "@/lib/utils";
+import { formatCurrency, formatDate, monthLabel } from "@/lib/utils";
 import {
   Dialog,
   DialogContent,
@@ -27,11 +27,17 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+function defaultDueDate(period: string) {
+  return `${period}-05`;
+}
+
 export function GenerateInvoicesDialog({ onClose }: { onClose: () => void }) {
   const db = useDatabase();
   const [period, setPeriod] = React.useState(currentMonthKey());
+  const [dueDate, setDueDate] = React.useState(() => defaultDueDate(currentMonthKey()));
   const [tenantId, setTenantId] = React.useState("all");
   const [submitting, setSubmitting] = React.useState(false);
+  const maxDueDate = period ? `${period}-28` : undefined;
 
   const activeAgreements = db.agreements.filter(
     (agreement) =>
@@ -60,16 +66,24 @@ export function GenerateInvoicesDialog({ onClose }: { onClose: () => void }) {
       toast.error("Select the billing month.");
       return;
     }
+    if (!dueDate || !maxDueDate || dueDate < `${period}-01` || dueDate > maxDueDate) {
+      toast.error("Choose a due date between the 1st and 28th of the billing month.");
+      return;
+    }
     setSubmitting(true);
     try {
-      const generated = await generateMonthlyInvoices(period, tenantId === "all" ? undefined : tenantId);
+      const generated = await generateMonthlyInvoices(
+        period,
+        tenantId === "all" ? undefined : tenantId,
+        dueDate,
+      );
       if (generated === 0) {
         toast.message("No new invoices generated", {
           description: `Every active agreement already has an invoice for ${monthLabel(period)}.`,
         });
       } else {
         toast.success(`${generated} invoices generated`, {
-          description: `${monthLabel(period)} rent invoices are now available.`,
+          description: `${monthLabel(period)} rent invoices are due on ${formatDate(dueDate)}.`,
         });
       }
       onClose();
@@ -122,17 +136,39 @@ export function GenerateInvoicesDialog({ onClose }: { onClose: () => void }) {
             </p>
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="invoice-period">Billing month</Label>
-            <Input
-              id="invoice-period"
-              type="month"
-              value={period}
-              onChange={(event) => setPeriod(event.target.value)}
-            />
-            <p className="text-[10.5px] text-muted-foreground">
-              Existing invoices for the same agreement and month are never duplicated.
-            </p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="invoice-period">Billing month</Label>
+              <Input
+                id="invoice-period"
+                type="month"
+                value={period}
+                onChange={(event) => {
+                  const next = event.target.value;
+                  setPeriod(next);
+                  setDueDate(next ? defaultDueDate(next) : "");
+                }}
+              />
+              <p className="text-xs text-muted-foreground">
+                Existing invoices for the same agreement and month are never duplicated.
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="invoice-due-date">Due date</Label>
+              <Input
+                id="invoice-due-date"
+                type="date"
+                min={period ? `${period}-01` : undefined}
+                max={maxDueDate}
+                value={dueDate}
+                onChange={(event) => setDueDate(event.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">
+                Rent must be paid by this date. Choose a day from 1 to 28 in{" "}
+                {monthLabel(period)}.
+              </p>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
