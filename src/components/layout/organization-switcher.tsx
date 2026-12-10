@@ -1,0 +1,111 @@
+"use client";
+
+import * as React from "react";
+import { useRouter } from "next/navigation";
+import { Building2, Check, ChevronsUpDown, Plus } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { getUserMemberships, ROLE_HOME, type AppRole, type UserMembership } from "@/lib/auth/roles";
+import { readActiveOrgCookie, writeActiveOrgCookie } from "@/lib/organizations/cookie";
+import { cn } from "@/lib/utils";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+const ROLE_LABEL: Record<AppRole, string> = {
+  admin: "Administrator",
+  accountant: "Accountant",
+  tenant: "Tenant",
+};
+
+export function OrganizationSwitcher() {
+  const router = useRouter();
+  const [memberships, setMemberships] = React.useState<UserMembership[]>([]);
+  const [activeId, setActiveId] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    let cancelled = false;
+
+    async function load() {
+      const supabase = createClient();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user || cancelled) return;
+
+      const rows = await getUserMemberships(supabase, user.id);
+      if (cancelled) return;
+
+      const preferred = readActiveOrgCookie();
+      const active = rows.find((row) => row.organizationId === preferred) ?? rows[0] ?? null;
+
+      setMemberships(rows);
+      setActiveId(active?.organizationId ?? null);
+    }
+
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const active = memberships.find((membership) => membership.organizationId === activeId) ?? null;
+
+  function switchTo(membership: UserMembership) {
+    if (membership.organizationId === activeId) return;
+    writeActiveOrgCookie(membership.organizationId);
+    // Full navigation so every cached query and role-scoped portal refreshes.
+    window.location.assign(ROLE_HOME[membership.role]);
+  }
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button className="flex h-8 max-w-[180px] items-center gap-2 rounded-lg border border-border bg-card px-2 text-left text-xs font-medium shadow-sm transition hover:bg-accent">
+          <Building2 className="size-3.5 shrink-0 text-muted-foreground" />
+          <span className="hidden truncate sm:block">{active?.organizationName ?? "Organization"}</span>
+          <ChevronsUpDown className="size-3 shrink-0 text-muted-foreground" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-64">
+        <DropdownMenuLabel className="normal-case tracking-normal">
+          <p className="text-[11px] font-medium text-muted-foreground">Organizations</p>
+        </DropdownMenuLabel>
+        {memberships.length === 0 && (
+          <p className="px-2.5 py-2 text-[12px] text-muted-foreground">No organizations yet.</p>
+        )}
+        {memberships.map((membership) => (
+          <DropdownMenuItem
+            key={membership.organizationId}
+            onClick={() => switchTo(membership)}
+            className="flex-col items-start gap-0.5"
+          >
+            <span className="flex w-full items-center gap-2">
+              <Check
+                className={cn(
+                  "size-4 shrink-0",
+                  membership.organizationId === activeId ? "opacity-100" : "opacity-0",
+                )}
+              />
+              <span className="flex-1 truncate">
+                {membership.organizationName ?? membership.organizationId}
+              </span>
+              <span className="rounded-full bg-muted px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-muted-foreground">
+                {ROLE_LABEL[membership.role]}
+              </span>
+            </span>
+          </DropdownMenuItem>
+        ))}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={() => router.push("/onboarding")}>
+          <Plus className="size-4" />
+          Create organization
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
