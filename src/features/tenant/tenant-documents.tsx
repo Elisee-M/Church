@@ -7,7 +7,9 @@ import {
   Download,
   FileBadge,
   FileText,
+  FileUp,
   FolderOpen,
+  Loader2,
   ReceiptText,
   ScrollText,
   ShieldCheck,
@@ -25,6 +27,15 @@ import { RentalInvoiceDocument } from "@/components/documents/rental-invoice";
 import { PaymentReceiptDocument } from "@/components/documents/payment-receipt";
 import { EbmReferencePanel } from "@/components/documents/ebm-panel";
 import { downloadInvoicePdf, downloadReceiptPdf } from "@/lib/pdf/download";
+import { createClient } from "@/lib/supabase/client";
+import { requireActiveOrganizationId } from "@/lib/organizations/client";
+import {
+  downloadTenantDocumentFile,
+  formatFileSize,
+  listTenantDocumentFiles,
+  uploadTenantDocumentFile,
+  type StoredTenantDocument,
+} from "@/lib/storage/tenant-documents";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -76,6 +87,51 @@ export function TenantDocuments() {
   const documents = db.documents
     .filter((document) => document.tenantId === tenantId)
     .sort((a, b) => b.date.localeCompare(a.date));
+  const uploadInput = React.useRef<HTMLInputElement>(null);
+  const [organizationId, setOrganizationId] = React.useState("");
+  const [uploads, setUploads] = React.useState<StoredTenantDocument[]>([]);
+  const [uploadsLoading, setUploadsLoading] = React.useState(true);
+  const [uploading, setUploading] = React.useState(false);
+
+  const loadUploads = React.useCallback(async () => {
+    if (!tenantId) {
+      setUploadsLoading(false);
+      return;
+    }
+    try {
+      const orgId = await requireActiveOrganizationId(createClient());
+      setOrganizationId(orgId);
+      setUploads(await listTenantDocumentFiles(orgId, tenantId));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not load your uploaded files.");
+    } finally {
+      setUploadsLoading(false);
+    }
+  }, [tenantId]);
+
+  React.useEffect(() => {
+    // The state updates happen after the storage request resolves, not during render.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void loadUploads();
+  }, [loadUploads]);
+
+  const handleUpload = async (file: File | undefined) => {
+    if (!file || !tenantId) return;
+    setUploading(true);
+    try {
+      const orgId = organizationId || (await requireActiveOrganizationId(createClient()));
+      await uploadTenantDocumentFile(orgId, tenantId, file);
+      toast.success("File uploaded", {
+        description: "Your property team can now see this file in your private workspace.",
+      });
+      await loadUploads();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not upload file.");
+    } finally {
+      setUploading(false);
+      if (uploadInput.current) uploadInput.current.value = "";
+    }
+  };
 
   if (!ready) {
     return (
@@ -211,6 +267,78 @@ export function TenantDocuments() {
                 </div>
               );
             })}
+          </div>
+        )}
+      </SectionCard>
+
+      <SectionCard
+        className="mt-4"
+        title="Uploaded files"
+        description="Private files you share with the property team"
+        action={
+          <>
+            <input
+              ref={uploadInput}
+              type="file"
+              className="hidden"
+              onChange={(event) => void handleUpload(event.target.files?.[0])}
+            />
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={uploading}
+              onClick={() => uploadInput.current?.click()}
+            >
+              {uploading ? (
+                <Loader2 className="size-3.5 animate-spin" />
+              ) : (
+                <FileUp className="size-3.5" />
+              )}
+              Upload file
+            </Button>
+          </>
+        }
+      >
+        {uploadsLoading ? (
+          <div className="flex items-center justify-center gap-2 px-5 py-10 text-[11px] text-muted-foreground">
+            <Loader2 className="size-4 animate-spin" /> Loading uploaded files…
+          </div>
+        ) : uploads.length === 0 ? (
+          <EmptyState
+            icon={FileUp}
+            title="No uploaded files"
+            description="Upload a bank slip, signed agreement or any document the property team should keep on file."
+          />
+        ) : (
+          <div className="divide-y divide-border/70">
+            {uploads.map((file) => (
+              <div key={file.path} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-primary dark:bg-white/[0.06] dark:text-foreground">
+                  <FolderOpen className="size-4" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[12px] font-medium">{file.name}</p>
+                  <p className="mt-0.5 text-[10px] text-muted-foreground">
+                    {file.createdAt ? `${formatDate(file.createdAt)} · ` : ""}
+                    {formatFileSize(file.size)} · {file.mime}
+                  </p>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-7 text-[10px]"
+                  onClick={async () => {
+                    try {
+                      await downloadTenantDocumentFile(file.path);
+                    } catch (error) {
+                      toast.error(error instanceof Error ? error.message : "Could not open file.");
+                    }
+                  }}
+                >
+                  <Download className="size-3.5" /> Download
+                </Button>
+              </div>
+            ))}
           </div>
         )}
       </SectionCard>
