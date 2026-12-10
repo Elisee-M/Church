@@ -1,37 +1,93 @@
 ﻿# Initial Setup and Provisioning
 
 ## 1. Environment variables
+
 Copy `.env.example` to `.env.local` and set:
+
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
-- `SUPABASE_SERVICE_ROLE_KEY` (server-only; required for admin provisioning/invites)
+- `SUPABASE_SERVICE_ROLE_KEY` (server-only; required for admin provisioning,
+  invites, and creating organizations)
 
 Optional:
+
 - `NEXT_PUBLIC_APP_URL` (used for auth invite redirect URLs)
 
 ## 2. Apply database migrations
-Run all migrations in Supabase SQL editor:
-- Recommended: execute `supabase/all migration.sql` (single script, all migrations in order)
-- Or apply files in `supabase/migrations/` sequentially
 
-## 3. Create organization and initial admin
-Use `supabase/seed.example.sql` as a template (run manually, do not auto-seed production):
-1. Insert an `organizations` row and `organization_settings`.
-2. Create the first administrator in Supabase Auth (Dashboard or trusted Admin API).
-3. Assign role in `public.user_roles` for that user: `role = 'admin'` and the organization id.
-4. Sign in at `/login` — middleware will redirect to `/admin/dashboard`.
+Apply the files in `supabase/migrations/` **in filename order** using the
+Supabase SQL editor or CLI.
 
-## 4. User provisioning (secure)
-- Administrators can invite users from the Users workspace (server action using Supabase Admin API / service role).
-- Supported app roles: `admin`, `accountant`, `tenant` (mapped from Administrator/Accountant/Tenant). Property Manager/Viewer are not yet modeled in DB enum.
-- Tenant portal access requires a `tenants` record linked via `linked_user_id` to the auth user (and tenant role/membership as applicable).
+> `supabase/all migration.sql` is a convenience snapshot and has fallen behind
+> the individual migrations. Do not use it for a fresh install until it is
+> regenerated (tracked in `docs/roadmap.md`, Phase 1).
 
-## 5. Storage
-Private buckets (configured by migration): `tenant-documents`, `agreement-documents`, `payment-proofs`, `receipts`, `ebm-documents`, `expense-documents`.
+The latest migration (`20261209000000_multi_organization.sql`) enables multiple
+organizations per database, scopes profile visibility, and authorizes the
+mutating RPCs against the record's organization.
+
+## 3. Create the first organization and administrator
+
+Recommended (in-app):
+
+1. Create an auth user in Supabase (Dashboard → Authentication, or invite).
+2. Sign in at `/login`.
+3. If the user has no membership, the app redirects to `/onboarding`.
+4. Create the organization there. The user becomes its `admin` and the
+   organization's default settings row is created.
+
+Manual alternative (`supabase/seed.example.sql` style):
+
+1. Insert an `organizations` row and an `organization_settings` row.
+2. Create the first administrator in Supabase Auth.
+3. Insert a `public.user_roles` row for that user with `role = 'admin'` and the
+   organization id.
+4. Sign in at `/login` — middleware redirects to `/admin/dashboard`.
+
+## 4. Multi-organization model
+
+- `public.user_roles` is the membership table: one row per user per
+  organization, with the role held **in that organization**.
+- The active organization is stored in the `genzura_org_id` cookie. Middleware
+  validates it against the user's memberships on every request.
+- A user can switch organizations from the topbar switcher or create another
+  organization from `/onboarding`.
+- Every query and server action is scoped to the active organization. RLS is
+  the hard security boundary; the application filter keeps workspaces from
+  being merged in the UI.
+- Roles are portal-specific: `admin` → `/admin`, `accountant` → `/accountant`,
+  `tenant` → `/tenant`. Switching to an organization where the user has a
+  different role switches portals.
+
+## 5. User provisioning (secure)
+
+- Administrators can invite users from the Users workspace (server action
+  using the Supabase Admin API / service role). The invited user is added to
+  the **active** organization only.
+- Supported database roles: `admin`, `accountant`, `tenant`.
+- `Property Manager` and `Viewer` are UI labels only today and are not valid
+  `app_role` values. They are tracked for Phase 1 in `docs/roadmap.md`.
+- Tenant portal access requires a `tenants` row linked via `linked_user_id` to
+  the auth user **in the same organization**. A login can be a tenant in more
+  than one organization.
+
+## 6. Storage
+
+Private buckets (configured by migration): `tenant-documents`,
+`agreement-documents`, `payment-proofs`, `receipts`, `ebm-documents`,
+`expense-documents`.
+
 - Access is controlled by storage policies and RLS-aligned path conventions.
 - Use signed URLs for private document access.
+- Organization-path enforcement in storage policies is tracked for Phase 1.
 
-## 6. Testing roles and RLS
+## 7. Testing roles and RLS
+
 - Test with separate admin/accountant/tenant users.
+- Create two organizations and verify neither can see the other's buildings,
+  tenants, agreements, invoices, payments, expenses, or settings.
+- Verify a user who belongs to both organizations sees only the active one and
+  can switch between them.
 - Verify tenants cannot access other tenants' records or documents.
-- Verify accountants cannot manage roles/admin accounts and cannot silently modify confirmed payments.
+- Verify accountants cannot manage roles/admin accounts and cannot silently
+  modify confirmed payments.
