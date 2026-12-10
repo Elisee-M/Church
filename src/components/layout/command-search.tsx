@@ -83,11 +83,11 @@ export function CommandSearch() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="group flex h-8 items-center gap-2 rounded-lg border border-border bg-card px-2.5 text-xs text-muted-foreground shadow-sm transition hover:bg-accent sm:w-44 md:w-56"
+        className="group flex h-11 items-center gap-2 rounded-pill bg-surface px-4 text-sm text-muted-foreground transition-colors hover:bg-primary-soft sm:w-48 md:w-64"
       >
-        <Search className="size-3.5" />
+        <Search className="size-4" />
         <span className="hidden flex-1 text-left sm:block">Search anything…</span>
-        <kbd className="hidden rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground md:block">
+        <kbd className="hidden rounded-pill bg-background px-2 py-1 text-[10px] font-medium text-muted-foreground md:block">
           ⌘K
         </kbd>
       </button>
