@@ -1,6 +1,7 @@
 "use client";
 
 import { createClient } from "@/lib/supabase/client";
+import { requireActiveOrganizationId } from "@/lib/organizations/client";
 import { refreshDatabase } from "./store";
 
 export async function createBuilding(input: {
@@ -13,12 +14,11 @@ export async function createBuilding(input: {
   description?: string;
 }) {
   const supabase = createClient();
-  const { data: org } = await supabase.from("organizations").select("id").limit(1).maybeSingle();
-  if (!org?.id) throw new Error("No organization found. Create an organization first.");
+  const organizationId = await requireActiveOrganizationId(supabase);
   const { data, error } = await supabase
     .from("buildings")
     .insert({
-      organization_id: org.id,
+      organization_id: organizationId,
       name: input.name,
       address: input.address || null,
       description: input.description || null,
