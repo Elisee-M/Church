@@ -2,7 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getUserRole } from "@/lib/auth/roles";
+import { resolveActiveOrganization } from "@/lib/organizations/server";
 import type { SystemUser, SystemUserRole } from "@/types";
 
 type ManagedUserRole = "Administrator" | "Accountant" | "Property Manager" | "Viewer" | "Tenant";
@@ -59,13 +59,11 @@ async function requireAdminAndOrg() {
   } = await supabase.auth.getUser();
   if (!user) throw new Error("Not authenticated.");
 
-  const actorRole = await getUserRole(supabase, user.id);
-  if (actorRole !== "admin") throw new Error("Only administrators can manage users.");
+  const active = await resolveActiveOrganization(supabase, user.id);
+  if (!active) throw new Error("No organization selected. Create or select an organization first.");
+  if (active.role !== "admin") throw new Error("Only administrators can manage users.");
 
-  const { data: org } = await supabase.from("organizations").select("id").limit(1).maybeSingle();
-  if (!org?.id) throw new Error("No organization found. Create an organization before managing users.");
-
-  return { actorId: user.id, orgId: org.id as string };
+  return { actorId: user.id, orgId: active.organizationId };
 }
 
 async function ensureProfileAndRole(opts: {
@@ -241,11 +239,10 @@ export async function listManagedUsersAction(): Promise<SystemUser[]> {
   const { orgId } = await requireAdminAndOrg();
   const admin = createAdminClient();
 
-  const [{ data: profiles, error: pErr }, { data: roles, error: rErr }] = await Promise.all([
-    admin.from("profiles").select("*").order("created_at", { ascending: false }),
-    admin.from("user_roles").select("*").eq("organization_id", orgId),
-  ]);
-  if (pErr) throw new Error(pErr.message);
+  const { data: roles, error: rErr } = await admin
+    .from("user_roles")
+    .select("user_id, role")
+    .eq("organization_id", orgId);
   if (rErr) throw new Error(rErr.message);
 
   const rolesByUser = new Map<string, string[]>();
@@ -255,7 +252,17 @@ export async function listManagedUsersAction(): Promise<SystemUser[]> {
     rolesByUser.set(r.user_id, list);
   }
 
-  // Admins can view all workspace user profiles; roles are scoped to this organization.
+  const memberIds = Array.from(rolesByUser.keys());
+  if (!memberIds.length) return [];
+
+  // Only profiles that are members of the active organization.
+  const { data: profiles, error: pErr } = await admin
+    .from("profiles")
+    .select("*")
+    .in("id", memberIds)
+    .order("created_at", { ascending: false });
+  if (pErr) throw new Error(pErr.message);
+
   const allProfiles = (profiles ?? []) as ProfileRow[];
   return allProfiles.map((p) => {
     const rs = rolesByUser.get(p.id) ?? [];
