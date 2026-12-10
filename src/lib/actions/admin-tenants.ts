@@ -2,7 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getUserRole } from "@/lib/auth/roles";
+import { resolveActiveOrganization } from "@/lib/organizations/server";
 
 export type CreateTenantWithAccountInput = {
   type: "individual" | "company";
@@ -33,13 +33,11 @@ async function requireAdminAndOrg() {
   } = await supabase.auth.getUser();
   if (!user) throw new Error("Not authenticated.");
 
-  const actorRole = await getUserRole(supabase, user.id);
-  if (actorRole !== "admin") throw new Error("Only administrators can create tenant accounts.");
+  const active = await resolveActiveOrganization(supabase, user.id);
+  if (!active) throw new Error("No organization selected. Create or select an organization first.");
+  if (active.role !== "admin") throw new Error("Only administrators can create tenant accounts.");
 
-  const { data: org } = await supabase.from("organizations").select("id").limit(1).maybeSingle();
-  if (!org?.id) throw new Error("No organization found. Create an organization before adding tenants.");
-
-  return { actorId: user.id, orgId: org.id as string };
+  return { actorId: user.id, orgId: active.organizationId };
 }
 
 export async function createTenantWithAccountAction(input: CreateTenantWithAccountInput) {
