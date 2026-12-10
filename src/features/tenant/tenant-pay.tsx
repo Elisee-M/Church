@@ -23,6 +23,8 @@ import { formatCurrency, formatDate, monthLabel } from "@/lib/utils";
 import { getTenantSummary, invoiceBalance } from "@/lib/mock-data/analytics";
 import { randomSimulationOutcome, simulateMobileMoneyPayment, submitBankTransferProof } from "@/lib/services";
 import { buildDocumentPath, uploadDocument } from "@/lib/storage/documents";
+import { createClient } from "@/lib/supabase/client";
+import { requireActiveOrganizationId } from "@/lib/organizations/client";
 import {
   bankProofSchema,
   momoPaymentSchema,
@@ -199,8 +201,9 @@ export function TenantPay() {
     try {
       let proofPath: string | undefined;
       if (values.method !== "cash" && proofFile) {
+        const organizationId = await requireActiveOrganizationId(createClient());
         const path = buildDocumentPath(
-          ["tenants", invoice.tenantId, "payment-proofs", invoice.id],
+          [organizationId, "tenants", invoice.tenantId, "payment-proofs", invoice.id],
           proofFile.name,
         );
         const uploaded = await uploadDocument({ bucket: "payment-proofs", path, file: proofFile });
