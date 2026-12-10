@@ -6,7 +6,7 @@ import { resolveActiveOrganization } from "@/lib/organizations/server";
 import { permissionsForRole, roleFromMembership } from "@/lib/users/role-mapping";
 import type { SystemUser } from "@/types";
 
-type ManagedUserRole = "Administrator" | "Accountant" | "Property Manager" | "Viewer" | "Tenant";
+export type ManagedUserRole = "Administrator" | "Accountant" | "Property Manager" | "Viewer" | "Tenant";
 
 type ProfilePatch = {
   full_name?: string;
@@ -152,7 +152,28 @@ export async function updateManagedUserAction(input: UpdateManagedUserInput) {
   if (!input.userId) throw new Error("User is required.");
   const admin = createAdminClient();
 
-  // Prevent admin from suspending/removing their own admin access in risky ways? allow normal edits except maybe not critical here.
+  if (input.role !== undefined) {
+    const { data: currentRoles, error: currentError } = await admin
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", input.userId)
+      .eq("organization_id", orgId);
+    if (currentError) throw new Error(currentError.message);
+
+    const wasAdmin = (currentRoles ?? []).some((row) => row.role === "admin");
+    if (wasAdmin && mapRole(input.role) !== "admin") {
+      const { count, error: countError } = await admin
+        .from("user_roles")
+        .select("*", { count: "exact", head: true })
+        .eq("organization_id", orgId)
+        .eq("role", "admin");
+      if (countError) throw new Error(countError.message);
+      if ((count ?? 0) <= 1) {
+        throw new Error("This is the last administrator. Promote another administrator first.");
+      }
+    }
+  }
+
   const profilePatch: ProfilePatch = {};
   if (input.name !== undefined) profilePatch.full_name = input.name;
   if (input.email !== undefined) profilePatch.email = input.email;
@@ -201,15 +222,78 @@ export async function updateManagedUserAction(input: UpdateManagedUserInput) {
   return { updated: true };
 }
 
-export async function deleteUserAction(userId: string) {
-  const { actorId } = await requireAdminAndOrg();
-  if (!userId) throw new Error("User is required.");
-  if (userId === actorId) throw new Error("You cannot delete your own account.");
+export async function addExistingMemberAction(input: {
+  email: string;
+  role: ManagedUserRole;
+}) {
+  const { actorId, orgId } = await requireAdminAndOrg();
+  const email = input.email.trim().toLowerCase();
+  if (!email) throw new Error("Enter the email address of an existing account.");
 
   const admin = createAdminClient();
-  const { error } = await admin.auth.admin.deleteUser(userId);
+  const { data: profile, error: profileError } = await admin
+    .from("profiles")
+    .select("id, full_name, email")
+    .ilike("email", email)
+    .limit(1)
+    .maybeSingle();
+  if (profileError) throw new Error(profileError.message);
+  if (!profile) {
+    throw new Error("No Genzura account uses that email. Send an invitation instead.");
+  }
+
+  const dbRole = mapRole(input.role);
+  await admin.from("user_roles").delete().eq("user_id", profile.id).eq("organization_id", orgId);
+  const { error: roleError } = await admin.from("user_roles").insert({
+    user_id: profile.id,
+    organization_id: orgId,
+    role: dbRole,
+    created_by: actorId,
+  });
+  if (roleError) throw new Error(roleError.message);
+
+  return { userId: profile.id, added: true };
+}
+
+/**
+ * Remove a member from the active organization. The account itself and any
+ * memberships in other organizations stay untouched.
+ */
+export async function removeOrganizationMemberAction(userId: string) {
+  const { actorId, orgId } = await requireAdminAndOrg();
+  if (!userId) throw new Error("User is required.");
+  if (userId === actorId) {
+    throw new Error("You cannot remove your own membership from this workspace.");
+  }
+
+  const admin = createAdminClient();
+  const { data: roles, error: rolesError } = await admin
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", userId)
+    .eq("organization_id", orgId);
+  if (rolesError) throw new Error(rolesError.message);
+  if (!roles?.length) throw new Error("This user is not a member of the active workspace.");
+
+  if (roles.some((row) => row.role === "admin")) {
+    const { count, error: countError } = await admin
+      .from("user_roles")
+      .select("*", { count: "exact", head: true })
+      .eq("organization_id", orgId)
+      .eq("role", "admin");
+    if (countError) throw new Error(countError.message);
+    if ((count ?? 0) <= 1) {
+      throw new Error("This is the last administrator. Promote another administrator first.");
+    }
+  }
+
+  const { error } = await admin
+    .from("user_roles")
+    .delete()
+    .eq("user_id", userId)
+    .eq("organization_id", orgId);
   if (error) throw new Error(error.message);
-  return { deleted: true };
+  return { removed: true };
 }
 
 export async function setUserPasswordAction(userId: string, password: string) {

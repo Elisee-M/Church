@@ -12,6 +12,7 @@ import {
   Shield,
   ShieldCheck,
   Trash2,
+  UserPlus,
   UserRound,
   UserRoundX,
   Users,
@@ -19,7 +20,7 @@ import {
 import { toast } from "sonner";
 import type { SystemUser, SystemUserRole } from "@/types";
 import { formatDateTime, initials } from "@/lib/utils";
-import { deleteUser, updateUser } from "@/lib/services";
+import { removeMember, updateUser } from "@/lib/services";
 import { useDatabase, usePageReady } from "@/hooks/use-database";
 import { listManagedUsersAction } from "@/lib/actions/admin-users";
 import { PageHeader } from "@/components/shared/page-header";
@@ -28,6 +29,7 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { LoadingPanel } from "@/components/shared/states";
 import { DataTable, type DataTableColumn } from "@/components/tables/data-table";
 import { InviteUserDialog } from "./invite-user-dialog";
+import { AddExistingMemberDialog } from "./add-existing-member-dialog";
 import { EditUserDialog } from "./edit-user-dialog";
 import { SetUserPasswordDialog } from "./set-user-password-dialog";
 import { Button } from "@/components/ui/button";
@@ -87,6 +89,7 @@ export function UsersWorkspace() {
   const [roleFilter, setRoleFilter] = React.useState("all");
   const [statusFilter, setStatusFilter] = React.useState("all");
   const [inviteOpen, setInviteOpen] = React.useState(false);
+  const [addExistingOpen, setAddExistingOpen] = React.useState(false);
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
   const [editingUser, setEditingUser] = React.useState<SystemUser | null>(null);
   const [passwordUser, setPasswordUser] = React.useState<SystemUser | null>(null);
@@ -145,17 +148,19 @@ export function UsersWorkspace() {
     }
   };
 
-  const handleDelete = async () => {
+  const handleRemove = async () => {
     if (!deletingUser) return;
     setDeleting(true);
     try {
-      await deleteUser(deletingUser.id);
-      toast.success("User deleted", { description: `${deletingUser.name} has been removed.` });
+      await removeMember(deletingUser.id);
+      toast.success("Member removed", {
+        description: `${deletingUser.name} no longer has access to this workspace. Their account and other organizations were not changed.`,
+      });
       if (selectedId === deletingUser.id) setSelectedId(null);
       setDeletingUser(null);
       await refreshUsers();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not delete user.");
+      toast.error(error instanceof Error ? error.message : "Could not remove member.");
     } finally {
       setDeleting(false);
     }
@@ -250,7 +255,7 @@ export function UsersWorkspace() {
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem variant="destructive" onClick={() => setDeletingUser(user)}>
-                <Trash2 /> Delete user
+                <Trash2 /> Remove from workspace
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -274,9 +279,14 @@ export function UsersWorkspace() {
         title="Users & access"
         description="Team accounts, roles and permissions. Invitations and access changes are audited."
         actions={
-          <Button size="sm" onClick={() => setInviteOpen(true)}>
-            <MailPlus className="size-3.5" /> Add user
-          </Button>
+          <>
+            <Button variant="outline" size="sm" onClick={() => setAddExistingOpen(true)}>
+              <UserPlus className="size-3.5" /> Add existing
+            </Button>
+            <Button size="sm" onClick={() => setInviteOpen(true)}>
+              <MailPlus className="size-3.5" /> Add user
+            </Button>
+          </>
         }
       />
 
@@ -395,15 +405,17 @@ export function UsersWorkspace() {
       ) : null}
 
       {inviteOpen && <InviteUserDialog onClose={() => setInviteOpen(false)} />}
+      {addExistingOpen && <AddExistingMemberDialog onClose={() => setAddExistingOpen(false)} />}
       {editingUser && <EditUserDialog user={editingUser} onClose={() => setEditingUser(null)} />}
       {passwordUser && <SetUserPasswordDialog user={passwordUser} onClose={() => setPasswordUser(null)} />}
 
       <AlertDialog open={!!deletingUser} onOpenChange={(open) => !open && !deleting && setDeletingUser(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete user?</AlertDialogTitle>
+            <AlertDialogTitle>Remove member from this workspace?</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently remove {deletingUser?.name || "this user"} and revoke their access. This action cannot be undone.
+              {deletingUser?.name || "This user"} will lose access to this organization only.
+              Their Genzura account and any other organizations they belong to are unchanged.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -413,10 +425,10 @@ export function UsersWorkspace() {
               disabled={deleting}
               onClick={(e) => {
                 e.preventDefault();
-                void handleDelete();
+                void handleRemove();
               }}
             >
-              {deleting ? "Deleting..." : "Delete user"}
+              {deleting ? "Removing..." : "Remove member"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -551,12 +563,13 @@ export function UsersWorkspace() {
                   className="w-full justify-start text-destructive"
                   onClick={() => setDeletingUser(selected)}
                 >
-                  <Trash2 className="size-3.5" /> Delete user
+                  <Trash2 className="size-3.5" /> Remove from workspace
                 </Button>
               </div>
 
               <p className="text-[10px] leading-relaxed text-muted-foreground">
-                Changes to user accounts, roles, and access are managed by administrators.
+                Removing a member only ends access to this workspace. Their account and other
+                organizations are not changed.
               </p>
             </div>
           </SheetContent>

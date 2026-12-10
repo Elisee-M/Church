@@ -3,9 +3,10 @@
 import type { SystemUserRole } from "@/types";
 import { refreshDatabase } from "./store";
 import {
+  addExistingMemberAction,
   createUserAction,
-  deleteUserAction,
   inviteUserAction,
+  removeOrganizationMemberAction,
   setUserPasswordAction,
   updateManagedUserAction,
 } from "@/lib/actions/admin-users";
@@ -37,13 +38,18 @@ export async function createUser(input: CreateUserInput) {
   await refreshDatabase();
 }
 
-export async function updateUser(id: string, patch: UpdateManagedUserInput) {
-  await updateManagedUserAction({ userId: id, ...patch });
+export async function addExistingMember(email: string, role: SystemUserRole) {
+  await addExistingMemberAction({ email, role });
   await refreshDatabase();
 }
 
-export async function deleteUser(id: string) {
-  await deleteUserAction(id);
+export async function removeMember(id: string) {
+  await removeOrganizationMemberAction(id);
+  await refreshDatabase();
+}
+
+export async function updateUser(id: string, patch: UpdateManagedUserInput) {
+  await updateManagedUserAction({ userId: id, ...patch });
   await refreshDatabase();
 }
 
