@@ -1,14 +1,25 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-export type AppRole = "admin" | "accountant" | "tenant";
+export type AppRole = "admin" | "accountant" | "property_manager" | "viewer" | "tenant";
+
+/** Portal a role signs into. Staff roles share the admin portal. */
+export type PortalRole = "admin" | "accountant" | "tenant";
 
 export const ROLE_HOME: Record<AppRole, string> = {
   admin: "/admin/dashboard",
+  property_manager: "/admin/dashboard",
+  viewer: "/admin/dashboard",
   accountant: "/accountant/dashboard",
   tenant: "/tenant/dashboard",
 };
 
-export function roleFromPath(pathname: string): AppRole | null {
+export function portalRoleFor(role: AppRole): PortalRole {
+  if (role === "tenant") return "tenant";
+  if (role === "accountant") return "accountant";
+  return "admin";
+}
+
+export function roleFromPath(pathname: string): PortalRole | null {
   if (pathname.startsWith("/admin")) return "admin";
   if (pathname.startsWith("/accountant")) return "accountant";
   if (pathname.startsWith("/tenant")) return "tenant";
@@ -19,7 +30,13 @@ export function isPortalPath(pathname: string) {
   return Boolean(roleFromPath(pathname));
 }
 
-const PRIORITY: Record<AppRole, number> = { admin: 3, accountant: 2, tenant: 1 };
+const PRIORITY: Record<AppRole, number> = {
+  admin: 5,
+  property_manager: 4,
+  accountant: 3,
+  viewer: 2,
+  tenant: 1,
+};
 
 export type UserMembership = {
   organizationId: string;
@@ -63,7 +80,7 @@ export async function getUserMemberships(
 
   for (const row of rows) {
     const role = row.role as AppRole;
-    if (!role) continue;
+    if (!PRIORITY[role]) continue;
     const existing = byOrganization.get(row.organization_id);
     if (!existing || PRIORITY[role] > PRIORITY[existing.role]) {
       byOrganization.set(row.organization_id, {
