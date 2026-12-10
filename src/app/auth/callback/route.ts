@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { getUserRole, ROLE_HOME } from "@/lib/auth/roles";
+import { getUserMemberships, ROLE_HOME } from "@/lib/auth/roles";
+import { ACTIVE_ORG_COOKIE, ACTIVE_ORG_COOKIE_MAX_AGE } from "@/lib/organizations/constants";
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
@@ -19,9 +20,20 @@ export async function GET(request: Request) {
         data: { user },
       } = await supabase.auth.getUser();
       if (user) {
-        const role = await getUserRole(supabase, user.id);
-        const dest = role ? ROLE_HOME[role] : "/login?error=no_role";
-        return NextResponse.redirect(`${origin}${next && next.startsWith("/") && !role ? next : dest}`);
+        const memberships = await getUserMemberships(supabase, user.id);
+        if (!memberships.length) {
+          return NextResponse.redirect(`${origin}/onboarding`);
+        }
+
+        const active = memberships[0];
+        const destination = next && next.startsWith("/") ? next : ROLE_HOME[active.role];
+        const response = NextResponse.redirect(`${origin}${destination}`);
+        response.cookies.set(ACTIVE_ORG_COOKIE, active.organizationId, {
+          path: "/",
+          maxAge: ACTIVE_ORG_COOKIE_MAX_AGE,
+          sameSite: "lax",
+        });
+        return response;
       }
       return NextResponse.redirect(`${origin}/login`);
     }
