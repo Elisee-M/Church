@@ -18,6 +18,7 @@
 } from "@/types";
 import { createClient } from "@/lib/supabase/client";
 import { resolveActiveOrganizationClient } from "@/lib/organizations/client";
+import { readActiveOrgCookie } from "@/lib/organizations/cookie";
 import { permissionsForRole, roleFromMembership } from "@/lib/users/role-mapping";
 
 function emptySettings(): AppSettings {
@@ -114,10 +115,15 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
 
   // Every query below is scoped to the organization the user is currently in.
   // RLS remains the security boundary; this filter keeps workspaces from being
-  // merged in the UI when a user belongs to several organizations.
-  const active = await resolveActiveOrganizationClient(supabase);
-  if (!active) return emptyDatabase();
-  const orgId = active.organizationId;
+  // merged in the UI when a user belongs to several organizations. Middleware
+  // has already validated the cookie, so use it directly and avoid two extra
+  // network round trips on the critical path.
+  let orgId = readActiveOrgCookie();
+  if (!orgId) {
+    const active = await resolveActiveOrganizationClient(supabase);
+    if (!active) return emptyDatabase();
+    orgId = active.organizationId;
+  }
 
   /* eslint-disable @typescript-eslint/no-explicit-any */
   const [

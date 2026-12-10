@@ -3,11 +3,11 @@
 import * as React from "react";
 import type { Database } from "@/types";
 import {
+  ensureDatabaseLoaded,
   getDatabase,
   getServerDatabase,
-  subscribeToDatabase,
   isDatabaseLoaded,
-  refreshDatabase,
+  subscribeToDatabase,
 } from "@/lib/services/store";
 
 export function useDatabase(): Database {
@@ -17,29 +17,17 @@ export function useDatabase(): Database {
     getServerDatabase,
   );
   React.useEffect(() => {
-    if (!isDatabaseLoaded()) void refreshDatabase();
+    ensureDatabaseLoaded();
   }, []);
   return db;
 }
 
-/** Ready when initial data load has completed (or a short delay), to drive skeleton states. */
-export function usePageReady(delay = 320) {
-  const [ready, setReady] = React.useState(() => isDatabaseLoaded());
-  React.useEffect(() => {
-    if (ready) return;
-    const timer = window.setTimeout(() => {
-      if (isDatabaseLoaded()) setReady(true);
-    }, delay);
-    return () => window.clearTimeout(timer);
-  }, [delay, ready]);
-  // become ready when store notifies after load
-  React.useEffect(() => {
-    const unsubscribe = subscribeToDatabase(() => {
-      if (isDatabaseLoaded()) setReady(true);
-    });
-    return () => unsubscribe();
-  }, []);
-  return ready;
+/**
+ * Ready when a workspace snapshot is available (fresh or cached), to drive
+ * skeleton states. Uses the external store so hydration matches the server.
+ */
+export function usePageReady() {
+  return React.useSyncExternalStore(subscribeToDatabase, isDatabaseLoaded, () => false);
 }
 
 export function useMediaQuery(query: string) {
