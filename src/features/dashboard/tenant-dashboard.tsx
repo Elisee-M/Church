@@ -18,13 +18,19 @@ import {
 } from "lucide-react";
 import { PAYMENT_METHOD_SHORT, SPACE_CATEGORY_LABELS } from "@/lib/constants";
 import { cn, formatCurrency, formatDate, formatPercent, daysBetween } from "@/lib/utils";
-import { getTenantSummary, invoiceBalance, todayISO } from "@/lib/mock-data/analytics";
+import {
+  getOverdueSummary,
+  getTenantSummary,
+  invoiceBalance,
+  todayISO,
+} from "@/lib/mock-data/analytics";
 import { useDatabase, usePageReady } from "@/hooks/use-database";
 import { useCurrentTenantId } from "@/hooks/use-current-tenant";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatCard } from "@/components/shared/stat-card";
 import { SectionCard } from "@/components/shared/section-card";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { OverdueAlert } from "@/components/shared/overdue-alert";
 import { LoadingPanel } from "@/components/shared/states";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -37,6 +43,7 @@ export function TenantDashboard() {
   const tenant = summary.tenant;
   const invoice = summary.currentInvoice;
   const daysToDue = invoice ? daysBetween(todayISO(), invoice.dueDate) : 0;
+  const overdue = getOverdueSummary(summary.invoices);
   const documents = db.documents
     .filter((document) => document.tenantId === tenantId)
     .sort((a, b) => b.date.localeCompare(a.date))
@@ -81,46 +88,35 @@ export function TenantDashboard() {
         }
       />
 
-      {invoice &&
-        (invoice.status === "overdue" ? (
-          <div className="mb-5 flex flex-col gap-3 rounded-xl border border-destructive/25 bg-destructive/[0.045] px-4 py-3 sm:flex-row sm:items-center">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-destructive/10 text-destructive">
-              <CalendarClock className="size-4" />
-            </span>
-            <div className="flex-1">
-              <p className="text-[12.5px] font-semibold">
-                Invoice {invoice.number} is overdue by {Math.abs(daysToDue)} days
-              </p>
-              <p className="text-[11.5px] text-muted-foreground">
-                Outstanding balance {formatCurrency(invoiceBalance(invoice))}. Paying today avoids any further penalty.
-              </p>
-            </div>
-            <Button size="sm" asChild className="shrink-0">
-              <Link href={`/tenant/invoices/${invoice.id}`}>
-                View invoice <ArrowRight className="size-3.5" />
-              </Link>
-            </Button>
+      {overdue.count > 0 ? (
+        <OverdueAlert
+          count={overdue.count}
+          amount={overdue.amount}
+          oldestDueDate={overdue.oldestDueDate}
+          href="/tenant/invoices"
+          actionLabel="See my invoices"
+          title="Your rent is past due"
+        />
+      ) : invoice && daysToDue <= 10 ? (
+        <div className="mb-6 flex flex-col gap-4 rounded-card bg-warning-soft p-4 sm:flex-row sm:items-center sm:gap-6">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-pill bg-warning/10 text-warning">
+            <CalendarClock className="size-5" />
+          </span>
+          <div className="flex-1">
+            <p className="text-sm font-semibold text-warning-ink">
+              Rent is due in {Math.max(daysToDue, 0)} day{daysToDue === 1 ? "" : "s"}
+            </p>
+            <p className="mt-1 text-sm text-warning-ink">
+              {formatCurrency(invoiceBalance(invoice))} remaining on invoice {invoice.number}.
+            </p>
           </div>
-        ) : daysToDue <= 10 ? (
-          <div className="mb-5 flex flex-col gap-3 rounded-xl border border-warning/25 bg-warning/[0.055] px-4 py-3 sm:flex-row sm:items-center">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-warning/10 text-warning">
-              <CalendarClock className="size-4" />
-            </span>
-            <div className="flex-1">
-              <p className="text-[12.5px] font-semibold">
-                Rent is due in {Math.max(daysToDue, 0)} day{daysToDue === 1 ? "" : "s"}
-              </p>
-              <p className="text-[11.5px] text-muted-foreground">
-                {formatCurrency(invoiceBalance(invoice))} remaining on invoice {invoice.number}.
-              </p>
-            </div>
-            <Button size="sm" asChild className="shrink-0">
-              <Link href={`/tenant/invoices/${invoice.id}`}>
-                Pay now <ArrowRight className="size-3.5" />
-              </Link>
-            </Button>
-          </div>
-        ) : null)}
+          <Button size="sm" asChild className="shrink-0">
+            <Link href={`/tenant/invoices/${invoice.id}`}>
+              Pay now <ArrowRight className="size-4" />
+            </Link>
+          </Button>
+        </div>
+      ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
