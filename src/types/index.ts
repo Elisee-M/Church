@@ -146,6 +146,7 @@ export type Payment = {
   phone?: string;
   bankName?: string;
   proofName?: string;
+  cashReceivedBy?: string;
   ebmReference?: string;
   verifiedBy?: string;
   verifiedAt?: string;
