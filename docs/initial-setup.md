@@ -31,6 +31,11 @@ scopes profile visibility, and authorizes the mutating RPCs against the record's
 organization. The role migrations add `property_manager` and `viewer` and scope
 storage access by organization path.
 
+The Phase 2 migration (`20261210003000_phase2_persistence.sql`) adds the
+columns that make every settings field, expense vendor/status, agreement
+deposit/penalty, payment bank/proof/cash detail, and tenant status survive a
+page reload. Each value stays inside the organization that owns it.
+
 ## 3. Create the first organization and administrator
 
 Recommended (in-app):
