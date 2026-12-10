@@ -46,6 +46,9 @@ export async function createAgreement(input: AgreementInput) {
       payment_due_day: 5,
       status: status === "terminated" ? "terminated" : status,
       terms: input.notes || null,
+      deposit_amount: input.deposit ?? 0,
+      penalty_enabled: input.penaltyEnabled ?? false,
+      penalty_rate_percent: input.penaltyRate ?? 0,
     })
     .select("id")
     .single();
@@ -81,6 +84,9 @@ export async function updateAgreement(id: string, patch: Partial<AgreementInput>
     update.status = statusForEndDate(patch.endDate);
   }
   if (patch.notes !== undefined) update.terms = patch.notes;
+  if (patch.deposit !== undefined) update.deposit_amount = patch.deposit;
+  if (patch.penaltyEnabled !== undefined) update.penalty_enabled = patch.penaltyEnabled;
+  if (patch.penaltyRate !== undefined) update.penalty_rate_percent = patch.penaltyRate;
   if (Object.keys(update).length) {
     const { error } = await supabase.from("rental_agreements").update(update).eq("id", id);
     if (error) throw new Error(error.message);
