@@ -19,6 +19,7 @@ import {
   getDashboardMetrics,
   getExpenseBreakdown,
   getMonthlyFinancials,
+  getOverdueSummary,
   getPaymentMethodBreakdown,
   invoiceBalance,
 } from "@/lib/mock-data/analytics";
@@ -27,6 +28,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { StatCard } from "@/components/shared/stat-card";
 import { SectionCard } from "@/components/shared/section-card";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { OverdueAlert } from "@/components/shared/overdue-alert";
 import { LoadingPanel } from "@/components/shared/states";
 import { FinancialChart } from "@/components/charts/financial-chart";
 import { OccupancyDonut } from "@/components/charts/occupancy-donut";
@@ -51,6 +53,7 @@ export function AdminDashboard() {
     .sort((a, b) => b.dueDate.localeCompare(a.dueDate))
     .slice(0, 5);
   const pendingVerification = db.payments.filter((payment) => payment.verification === "pending");
+  const overdue = getOverdueSummary(db.invoices);
   const collectionGap = Math.max(metrics.expectedMonthly - metrics.collectedThisMonth, 0);
   const maxMethod = Math.max(...methodData.map((item) => item.total), 1);
   const greeting = new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 18 ? "Good afternoon" : "Good evening";
@@ -99,6 +102,14 @@ export function AdminDashboard() {
             </Button>
           </>
         }
+      />
+
+      <OverdueAlert
+        count={overdue.count}
+        amount={overdue.amount}
+        oldestDueDate={overdue.oldestDueDate}
+        href="/admin/invoices"
+        actionLabel="See overdue invoices"
       />
 
       {pendingVerification.length > 0 && (
