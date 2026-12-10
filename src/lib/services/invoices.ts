@@ -4,18 +4,29 @@ import { createClient } from "@/lib/supabase/client";
 import { requireActiveOrganizationId } from "@/lib/organizations/client";
 import { refreshDatabase } from "./store";
 
-export async function generateMonthlyInvoices(period: string, tenantId?: string) {
+export async function generateMonthlyInvoices(period: string, tenantId?: string, dueDate?: string) {
   const supabase = createClient();
   const organizationId = await requireActiveOrganizationId(supabase);
   const [y, m] = period.split("-").map(Number);
   const start = `${period}-01`;
   const endDate = new Date(y, m, 0).toISOString().slice(0, 10);
+
+  if (dueDate) {
+    if (dueDate.slice(0, 7) !== period) {
+      throw new Error("The due date must be inside the billing month.");
+    }
+    const dueDay = Number(dueDate.slice(8, 10));
+    if (dueDay < 1 || dueDay > 28) {
+      throw new Error("Choose a due date between the 1st and 28th.");
+    }
+  }
+
   const { data, error } = await supabase.rpc("generate_monthly_invoices", {
     p_organization_id: organizationId,
     p_period_start: start,
     p_period_end: endDate,
     p_issue_date: new Date().toISOString().slice(0, 10),
-    p_due_day: null,
+    p_due_day: dueDate ? Number(dueDate.slice(8, 10)) : null,
     p_tenant_id: tenantId ?? null,
   });
   if (error) throw new Error(error.message);
