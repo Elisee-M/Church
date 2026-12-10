@@ -67,10 +67,10 @@ export function OrganizationSwitcher() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button className="flex h-8 max-w-[180px] items-center gap-2 rounded-lg border border-border bg-card px-2 text-left text-xs font-medium shadow-sm transition hover:bg-accent">
-          <Building2 className="size-3.5 shrink-0 text-muted-foreground" />
+        <button className="flex h-11 max-w-[200px] items-center gap-2 rounded-pill bg-surface px-4 text-left text-sm font-medium transition-colors hover:bg-primary-soft">
+          <Building2 className="size-4 shrink-0 text-muted-foreground" />
           <span className="hidden truncate sm:block">{active?.organizationName ?? "Organization"}</span>
-          <ChevronsUpDown className="size-3 shrink-0 text-muted-foreground" />
+          <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
@@ -78,13 +78,13 @@ export function OrganizationSwitcher() {
           <p className="text-[11px] font-medium text-muted-foreground">Organizations</p>
         </DropdownMenuLabel>
         {memberships.length === 0 && (
-          <p className="px-2.5 py-2 text-[12px] text-muted-foreground">No organizations yet.</p>
+          <p className="px-3 py-2 text-xs text-muted-foreground">No organizations yet.</p>
         )}
         {memberships.map((membership) => (
           <DropdownMenuItem
             key={membership.organizationId}
             onClick={() => switchTo(membership)}
-            className="flex-col items-start gap-0.5"
+            className="flex-col items-start gap-1"
           >
             <span className="flex w-full items-center gap-2">
               <Check
@@ -96,7 +96,7 @@ export function OrganizationSwitcher() {
               <span className="flex-1 truncate">
                 {membership.organizationName ?? membership.organizationId}
               </span>
-              <span className="rounded-full bg-muted px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-muted-foreground">
+              <span className="rounded-pill bg-muted px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
                 {ROLE_LABEL[membership.role]}
               </span>
             </span>
