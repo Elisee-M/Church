@@ -80,6 +80,7 @@ export function RecordPaymentDialog({
         date: values.date ? `${values.date}T12:00:00` : new Date().toISOString(),
         phone: values.phone || undefined,
         bankName: values.bankName || undefined,
+        reference: values.reference || undefined,
         proofName: isBank ? "Proof recorded by staff" : undefined,
         notes: values.notes || undefined,
         status: isBank ? "pending" : "completed",
