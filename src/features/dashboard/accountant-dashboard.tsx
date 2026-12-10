@@ -22,6 +22,7 @@ import {
   getDashboardMetrics,
   getExpenseBreakdown,
   getMonthlyFinancials,
+  getOverdueSummary,
   getPaymentMethodBreakdown,
   invoiceBalance,
 } from "@/lib/mock-data/analytics";
@@ -30,6 +31,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { StatCard } from "@/components/shared/stat-card";
 import { SectionCard } from "@/components/shared/section-card";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { OverdueAlert } from "@/components/shared/overdue-alert";
 import { LoadingPanel } from "@/components/shared/states";
 import { FinancialChart } from "@/components/charts/financial-chart";
 import { ExpenseDonut } from "@/components/charts/expense-donut";
@@ -64,6 +66,7 @@ export function AccountantDashboard() {
     .filter((invoice) => invoiceBalance(invoice) > 0 && invoice.status !== "draft")
     .sort((a, b) => invoiceBalance(b) - invoiceBalance(a))
     .slice(0, 4);
+  const overdue = getOverdueSummary(db.invoices);
   const bankPending = pending.filter((payment) => payment.method === "bank_transfer");
   const momoPending = pending.filter(
     (payment) => payment.method === "mtn_momo" || payment.method === "airtel_money",
@@ -103,6 +106,14 @@ export function AccountantDashboard() {
             </Button>
           </>
         }
+      />
+
+      <OverdueAlert
+        count={overdue.count}
+        amount={overdue.amount}
+        oldestDueDate={overdue.oldestDueDate}
+        href="/accountant/invoices"
+        actionLabel="See overdue invoices"
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
