@@ -60,17 +60,15 @@ documents, or settings.
       tenant cascade delete, audit logging).
 - [x] Revoke `execute` from `anon`/`public` on internal RPCs; grant only to
       `authenticated` where intended.
-- [ ] Resolve the unsupported `Property Manager` / `Viewer` roles. Either add
-      proper enum values plus RLS policies, or remove them from the UI and
-      map legacy values explicitly.
-- [ ] Regenerate `supabase/all migration.sql` from `supabase/migrations/`
-      (the consolidated file is missing later migrations and is unsafe for
-      fresh installs).
+- [x] Resolve the unsupported `Property Manager` / `Viewer` roles. Both are now
+      real `app_role` values: `property_manager` writes property/tenant/
+      agreement data, `viewer` is read-only staff, and both sign into the admin
+      portal.
+- [x] Regenerate `supabase/all migration.sql` from `supabase/migrations/`.
 - [x] Fix the remaining lint errors in `src/features/tenant/tenant-pay.tsx`.
-- [ ] Scope storage policies by organization path.
-- [x] Backfill `organization_id` on existing audit-log rows.
-- [ ] Add a repair script for notifications and audit rows whose entity type
-      could not be mapped to an organization.
+- [x] Scope storage policies by organization path.
+- [x] Backfill `organization_id` on existing audit-log and notification rows.
+- [x] Add `supabase/repair/backfill_organization_ids.sql` for manual repair.
 
 Definition of done: a tenant or a staff member of organization A cannot invoke
 an RPC or read a file that belongs to organization B.
