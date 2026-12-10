@@ -18,6 +18,7 @@
 } from "@/types";
 import { createClient } from "@/lib/supabase/client";
 import { resolveActiveOrganizationClient } from "@/lib/organizations/client";
+import { permissionsForRole, roleFromMembership } from "@/lib/users/role-mapping";
 
 function emptySettings(): AppSettings {
   return {
@@ -150,7 +151,11 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
     supabase.from("expense_categories").select("*").eq("organization_id", orgId),
     supabase.from("expenses").select("*").eq("organization_id", orgId).order("expense_date", { ascending: false }),
     supabase.from("user_roles").select("*").eq("organization_id", orgId),
-    supabase.from("notifications").select("*").order("created_at", { ascending: false }),
+    supabase
+      .from("notifications")
+      .select("*")
+      .eq("organization_id", orgId)
+      .order("created_at", { ascending: false }),
     supabase
       .from("audit_logs")
       .select("*")
@@ -208,8 +213,8 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
       email: org.email ?? "",
       phone: org.phone ?? "",
       address: org.address ?? "",
-      city: "",
-      churchName: "",
+      city: org.city ?? "",
+      churchName: org.church_name ?? "",
       logoUrl: org.logo_url ?? settingsBase.organization.logoUrl,
     };
   }
@@ -218,6 +223,7 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
     settingsBase.invoices.prefix = s.invoice_prefix ?? settingsBase.invoices.prefix;
     settingsBase.invoices.gracePeriodDays = s.grace_period_days ?? settingsBase.invoices.gracePeriodDays;
     settingsBase.invoices.autoGenerateMonthly = !!s.auto_generate_monthly;
+    settingsBase.invoices.footerNote = s.invoice_footer_note ?? "";
     settingsBase.penalties.enabled = !!s.penalty_enabled;
     settingsBase.penalties.ratePercent = Number(s.penalty_rate_percent ?? 0);
     settingsBase.penalties.gracePeriodDays = s.penalty_grace_period_days ?? 0;
@@ -225,8 +231,15 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
     settingsBase.payments.airtelEnabled = s.airtel_enabled ?? true;
     settingsBase.payments.bankTransferEnabled = s.bank_transfer_enabled ?? true;
     settingsBase.payments.cashEnabled = s.cash_enabled ?? true;
+    settingsBase.payments.momoMerchantCode = s.momo_merchant_code ?? "";
+    settingsBase.payments.bankName = s.bank_name ?? "";
+    settingsBase.payments.bankAccount = s.bank_account ?? "";
+    settingsBase.payments.bankAccountName = s.bank_account_name ?? "";
     settingsBase.payments.requireVerificationForBank = s.require_verification_for_bank ?? true;
     settingsBase.ebm.enabled = !!s.ebm_enabled;
+    settingsBase.ebm.ebmClientId = s.ebm_client_id ?? "";
+    settingsBase.ebm.branchId = s.branch_id ?? "";
+    settingsBase.ebm.autoAttachReference = !!s.auto_attach_reference;
     settingsBase.ebm.note = s.ebm_note ?? settingsBase.ebm.note;
   }
 
@@ -311,7 +324,7 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
     roomsNeeded: t.rooms_needed != null ? Number(t.rooms_needed) : undefined,
     linkedUserId: t.linked_user_id ?? undefined,
     since: (t.created_at ?? "").slice(0, 10),
-    status: "active",
+    status: t.status === "inactive" ? "inactive" : "active",
     notes: undefined,
   }));
 
@@ -324,9 +337,13 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
     endDate: a.end_date,
     monthlyCycle: "monthly",
     status: (a.status === "cancelled" ? "terminated" : a.status) as any,
-    deposit: 0,
-    penaltyEnabled: settingsBase.penalties.enabled,
-    penaltyRate: settingsBase.penalties.ratePercent,
+    deposit: a.deposit_amount != null ? Number(a.deposit_amount) : 0,
+    penaltyEnabled:
+      a.penalty_enabled != null ? !!a.penalty_enabled : settingsBase.penalties.enabled,
+    penaltyRate:
+      a.penalty_rate_percent != null
+        ? Number(a.penalty_rate_percent)
+        : settingsBase.penalties.ratePercent,
     notes: a.terms ?? undefined,
     documentName: a.signed_document_path ? a.signed_document_path.split("/").pop() : undefined,
     createdAt: a.created_at,
@@ -410,8 +427,11 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
     verification: mapVerification(p),
     date: p.payment_date ?? p.created_at,
     phone: p.phone_number ?? undefined,
-    bankName: undefined,
-    proofName: undefined,
+    bankName: p.bank_name ?? undefined,
+    proofName: p.proof_document_path
+      ? String(p.proof_document_path).split("/").pop()
+      : undefined,
+    cashReceivedBy: p.cash_received_by ?? undefined,
     ebmReference: undefined,
     verifiedBy: p.verified_by ?? undefined,
     verifiedAt: p.verified_at ?? undefined,
@@ -432,8 +452,8 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
     buildingId: e.building_id ?? "",
     amount: Number(e.amount ?? 0),
     date: e.expense_date,
-    vendor: "",
-    status: "paid",
+    vendor: e.vendor ?? "",
+    status: e.status === "pending" ? "pending" : "paid",
     recordedBy: e.recorded_by ?? "",
     notes: e.description ?? undefined,
     receiptName: e.receipt_document_path ? e.receipt_document_path.split("/").pop() : undefined,
@@ -447,36 +467,9 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
     list.push(r.role);
     rolesByUser.set(r.user_id, list);
   }
-  function roleLabel(rs: string[] = [], managedRole?: string | null): any {
-    const allowed = ["Administrator", "Accountant", "Property Manager", "Tenant", "Viewer"];
-    if (managedRole && allowed.includes(managedRole)) return managedRole;
-    if (rs.includes("admin")) return "Administrator";
-    if (rs.includes("accountant")) return "Accountant";
-    if (rs.includes("tenant")) return "Tenant";
-    return "Viewer";
-  }
-  function permissionsForRole(role: string): string[] {
-    if (role === "Administrator")
-      return [
-        "Manage users and roles",
-        "Manage properties and agreements",
-        "View and manage finances",
-        "Access all reports and settings",
-      ];
-    if (role === "Accountant")
-      return ["Record and verify payments", "Manage invoices and expenses", "View financial reports"];
-    if (role === "Property Manager")
-      return [
-        "Manage properties, spaces and agreements",
-        "Manage tenants",
-        "View invoices and payments",
-      ];
-    if (role === "Tenant") return ["View own rentals and invoices", "View payment history and receipts"];
-    return ["View properties, tenants and agreements", "View invoices and payments"];
-  }
   const users: SystemUser[] = profiles.map((p) => {
     const rs = rolesByUser.get(p.id) ?? [];
-    const role = roleLabel(rs, p.managed_role);
+    const role = roleFromMembership(rs, p.managed_role);
     return {
       id: p.id,
       name: p.full_name ?? p.email ?? "User",
