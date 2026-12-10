@@ -26,10 +26,9 @@ export function useCurrentTenantId() {
   const userId = useCurrentUserId();
 
   return React.useMemo(() => {
-    if (userId) {
-      const tenant = db.tenants.find((item) => item.linkedUserId === userId);
-      if (tenant) return tenant.id;
-    }
-    return db.tenants[0]?.id ?? "";
+    if (!userId) return "";
+    // `db.tenants` is already scoped to the active organization, so this only
+    // finds the tenant record linked to the signed-in user in that workspace.
+    return db.tenants.find((item) => item.linkedUserId === userId)?.id ?? "";
   }, [db, userId]);
 }
