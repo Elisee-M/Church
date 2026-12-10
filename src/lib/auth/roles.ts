@@ -21,18 +21,85 @@ export function isPortalPath(pathname: string) {
 
 const PRIORITY: Record<AppRole, number> = { admin: 3, accountant: 2, tenant: 1 };
 
+export type UserMembership = {
+  organizationId: string;
+  organizationName?: string;
+  role: AppRole;
+};
+
+type RoleRow = {
+  organization_id: string;
+  role: string;
+  organizations?: { name?: string | null } | { name?: string | null }[] | null;
+};
+
+function organizationName(row: RoleRow): string | undefined {
+  const joined = row.organizations;
+  if (!joined) return undefined;
+  const value = Array.isArray(joined) ? joined[0] : joined;
+  return value?.name ?? undefined;
+}
+
+/**
+ * Every organization the user belongs to, with the role held in that
+ * organization. The active organization is chosen by the caller.
+ */
+export async function getUserMemberships(
+  supabase: SupabaseClient,
+  userId: string,
+): Promise<UserMembership[]> {
+  const { data, error } = await supabase
+    .from("user_roles")
+    .select("organization_id, role, organizations(name)")
+    .eq("user_id", userId);
+
+  if (error) {
+    console.error("[roles] Failed to load memberships:", error.message);
+    return [];
+  }
+
+  const rows = (data ?? []) as unknown as RoleRow[];
+  const byOrganization = new Map<string, UserMembership>();
+
+  for (const row of rows) {
+    const role = row.role as AppRole;
+    if (!role) continue;
+    const existing = byOrganization.get(row.organization_id);
+    if (!existing || PRIORITY[role] > PRIORITY[existing.role]) {
+      byOrganization.set(row.organization_id, {
+        organizationId: row.organization_id,
+        organizationName: organizationName(row),
+        role,
+      });
+    }
+  }
+
+  return Array.from(byOrganization.values()).sort((a, b) =>
+    (a.organizationName ?? a.organizationId).localeCompare(b.organizationName ?? b.organizationId),
+  );
+}
+
+/**
+ * The user's highest-priority role, optionally restricted to one
+ * organization. Prefer passing an organization id so a role held in one
+ * workspace never leaks into another.
+ */
 export async function getUserRole(
   supabase: SupabaseClient,
   userId: string,
+  organizationId?: string,
 ): Promise<AppRole | null> {
-  const { data, error } = await supabase
-    .from("user_roles")
-    .select("role")
-    .eq("user_id", userId);
+  const memberships = await getUserMemberships(supabase, userId);
+  if (!memberships.length) return null;
 
-  if (error || !data?.length) return null;
+  const scoped = organizationId
+    ? memberships.filter((membership) => membership.organizationId === organizationId)
+    : memberships;
 
-  const roles = data.map((r) => r.role as AppRole).filter(Boolean);
-  if (!roles.length) return null;
-  return roles.sort((a, b) => PRIORITY[b] - PRIORITY[a])[0] ?? null;
+  if (!scoped.length) return null;
+
+  return scoped.reduce(
+    (best, membership) => (PRIORITY[membership.role] > PRIORITY[best] ? membership.role : best),
+    scoped[0].role,
+  );
 }
