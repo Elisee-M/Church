@@ -1,6 +1,7 @@
 "use client";
 
 import { createClient } from "@/lib/supabase/client";
+import { requireActiveOrganizationId } from "@/lib/organizations/client";
 import { refreshDatabase } from "./store";
 import { createTenantWithAccountAction } from "@/lib/actions/admin-tenants";
 
@@ -34,10 +35,9 @@ export async function createTenant(input: {
   notes?: string;
 }) {
   const supabase = createClient();
-  const { data: org } = await supabase.from("organizations").select("id").limit(1).maybeSingle();
-  if (!org?.id) throw new Error("No organization found.");
+  const organizationId = await requireActiveOrganizationId(supabase);
   const { error } = await supabase.from("tenants").insert({
-    organization_id: org.id,
+    organization_id: organizationId,
     tenant_type: input.type,
     full_name: input.name,
     company_name: input.type === "company" ? input.contactName || input.name : null,
