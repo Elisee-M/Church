@@ -70,16 +70,15 @@ export function TenantPay() {
   const [bankSubmitted, setBankSubmitted] = React.useState(false);
   const [proofFile, setProofFile] = React.useState<File | null>(null);
 
-  React.useEffect(() => {
-    if (openInvoices.length === 0) return;
-    setInvoiceId((current) => {
-      if (current && openInvoices.some((item) => item.id === current)) return current;
-      if (requestedInvoice && openInvoices.some((item) => item.id === requestedInvoice)) return requestedInvoice;
-      return openInvoices[0].id;
-    });
-  }, [openInvoices, requestedInvoice]);
-
-  const invoice = openInvoices.find((item) => item.id === invoiceId) ?? openInvoices[0];
+  const invoice = React.useMemo(() => {
+    const selected = openInvoices.find((item) => item.id === invoiceId);
+    if (selected) return selected;
+    if (requestedInvoice) {
+      const requested = openInvoices.find((item) => item.id === requestedInvoice);
+      if (requested) return requested;
+    }
+    return openInvoices[0];
+  }, [openInvoices, invoiceId, requestedInvoice]);
   const balance = invoice ? invoiceBalance(invoice) : 0;
 
   const momoForm = useForm<MomoPaymentFormValues>({
@@ -107,7 +106,7 @@ export function TenantPay() {
   const bankMethod = useWatch({ control: bankForm.control, name: "method" });
 
   React.useEffect(() => {
-    if (!invoice) return;
+    if (!invoice?.id) return;
     momoForm.reset({
       amount: balance,
       method: method === "airtel_money" ? "airtel_money" : "mtn_momo",
@@ -116,7 +115,7 @@ export function TenantPay() {
   }, [invoice?.id, balance, method, summary.tenant?.phone, momoForm]);
 
   React.useEffect(() => {
-    if (!invoice) return;
+    if (!invoice?.id) return;
     bankForm.reset({
       method: "bank_transfer",
       bankName: db.settings.payments.bankName ?? "",
@@ -125,7 +124,6 @@ export function TenantPay() {
       proofName: "",
       cashReceivedBy: "",
     });
-    setProofFile(null);
   }, [invoice?.id, balance, db.settings.payments.bankName, bankForm]);
 
   if (!ready) {
@@ -247,6 +245,7 @@ export function TenantPay() {
                   value={invoice?.id}
                   onValueChange={(value) => {
                     setInvoiceId(value);
+                    setProofFile(null);
                     const next = summary.invoices.find((item) => item.id === value);
                     if (next) {
                       const nextBalance = invoiceBalance(next);
