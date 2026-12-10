@@ -17,7 +17,7 @@ function DialogOverlay({
   return (
     <DialogPrimitive.Overlay
       className={cn(
-        "fixed inset-0 z-50 animate-fade-in bg-slate-950/55 backdrop-blur-[2px] data-[state=closed]:opacity-0",
+        "fixed inset-0 z-50 animate-fade-in bg-[#0F1115]/40 backdrop-blur-[2px] data-[state=closed]:opacity-0",
         className,
       )}
       {...props}
@@ -36,14 +36,14 @@ function DialogContent({
       <DialogOverlay />
       <DialogPrimitive.Content
         className={cn(
-          "fixed left-1/2 top-1/2 z-50 grid max-h-[92dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 animate-scale-in gap-5 overflow-y-auto rounded-2xl border border-border bg-card p-6 shadow-2xl thin-scrollbar",
+          "fixed left-1/2 top-1/2 z-50 grid max-h-[92dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 animate-scale-in gap-4 overflow-y-auto rounded-card border-0 bg-card p-6 shadow-card thin-scrollbar",
           className,
         )}
         {...props}
       >
         {children}
         {showClose && (
-          <DialogPrimitive.Close className="absolute right-4 top-4 rounded-md p-1 text-muted-foreground opacity-80 transition hover:bg-muted hover:opacity-100 focus:outline-none">
+          <DialogPrimitive.Close className="absolute right-4 top-4 rounded-pill p-2 text-muted-foreground transition hover:bg-surface hover:text-foreground focus:outline-none">
             <X className="size-4" />
             <span className="sr-only">Close</span>
           </DialogPrimitive.Close>
@@ -54,7 +54,7 @@ function DialogContent({
 }
 
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("flex flex-col gap-1.5 pr-6", className)} {...props} />;
+  return <div className={cn("flex flex-col gap-2 pr-6", className)} {...props} />;
 }
 
 function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
@@ -72,7 +72,7 @@ function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
 function DialogTitle({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Title>) {
   return (
     <DialogPrimitive.Title
-      className={cn("font-display text-lg font-semibold leading-none tracking-tight", className)}
+      className={cn("font-display text-xl font-semibold leading-tight tracking-[-0.02em]", className)}
       {...props}
     />
   );
