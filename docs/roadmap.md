@@ -77,17 +77,19 @@ an RPC or read a file that belongs to organization B.
 
 ## Phase 2 — Data model and persistence completeness
 
-- [ ] Persist all organization settings fields exposed by the settings UI
+- [x] Persist all organization settings fields exposed by the settings UI
       (organization city, payment merchant/bank details, EBM client/branch,
       invoice footer, auto-attach reference).
-- [ ] Persist expense category, vendor, and status; map `expense_categories`
+- [x] Persist expense category, vendor, and status; map `expense_categories`
       to the UI instead of hardcoding `"other"`.
-- [ ] Persist agreement deposit and penalty overrides.
-- [ ] Persist payment reference, bank name, proof path, and cash recipient.
-- [ ] Import expense and document records correctly and remove duplicate
-      mapping helpers between `admin-users.ts` and `supabase-db.ts`.
-- [ ] Normalize tenant status (currently always `"active"`) and monthly cycle.
-- [ ] Make invoice status mapping complete (`partially_paid`, `cancelled`,
+- [x] Persist agreement deposit and penalty overrides.
+- [x] Persist payment reference, bank name, proof path, and cash recipient.
+- [x] Import expense and document records correctly and remove duplicate
+      mapping helpers between `admin-users.ts` and `supabase-db.ts`
+      (shared role mapping in `src/lib/users/role-mapping.ts`).
+- [x] Normalize tenant status and monthly cycle. Status is persisted; the
+      product intentionally supports a single monthly billing cycle.
+- [x] Make invoice status mapping complete (`partially_paid`, `cancelled`,
       `overdue`).
 
 Definition of done: what the UI shows and edits is what the database stores;
