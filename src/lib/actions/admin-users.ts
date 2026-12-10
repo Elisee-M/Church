@@ -3,7 +3,8 @@
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { resolveActiveOrganization } from "@/lib/organizations/server";
-import type { SystemUser, SystemUserRole } from "@/types";
+import { permissionsForRole, roleFromMembership } from "@/lib/users/role-mapping";
+import type { SystemUser } from "@/types";
 
 type ManagedUserRole = "Administrator" | "Accountant" | "Property Manager" | "Viewer" | "Tenant";
 
@@ -222,23 +223,6 @@ export async function setUserPasswordAction(userId: string, password: string) {
   return { updated: true };
 }
 
-function roleLabel(rs: string[] = [], managedRole?: string | null): SystemUserRole {
-  const allowed: SystemUserRole[] = ["Administrator", "Accountant", "Property Manager", "Tenant", "Viewer"];
-  if (managedRole && allowed.includes(managedRole as SystemUserRole)) return managedRole as SystemUserRole;
-  if (rs.includes("admin")) return "Administrator";
-  if (rs.includes("accountant")) return "Accountant";
-  if (rs.includes("tenant")) return "Tenant";
-  return "Viewer";
-}
-
-function permissionsForRole(role: string): string[] {
-  if (role === "Administrator") return ["Manage users and roles", "Manage properties and agreements", "View and manage finances", "Access all reports and settings"];
-  if (role === "Accountant") return ["Record and verify payments", "Manage invoices and expenses", "View financial reports"];
-  if (role === "Property Manager") return ["Manage properties, spaces and agreements", "Manage tenants", "View invoices and payments"];
-  if (role === "Tenant") return ["View own rentals and invoices", "View payment history and receipts"];
-  return ["View properties, tenants and agreements", "View invoices and payments"];
-}
-
 export async function listManagedUsersAction(): Promise<SystemUser[]> {
   const { orgId } = await requireAdminAndOrg();
   const admin = createAdminClient();
@@ -270,7 +254,7 @@ export async function listManagedUsersAction(): Promise<SystemUser[]> {
   const allProfiles = (profiles ?? []) as ProfileRow[];
   return allProfiles.map((p) => {
     const rs = rolesByUser.get(p.id) ?? [];
-    const role = roleLabel(rs, p.managed_role);
+    const role = roleFromMembership(rs, p.managed_role);
     return {
       id: p.id,
       name: p.full_name ?? p.email ?? "User",
