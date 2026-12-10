@@ -18,13 +18,18 @@ Optional:
 Apply the files in `supabase/migrations/` **in filename order** using the
 Supabase SQL editor or CLI.
 
-> `supabase/all migration.sql` is a convenience snapshot and has fallen behind
-> the individual migrations. Do not use it for a fresh install until it is
-> regenerated (tracked in `docs/roadmap.md`, Phase 1).
+A regenerated `supabase/all migration.sql` is also available for fresh installs
+and contains every migration in order. Regenerate it whenever a migration is
+added or changed (see `docs/roadmap.md`).
 
-The latest migration (`20261209000000_multi_organization.sql`) enables multiple
-organizations per database, scopes profile visibility, and authorizes the
-mutating RPCs against the record's organization.
+For an existing database upgraded in place, run
+`supabase/repair/backfill_organization_ids.sql` once to attach legacy audit and
+notification rows to their organizations.
+
+The multi-organization migration enables multiple organizations per database,
+scopes profile visibility, and authorizes the mutating RPCs against the record's
+organization. The role migrations add `property_manager` and `viewer` and scope
+storage access by organization path.
 
 ## 3. Create the first organization and administrator
 
@@ -64,9 +69,12 @@ Manual alternative (`supabase/seed.example.sql` style):
 - Administrators can invite users from the Users workspace (server action
   using the Supabase Admin API / service role). The invited user is added to
   the **active** organization only.
-- Supported database roles: `admin`, `accountant`, `tenant`.
-- `Property Manager` and `Viewer` are UI labels only today and are not valid
-  `app_role` values. They are tracked for Phase 1 in `docs/roadmap.md`.
+- Supported database roles: `admin`, `accountant`, `property_manager`,
+  `viewer`, `tenant`.
+- `property_manager` can manage properties, spaces, tenants, and agreements.
+- `viewer` has read-only staff access to its organization.
+- `property_manager` and `viewer` use the admin portal; financial writes are
+  limited to `admin` and `accountant`.
 - Tenant portal access requires a `tenants` row linked via `linked_user_id` to
   the auth user **in the same organization**. A login can be a tenant in more
   than one organization.
