@@ -1,12 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
-import { getUserRole, ROLE_HOME, roleFromPath } from "@/lib/auth/roles";
+import { getUserMemberships, ROLE_HOME, roleFromPath } from "@/lib/auth/roles";
+import { ACTIVE_ORG_COOKIE, ACTIVE_ORG_COOKIE_MAX_AGE } from "@/lib/organizations/constants";
 
-const PUBLIC_PATHS = ["/login", "/forgot-password", "/auth/callback", "/auth/reset-password"];
-
-function isPublicPath(pathname: string) {
-  return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
-}
+const ONBOARDING_PATH = "/onboarding";
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -30,45 +27,60 @@ export async function middleware(request: NextRequest) {
   const { supabaseResponse, user, supabase } = await updateSession(request);
 
   const requiredRole = roleFromPath(pathname);
-  const _isPublic = isPublicPath(pathname);
-  void _isPublic;
 
   if (!user) {
-    if (requiredRole || pathname === "/") {
+    if (requiredRole || pathname === "/" || pathname === ONBOARDING_PATH) {
       const url = request.nextUrl.clone();
       url.pathname = "/login";
-      if (pathname !== "/") url.searchParams.set("next", pathname);
+      if (pathname !== "/" && pathname !== ONBOARDING_PATH) url.searchParams.set("next", pathname);
       return NextResponse.redirect(url);
     }
     return supabaseResponse;
   }
 
-  const role = await getUserRole(supabase, user.id);
-  const home = role ? ROLE_HOME[role] : "/login";
+  // A user can belong to many organizations, each with its own role.
+  const memberships = await getUserMemberships(supabase, user.id);
+
+  if (!memberships.length) {
+    if (pathname === ONBOARDING_PATH) return supabaseResponse;
+    const url = request.nextUrl.clone();
+    url.pathname = ONBOARDING_PATH;
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+
+  const cookieOrg = request.cookies.get(ACTIVE_ORG_COOKIE)?.value;
+  const active =
+    memberships.find((membership) => membership.organizationId === cookieOrg) ?? memberships[0];
+
+  if (cookieOrg !== active.organizationId) {
+    supabaseResponse.cookies.set(ACTIVE_ORG_COOKIE, active.organizationId, {
+      path: "/",
+      maxAge: ACTIVE_ORG_COOKIE_MAX_AGE,
+      sameSite: "lax",
+    });
+  }
+
+  const role = active.role;
+  const home = ROLE_HOME[role];
 
   if (pathname === "/" || pathname === "/login" || pathname === "/forgot-password") {
-    if (role) {
-      const url = request.nextUrl.clone();
-      url.pathname = home;
-      url.search = "";
-      return NextResponse.redirect(url);
-    }
+    const url = request.nextUrl.clone();
+    url.pathname = home;
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+
+  // Signed-in users can always create another organization.
+  if (pathname === ONBOARDING_PATH) {
     return supabaseResponse;
   }
 
-  if (requiredRole) {
-    if (!role) {
-      const url = request.nextUrl.clone();
-      url.pathname = "/login";
-      url.searchParams.set("error", "no_role");
-      return NextResponse.redirect(url);
-    }
-    if (role !== requiredRole) {
-      const url = request.nextUrl.clone();
-      url.pathname = ROLE_HOME[role];
-      url.search = "";
-      return NextResponse.redirect(url);
-    }
+  if (requiredRole && role !== requiredRole) {
+    const url = request.nextUrl.clone();
+    url.pathname = home;
+    url.search = "";
+    return NextResponse.redirect(url);
   }
 
   return supabaseResponse;
