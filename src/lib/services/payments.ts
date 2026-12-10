@@ -95,48 +95,6 @@ export async function reversePayment(paymentId: string, reason: string) {
   await refreshDatabase();
 }
 
-export function randomSimulationOutcome(): "success" | "failed" {
-  return Math.random() > 0.2 ? "success" : "failed";
-}
-
-export async function simulateMobileMoneyPayment(input: {
-  invoiceId: string;
-  amount: number;
-  method: "mtn_momo" | "airtel_money";
-  phone: string;
-  outcome: "success" | "failed";
-}) {
-  const supabase = createClient();
-  const { data: inv, error: invErr } = await supabase
-    .from("invoices")
-    .select("id, organization_id, tenant_id")
-    .eq("id", input.invoiceId)
-    .maybeSingle();
-  if (invErr || !inv) throw new Error(invErr?.message || "Invoice not found.");
-  const ref = `SIM-${Date.now().toString().slice(-8)}`;
-  const succeeded = input.outcome === "success";
-  const { error } = await supabase.from("payments").insert({
-    organization_id: (inv as { organization_id: string }).organization_id,
-    tenant_id: (inv as { tenant_id: string }).tenant_id,
-    invoice_id: input.invoiceId,
-    amount: Math.round(input.amount),
-    payment_method: input.method === "mtn_momo" ? "mtn_mobile_money" : "airtel_money",
-    provider: "simulated",
-    transaction_reference: ref,
-    phone_number: input.phone,
-    payment_status: succeeded ? "successful" : "failed",
-    payment_date: new Date().toISOString(),
-    notes: succeeded
-      ? "Simulated Mobile Money payment. No real transaction was made."
-      : "Simulated transaction declined. No invoice balance was changed.",
-    verified_by: succeeded ? (await supabase.auth.getUser()).data.user?.id ?? null : null,
-    verified_at: succeeded ? new Date().toISOString() : null,
-  });
-  if (error) throw new Error(error.message);
-  await refreshDatabase();
-  return ref;
-}
-
 export async function submitBankTransferProof(input: {
   invoiceId: string;
   amount: number;
