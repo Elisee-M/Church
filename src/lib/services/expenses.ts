@@ -2,6 +2,7 @@
 
 import type { Expense } from "@/types";
 import { createClient } from "@/lib/supabase/client";
+import { requireActiveOrganizationId } from "@/lib/organizations/client";
 import { refreshDatabase } from "./store";
 
 export type ExpenseInput = {
@@ -16,18 +17,11 @@ export type ExpenseInput = {
   receiptName?: string;
 };
 
-async function getOrgId() {
-  const supabase = createClient();
-  const { data } = await supabase.from("organizations").select("id").limit(1).maybeSingle();
-  if (!data?.id) throw new Error("No organization found.");
-  return data.id as string;
-}
-
 export async function createExpense(input: ExpenseInput) {
   const supabase = createClient();
-  const orgId = await getOrgId();
+  const organizationId = await requireActiveOrganizationId(supabase);
   const { error } = await supabase.from("expenses").insert({
-    organization_id: orgId,
+    organization_id: organizationId,
     building_id: input.buildingId || null,
     amount: input.amount,
     description: input.title || input.notes || null,
