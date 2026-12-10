@@ -4,72 +4,79 @@ import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
 
-const TONES = {
-  default: "bg-secondary text-primary dark:bg-white/[0.06] dark:text-foreground",
-  success: "bg-success/10 text-success",
-  warning: "bg-warning/10 text-warning",
-  danger: "bg-destructive/10 text-destructive",
-  info: "bg-blue-500/10 text-blue-700 dark:text-blue-300",
-  navy: "bg-accent text-primary dark:bg-white/[0.06] dark:text-foreground",
-} as const;
+type StatTone = "default" | "success" | "warning" | "danger" | "info" | "navy";
 
 export function StatCard({
   label,
   value,
   hint,
-  icon: Icon,
   trend,
   trendLabel,
-  tone = "default",
   className,
   loading,
+  emphasis = false,
 }: {
   label: string;
   value: string | number;
   hint?: string;
-  icon: LucideIcon;
+  icon?: LucideIcon;
   trend?: number;
   trendLabel?: string;
-  tone?: keyof typeof TONES;
+  tone?: StatTone;
   className?: string;
   loading?: boolean;
+  emphasis?: boolean;
 }) {
   const positive = (trend ?? 0) >= 0;
+  const detail = hint ?? trendLabel;
 
   return (
-    <Card className={cn("group relative overflow-hidden p-5 shadow-soft transition-shadow hover:shadow-card", className)}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[10.5px] font-semibold uppercase tracking-[0.075em] text-muted-foreground">
-            {label}
-          </p>
-          {loading ? (
-            <div className="mt-2.5 h-7 w-28 animate-pulse rounded-md bg-muted" />
-          ) : (
-            <p className="mt-2 font-display text-[26px] font-semibold leading-none tracking-tight">
-              {value}
-            </p>
+    <Card
+      className={cn(
+        "relative overflow-hidden p-6",
+        emphasis ? "bg-primary-gradient text-white" : "bg-surface",
+        className,
+      )}
+    >
+      <p
+        className={cn(
+          "text-[13px] font-medium",
+          emphasis ? "text-white/80" : "text-muted-foreground",
+        )}
+      >
+        {label}
+      </p>
+
+      {loading ? (
+        <div
+          className={cn(
+            "mt-3 h-8 w-32 animate-pulse rounded-lg",
+            emphasis ? "bg-white/20" : "bg-muted",
           )}
-        </div>
-        <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-lg", TONES[tone])}>
-          <Icon className="size-[18px]" strokeWidth={1.9} />
-        </span>
-      </div>
-      <div className="mt-3 flex min-h-4 flex-wrap items-center gap-x-2 gap-y-1">
+        />
+      ) : (
+        <p className="mt-3 font-display text-[30px] font-semibold leading-none tracking-[-0.03em] sm:text-[32px]">
+          {value}
+        </p>
+      )}
+
+      <div
+        className={cn(
+          "mt-4 flex min-h-4 flex-wrap items-center gap-x-2 gap-y-1 text-xs",
+          emphasis ? "text-white/80" : "text-muted-foreground",
+        )}
+      >
         {typeof trend === "number" && (
-          <span
-            className={cn(
-              "inline-flex items-center gap-0.5 text-[11px] font-semibold",
-              positive ? "text-success" : "text-destructive",
+          <span className="inline-flex items-center gap-1 font-medium">
+            {positive ? (
+              <ArrowUpRight className="size-3.5" />
+            ) : (
+              <ArrowDownRight className="size-3.5" />
             )}
-          >
-            {positive ? <ArrowUpRight className="size-3" /> : <ArrowDownRight className="size-3" />}
             {Math.abs(trend).toFixed(1)}%
           </span>
         )}
-        {(hint || trendLabel) && (
-          <span className="text-[11px] text-muted-foreground">{hint ?? trendLabel}</span>
-        )}
+        {detail && <span>{detail}</span>}
       </div>
     </Card>
   );
