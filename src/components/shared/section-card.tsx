@@ -18,11 +18,11 @@ export function SectionCard({
   contentClassName?: string;
 }) {
   return (
-    <Card className={cn("shadow-soft", className)}>
+    <Card className={className}>
       <CardHeader className="flex-row items-start justify-between gap-3 space-y-0 pb-4">
         <div className="min-w-0">
-          <CardTitle className="text-[15px]">{title}</CardTitle>
-          {description && <CardDescription className="mt-0.5 text-xs">{description}</CardDescription>}
+          <CardTitle>{title}</CardTitle>
+          {description && <CardDescription className="mt-1">{description}</CardDescription>}
         </div>
         {action && <div className="shrink-0">{action}</div>}
       </CardHeader>
@@ -44,8 +44,8 @@ export function DetailRow({
 }) {
   return (
     <div className={cn("flex items-start justify-between gap-4 py-2", className)}>
-      <span className="text-[11.5px] text-muted-foreground">{label}</span>
-      <span className={cn("text-right text-[12.5px] font-medium", mono && "font-mono text-[11.5px]")}>
+      <span className="text-[13px] text-muted-foreground">{label}</span>
+      <span className={cn("text-right text-sm font-medium", mono && "font-mono text-[13px]")}>
         {value}
       </span>
     </div>
