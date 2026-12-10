@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { Role } from "@/types";
+import type { AppRole } from "@/lib/auth/roles";
 
 export type NavItem = {
   titleKey: string;
@@ -45,12 +46,18 @@ export const NAVIGATION: Record<Role, NavGroup[]> = {
         { titleKey: "nav.properties", href: "/admin/properties", icon: Building2 },
         { titleKey: "nav.tenants", href: "/admin/tenants", icon: Users },
         { titleKey: "nav.agreements", href: "/admin/agreements", icon: ScrollText },
+        {
+          titleKey: "nav.workspaceDocuments",
+          href: "/admin/documents",
+          icon: FolderOpen,
+        },
       ],
     },
     {
       labelKey: "nav.account",
       items: [
         { titleKey: "nav.users", href: "/admin/users", icon: UserCog },
+        { titleKey: "nav.activity", href: "/admin/activity", icon: ShieldCheck },
         { titleKey: "nav.settings", href: "/admin/settings", icon: Settings },
       ],
     },
@@ -110,6 +117,36 @@ export const NAVIGATION: Record<Role, NavGroup[]> = {
 
 export function navForRole(role: Role) {
   return NAVIGATION[role];
+}
+
+const ADMIN_ONLY_PATHS = new Set(["/admin/users", "/admin/settings"]);
+
+/**
+ * Staff roles share the admin portal but not the same navigation. Property
+ * managers and viewers get the operational workspace; only administrators see
+ * user management and organization settings.
+ */
+export function navForMembership(role: AppRole): NavGroup[] {
+  if (role === "tenant") return NAVIGATION.tenant;
+  if (role === "accountant") return NAVIGATION.accountant;
+  if (role === "admin") return NAVIGATION.admin;
+
+  return NAVIGATION.admin
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => !ADMIN_ONLY_PATHS.has(item.href)),
+    }))
+    .filter((group) => group.items.length > 0);
+}
+
+export function findActiveItemForMembership(
+  pathname: string,
+  role: AppRole,
+): NavItem | undefined {
+  const items = navForMembership(role).flatMap((group) => group.items);
+  return items
+    .filter((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))
+    .sort((a, b) => b.href.length - a.href.length)[0];
 }
 
 export function findActiveItem(pathname: string, role: Role): NavItem | undefined {

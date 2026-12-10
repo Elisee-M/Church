@@ -2,9 +2,9 @@
 
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
-import type { Role } from "@/types";
+import type { AppRole } from "@/lib/auth/roles";
 
-import { findActiveItem } from "@/lib/navigation";
+import { findActiveItemForMembership } from "@/lib/navigation";
 import { useTranslation } from "@/lib/providers/locale-provider";
 import { Button } from "@/components/ui/button";
 
@@ -15,12 +15,26 @@ import { OrganizationSwitcher } from "./organization-switcher";
 import { ThemeToggle } from "./theme-toggle";
 import { UserMenu } from "./user-menu";
 
-export function Topbar({ role, onMenu }: { role: Role; onMenu: () => void }) {
+export function Topbar({
+  membershipRole,
+  onMenu,
+}: {
+  membershipRole: AppRole;
+  onMenu: () => void;
+}) {
   const pathname = usePathname();
   const { t } = useTranslation();
-  const active = findActiveItem(pathname, role);
+  const active = findActiveItemForMembership(pathname, membershipRole);
   const roleLabel =
-    role === "admin" ? t("roles.adminPortal") : role === "accountant" ? t("roles.accountantPortal") : t("roles.tenantPortal");
+    membershipRole === "accountant"
+      ? t("roles.accountantPortal")
+      : membershipRole === "tenant"
+        ? t("roles.tenantPortal")
+        : membershipRole === "property_manager"
+          ? t("roles.propertyManager")
+          : membershipRole === "viewer"
+            ? t("roles.viewer")
+            : t("roles.adminPortal");
 
   return (
     <header className="sticky top-0 z-30 border-b border-border/80 bg-background/85 backdrop-blur-xl">
@@ -52,7 +66,7 @@ export function Topbar({ role, onMenu }: { role: Role; onMenu: () => void }) {
             <LanguageSwitcher compact />
           </div>
           <div className="mx-1 hidden h-5 w-px bg-border sm:block" />
-          <UserMenu />
+          <UserMenu membershipRole={membershipRole} />
         </div>
       </div>
       <div className="flex items-center gap-2 border-t border-border/60 px-4 py-1.5 md:hidden">

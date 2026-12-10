@@ -3,6 +3,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getUserMemberships, type UserMembership } from "@/lib/auth/roles";
+import { createClient } from "@/lib/supabase/server";
 import { ACTIVE_ORG_COOKIE, ACTIVE_ORG_COOKIE_MAX_AGE } from "./constants";
 
 /**
@@ -24,6 +25,20 @@ export async function resolveActiveOrganization(
     memberships.find((membership) => membership.organizationId === preferred) ??
     memberships[0]
   );
+}
+
+/**
+ * Read the signed-in user's active membership. Layouts use this to render the
+ * navigation and role label for the workspace the user is actually in, rather
+ * than assuming every staff member is an administrator.
+ */
+export async function getActiveMembership(): Promise<UserMembership | null> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return null;
+  return resolveActiveOrganization(supabase, user.id);
 }
 
 export async function setActiveOrganizationCookie(organizationId: string) {

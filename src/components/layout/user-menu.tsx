@@ -33,10 +33,10 @@ function currentRole(pathname: string): AppRole {
   return "admin";
 }
 
-export function UserMenu() {
+export function UserMenu({ membershipRole }: { membershipRole?: AppRole }) {
   const pathname = usePathname();
   const router = useRouter();
-  const role = currentRole(pathname);
+  const role = membershipRole ?? currentRole(pathname);
   const [passwordOpen, setPasswordOpen] = React.useState(false);
   const user = { name: ROLE_LABEL[role] ?? "User", email: "", title: ROLE_LABEL[role] ?? "User" };
 
@@ -61,22 +61,14 @@ export function UserMenu() {
             </p>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem
-            onClick={() =>
-              router.push(
-                role === "tenant"
-                  ? "/tenant/profile"
-                  : role === "admin"
-                    ? "/admin/settings"
-                    : role === "accountant"
-                      ? "/accountant/dashboard"
-                      : "/admin/dashboard",
-              )
-            }
-          >
-            {role === "tenant" ? <UserRound /> : <Settings />}
-            {role === "tenant" ? "My profile" : "Settings"}
-          </DropdownMenuItem>
+          {(role === "tenant" || role === "admin") && (
+            <DropdownMenuItem
+              onClick={() => router.push(role === "tenant" ? "/tenant/profile" : "/admin/settings")}
+            >
+              {role === "tenant" ? <UserRound /> : <Settings />}
+              {role === "tenant" ? "My profile" : "Settings"}
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem onClick={() => setPasswordOpen(true)}>
             <KeyRound />
             Change password

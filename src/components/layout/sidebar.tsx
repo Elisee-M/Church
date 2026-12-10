@@ -4,9 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronsLeft, ChevronsRight } from "lucide-react";
 import type { Role } from "@/types";
+import type { AppRole } from "@/lib/auth/roles";
 import { cn } from "@/lib/utils";
 
-import { navForRole } from "@/lib/navigation";
+import { navForMembership } from "@/lib/navigation";
 import { useTranslation } from "@/lib/providers/locale-provider";
 import { useDatabase } from "@/hooks/use-database";
 import { useCurrentTenantId } from "@/hooks/use-current-tenant";
@@ -16,17 +17,25 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 
 type SidebarProps = {
   role: Role;
+  membershipRole: AppRole;
   collapsed: boolean;
   mobile?: boolean;
   onToggle?: () => void;
   onNavigate?: () => void;
 };
 
-export function Sidebar({ role, collapsed, mobile, onToggle, onNavigate }: SidebarProps) {
+export function Sidebar({
+  role,
+  membershipRole,
+  collapsed,
+  mobile,
+  onToggle,
+  onNavigate,
+}: SidebarProps) {
   const pathname = usePathname();
   const db = useDatabase();
   const { t } = useTranslation();
-  const groups = navForRole(role);
+  const groups = navForMembership(membershipRole);
 
   const currentTenantId = useCurrentTenantId();
   const badgeCounts = {

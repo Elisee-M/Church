@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import type { Role } from "@/types";
+import type { AppRole } from "@/lib/auth/roles";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Sidebar } from "./sidebar";
@@ -9,7 +10,16 @@ import { Topbar } from "./topbar";
 
 const STORAGE_KEY = "genzura-sidebar-collapsed";
 
-export function PortalShell({ role, children }: { role: Role; children: React.ReactNode }) {
+export function PortalShell({
+  role,
+  membershipRole,
+  children,
+}: {
+  role: Role;
+  membershipRole?: AppRole;
+  children: React.ReactNode;
+}) {
+  const resolvedRole = membershipRole ?? role;
   const [collapsed, setCollapsed] = React.useState(false);
   const [mobileOpen, setMobileOpen] = React.useState(false);
 
@@ -36,7 +46,7 @@ export function PortalShell({ role, children }: { role: Role; children: React.Re
           collapsed ? "w-[76px]" : "w-[256px]",
         )}
       >
-        <Sidebar role={role} collapsed={collapsed} onToggle={toggle} />
+        <Sidebar role={role} membershipRole={resolvedRole} collapsed={collapsed} onToggle={toggle} />
       </aside>
 
       <div
@@ -45,7 +55,7 @@ export function PortalShell({ role, children }: { role: Role; children: React.Re
           collapsed ? "lg:pl-[76px]" : "lg:pl-[256px]",
         )}
       >
-        <Topbar role={role} onMenu={() => setMobileOpen(true)} />
+        <Topbar membershipRole={resolvedRole} onMenu={() => setMobileOpen(true)} />
         <main className="mx-auto w-full max-w-[1560px] flex-1 px-4 py-5 md:px-6 lg:px-8 lg:py-7">
           {children}
         </main>
@@ -60,6 +70,7 @@ export function PortalShell({ role, children }: { role: Role; children: React.Re
           <SheetTitle className="sr-only">Genzura navigation</SheetTitle>
           <Sidebar
             role={role}
+            membershipRole={resolvedRole}
             collapsed={false}
             mobile
             onNavigate={() => setMobileOpen(false)}
