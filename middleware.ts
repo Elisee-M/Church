@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
-import { getUserMemberships, ROLE_HOME, roleFromPath } from "@/lib/auth/roles";
+import { getUserMemberships, portalRoleFor, ROLE_HOME, roleFromPath } from "@/lib/auth/roles";
 import { ACTIVE_ORG_COOKIE, ACTIVE_ORG_COOKIE_MAX_AGE } from "@/lib/organizations/constants";
 
 const ONBOARDING_PATH = "/onboarding";
@@ -76,7 +76,7 @@ export async function middleware(request: NextRequest) {
     return supabaseResponse;
   }
 
-  if (requiredRole && role !== requiredRole) {
+  if (requiredRole && portalRoleFor(role) !== requiredRole) {
     const url = request.nextUrl.clone();
     url.pathname = home;
     url.search = "";
