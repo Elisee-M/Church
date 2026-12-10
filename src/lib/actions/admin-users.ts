@@ -45,11 +45,14 @@ export type CreateUserInput = InviteUserInput & {
   password: string;
 };
 
-function mapRole(role: ManagedUserRole): "admin" | "accountant" | "tenant" | null {
+function mapRole(
+  role: ManagedUserRole,
+): "admin" | "accountant" | "property_manager" | "viewer" | "tenant" {
   if (role === "Administrator") return "admin";
   if (role === "Accountant") return "accountant";
+  if (role === "Property Manager") return "property_manager";
   if (role === "Tenant") return "tenant";
-  return null; // Property Manager / Viewer not in app_role enum
+  return "viewer";
 }
 
 async function requireAdminAndOrg() {
@@ -231,8 +234,9 @@ function roleLabel(rs: string[] = [], managedRole?: string | null): SystemUserRo
 function permissionsForRole(role: string): string[] {
   if (role === "Administrator") return ["Manage users and roles", "Manage properties and agreements", "View and manage finances", "Access all reports and settings"];
   if (role === "Accountant") return ["Record and verify payments", "Manage invoices and expenses", "View financial reports"];
+  if (role === "Property Manager") return ["Manage properties, spaces and agreements", "Manage tenants", "View invoices and payments"];
   if (role === "Tenant") return ["View own rentals and invoices", "View payment history and receipts"];
-  return ["View assigned information"];
+  return ["View properties, tenants and agreements", "View invoices and payments"];
 }
 
 export async function listManagedUsersAction(): Promise<SystemUser[]> {
