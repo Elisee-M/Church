@@ -8,6 +8,7 @@ import { initials } from "@/lib/utils";
 import type { AppRole } from "@/lib/auth/roles";
 import { createClient } from "@/lib/supabase/client";
 import { clearActiveOrgCookie } from "@/lib/organizations/cookie";
+import { resetDatabaseCache } from "@/lib/services/store";
 import { ChangePasswordDialog } from "@/features/auth/change-password-dialog";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -78,6 +79,7 @@ export function UserMenu({ membershipRole }: { membershipRole?: AppRole }) {
             variant="destructive"
             onClick={async () => {
               try {
+                resetDatabaseCache();
                 clearActiveOrgCookie();
                 if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
                   const supabase = createClient();

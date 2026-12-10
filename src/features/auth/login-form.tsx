@@ -16,6 +16,7 @@ import { useTranslation } from "@/lib/providers/locale-provider";
 import { createClient } from "@/lib/supabase/client";
 import { getUserMemberships, ROLE_HOME } from "@/lib/auth/roles";
 import { readActiveOrgCookie, writeActiveOrgCookie } from "@/lib/organizations/cookie";
+import { clearCachedDatabases } from "@/lib/services/database-cache";
 
 const loginSchema = z.object({
   email: z.string().min(1, "Enter your email").email("Enter a valid email address"),
@@ -32,6 +33,8 @@ export function LoginForm() {
   const [showPassword, setShowPassword] = React.useState(false);
 
   React.useEffect(() => {
+    // Never let a previous session's cached workspace survive a new sign-in.
+    clearCachedDatabases();
     const err = searchParams.get("error");
     if (err === "no_role") {
       toast.error("No role assigned", {
