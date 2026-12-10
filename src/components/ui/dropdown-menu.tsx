@@ -22,7 +22,7 @@ function DropdownMenuContent({
       <DropdownMenuPrimitive.Content
         sideOffset={sideOffset}
         className={cn(
-          "z-50 min-w-[12rem] animate-scale-in overflow-hidden rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-card",
+          "z-50 min-w-[12rem] animate-scale-in overflow-hidden rounded-card border-0 bg-popover p-2 text-popover-foreground shadow-card",
           className,
         )}
         {...props}
@@ -44,7 +44,7 @@ function DropdownMenuItem({
     <DropdownMenuPrimitive.Item
       data-inset={inset}
       className={cn(
-        "relative flex cursor-pointer select-none items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium outline-none transition-colors focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:size-4 [&_svg]:text-muted-foreground",
+        "relative flex cursor-pointer select-none items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium outline-none transition-colors focus:bg-primary-soft focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:size-4 [&_svg]:text-muted-foreground",
         variant === "destructive" &&
           "text-destructive focus:bg-destructive/10 focus:text-destructive [&_svg]:text-destructive",
         className,
@@ -110,7 +110,7 @@ function DropdownMenuLabel({
   return (
     <DropdownMenuPrimitive.Label
       className={cn(
-        "px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground",
+        "px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground",
         inset && "pl-8",
         className,
       )}
@@ -149,7 +149,7 @@ function DropdownMenuSubTrigger({
   return (
     <DropdownMenuPrimitive.SubTrigger
       className={cn(
-        "flex cursor-pointer select-none items-center rounded-lg px-2.5 py-2 text-[13px] font-medium outline-none focus:bg-accent data-[state=open]:bg-accent",
+        "flex cursor-pointer select-none items-center rounded-lg px-3 py-2 text-sm font-medium outline-none focus:bg-accent data-[state=open]:bg-accent",
         inset && "pl-8",
         className,
       )}
@@ -168,7 +168,7 @@ function DropdownMenuSubContent({
   return (
     <DropdownMenuPrimitive.SubContent
       className={cn(
-        "z-50 min-w-[10rem] overflow-hidden rounded-xl border border-border bg-popover p-1.5 shadow-card",
+        "z-50 min-w-[10rem] overflow-hidden rounded-card border-0 bg-popover p-2 shadow-card",
         className,
       )}
       {...props}
