@@ -54,6 +54,22 @@ export function AdminDashboard() {
   const collectionGap = Math.max(metrics.expectedMonthly - metrics.collectedThisMonth, 0);
   const maxMethod = Math.max(...methodData.map((item) => item.total), 1);
   const greeting = new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 18 ? "Good afternoon" : "Good evening";
+  const monthRange = (() => {
+    const first = financials[0]?.month;
+    const last = financials[financials.length - 1]?.month;
+    if (!first || !last) return "No activity yet";
+    const label = (key: string) => {
+      const [year, month] = key.split("-").map(Number);
+      return new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric" }).format(
+        new Date(year, month - 1, 1),
+      );
+    };
+    return first === last ? label(first) : `${label(first)} – ${label(last)}`;
+  })();
+  const currentCycle = new Intl.DateTimeFormat("en-GB", {
+    month: "long",
+    year: "numeric",
+  }).format(new Date());
 
   if (!ready) {
     return (
@@ -142,7 +158,7 @@ export function AdminDashboard() {
           className="xl:col-span-8"
           title="Financial performance"
           description="Expected versus collected rent, with operating expenses overlaid."
-          action={<Badge variant="neutral">Jan – Nov 2026</Badge>}
+          action={<Badge variant="neutral">{monthRange}</Badge>}
         >
           <FinancialChart data={financials} />
         </SectionCard>
@@ -150,7 +166,7 @@ export function AdminDashboard() {
         <SectionCard
           className="xl:col-span-4"
           title="Collection progress"
-          description="November 2026 rent cycle"
+          description={`${currentCycle} rent cycle`}
         >
           <div className="px-5 pb-5">
             <div className="flex items-end justify-between">
