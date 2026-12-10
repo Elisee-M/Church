@@ -465,8 +465,14 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
       ];
     if (role === "Accountant")
       return ["Record and verify payments", "Manage invoices and expenses", "View financial reports"];
+    if (role === "Property Manager")
+      return [
+        "Manage properties, spaces and agreements",
+        "Manage tenants",
+        "View invoices and payments",
+      ];
     if (role === "Tenant") return ["View own rentals and invoices", "View payment history and receipts"];
-    return ["View assigned information"];
+    return ["View properties, tenants and agreements", "View invoices and payments"];
   }
   const users: SystemUser[] = profiles.map((p) => {
     const rs = rolesByUser.get(p.id) ?? [];
