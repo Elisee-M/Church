@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { CommandSearch } from "./command-search";
 import { LanguageSwitcher } from "./language-switcher";
 import { NotificationsMenu } from "./notifications-menu";
+import { OrganizationSwitcher } from "./organization-switcher";
 import { ThemeToggle } from "./theme-toggle";
 import { UserMenu } from "./user-menu";
 
@@ -41,6 +42,7 @@ export function Topbar({ role, onMenu }: { role: Role; onMenu: () => void }) {
         </div>
 
         <div className="flex items-center gap-0.5 sm:gap-1.5">
+          <OrganizationSwitcher />
           <div className="hidden md:block">
             <CommandSearch />
           </div>
