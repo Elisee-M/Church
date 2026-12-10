@@ -57,8 +57,8 @@ export function Sidebar({
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
       <div
         className={cn(
-          "flex h-[68px] shrink-0 items-center border-b border-sidebar-border",
-          collapsed && !mobile ? "justify-center px-2" : "px-5",
+          "flex h-16 shrink-0 items-center",
+          collapsed && !mobile ? "justify-center px-3" : "px-6",
         )}
       >
         <Link
@@ -71,17 +71,17 @@ export function Sidebar({
         </Link>
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-3 py-4 thin-scrollbar">
+      <nav className="flex-1 overflow-y-auto px-4 py-6 thin-scrollbar">
         {groups.map((group, groupIndex) => (
-          <div key={group.labelKey} className={cn(groupIndex > 0 && "mt-5")}>
+          <div key={group.labelKey} className={cn(groupIndex > 0 && "mt-6")}>
             {!collapsed || mobile ? (
-              <p className="mb-1.5 px-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-sidebar-muted/80">
+              <p className="mb-2 px-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-sidebar-muted">
                 {t(group.labelKey)}
               </p>
             ) : (
-              groupIndex > 0 && <div className="mx-auto mb-3 h-px w-6 bg-sidebar-border" />
+              groupIndex > 0 && <div className="mx-auto mb-4 h-px w-6 bg-sidebar-border" />
             )}
-            <ul className="space-y-0.5">
+            <ul className="space-y-1">
               {group.items.map((item) => {
                 const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
                 const badge = item.badge ? badgeCounts[item.badge] : 0;
@@ -90,19 +90,21 @@ export function Sidebar({
                     href={item.href}
                     onClick={onNavigate}
                     className={cn(
-                      "group relative flex items-center gap-3 rounded-lg py-2 text-[13px] font-medium transition-colors",
-                      collapsed && !mobile ? "justify-center px-2" : "px-2.5",
+                      "group relative flex min-h-11 items-center gap-3 rounded-pill text-sm font-medium transition-colors",
+                      collapsed && !mobile ? "justify-center px-0" : "px-4",
                       active
-                        ? "bg-primary text-primary-foreground shadow-sm"
-                        : "text-sidebar-foreground/75 hover:bg-black/[0.045] hover:text-sidebar-foreground dark:hover:bg-white/[0.05]",
+                        ? "bg-primary-soft text-accent-foreground"
+                        : "text-sidebar-muted hover:bg-surface hover:text-sidebar-foreground",
                     )}
                   >
                     <item.icon
                       className={cn(
-                        "size-[17px] shrink-0",
-                        active ? "text-primary-foreground" : "text-sidebar-muted group-hover:text-sidebar-foreground",
+                        "size-[18px] shrink-0",
+                        active
+                          ? "text-accent-foreground"
+                          : "text-sidebar-muted group-hover:text-sidebar-foreground",
                       )}
-                      strokeWidth={active ? 2.2 : 1.9}
+                      strokeWidth={1.9}
                     />
                     {(!collapsed || mobile) && (
                       <>
@@ -110,10 +112,10 @@ export function Sidebar({
                         {badge > 0 && (
                           <span
                             className={cn(
-                              "flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-semibold",
+                              "flex h-5 min-w-5 items-center justify-center rounded-pill px-2 text-[11px] font-semibold",
                               active
-                                ? "bg-white/20 text-primary-foreground"
-                                : "bg-destructive/10 text-destructive",
+                                ? "bg-primary text-primary-foreground"
+                                : "bg-primary-soft text-accent-foreground",
                             )}
                           >
                             {badge}
@@ -122,7 +124,7 @@ export function Sidebar({
                       </>
                     )}
                     {collapsed && !mobile && badge > 0 && (
-                      <span className="absolute right-2 top-1.5 size-1.5 rounded-full bg-destructive ring-2 ring-sidebar" />
+                      <span className="absolute right-3 top-2 size-1.5 rounded-full bg-primary ring-2 ring-sidebar" />
                     )}
                   </Link>
                 );
@@ -145,13 +147,13 @@ export function Sidebar({
         ))}
       </nav>
 
-      <div className="shrink-0 border-t border-sidebar-border p-3">
+      <div className="shrink-0 p-4">
         {!mobile && onToggle && (
           <button
             onClick={onToggle}
             className={cn(
-              "flex h-8 w-full items-center gap-2 rounded-md px-2 text-[11px] font-medium text-sidebar-muted transition hover:bg-black/[0.045] hover:text-sidebar-foreground dark:hover:bg-white/[0.05]",
-              collapsed && "justify-center",
+              "flex h-11 w-full items-center gap-2 rounded-pill px-4 text-sm font-medium text-sidebar-muted transition-colors hover:bg-surface hover:text-sidebar-foreground",
+              collapsed && "justify-center px-0",
             )}
           >
             {collapsed ? <ChevronsRight className="size-4" /> : <ChevronsLeft className="size-4" />}
