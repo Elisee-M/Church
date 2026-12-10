@@ -2,12 +2,12 @@
 
 import type { AppSettings } from "@/types";
 import { createClient } from "@/lib/supabase/client";
+import { requireActiveOrganizationId } from "@/lib/organizations/client";
 import { refreshDatabase } from "./store";
 
 export async function updateSettings(patch: Partial<AppSettings>) {
   const supabase = createClient();
-  const { data: org } = await supabase.from("organizations").select("id").limit(1).maybeSingle();
-  if (!org?.id) throw new Error("No organization found.");
+  const organizationId = await requireActiveOrganizationId(supabase);
 
   // Upsert organization profile fields
   const orgPatch: Record<string, unknown> = {};
@@ -19,12 +19,12 @@ export async function updateSettings(patch: Partial<AppSettings>) {
   if (patch.organization?.address !== undefined) orgPatch.address = patch.organization.address;
   if (patch.organization?.logoUrl !== undefined) orgPatch.logo_url = patch.organization.logoUrl;
   if (Object.keys(orgPatch).length) {
-    const { error } = await supabase.from("organizations").update(orgPatch).eq("id", org.id);
+    const { error } = await supabase.from("organizations").update(orgPatch).eq("id", organizationId);
     if (error) throw new Error(error.message);
   }
 
   // Upsert organization settings
-  const settingsPatch: Record<string, unknown> = { organization_id: org.id };
+  const settingsPatch: Record<string, unknown> = { organization_id: organizationId };
   if (patch.invoices?.prefix !== undefined) settingsPatch.invoice_prefix = patch.invoices.prefix;
 
   if (patch.invoices?.gracePeriodDays !== undefined) settingsPatch.grace_period_days = patch.invoices.gracePeriodDays;
