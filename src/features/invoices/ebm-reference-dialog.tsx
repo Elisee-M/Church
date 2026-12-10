@@ -8,6 +8,8 @@ import { toast } from "sonner";
 import type { Invoice } from "@/types";
 import { recordEbmReference } from "@/lib/services";
 import { buildDocumentPath, uploadDocument } from "@/lib/storage/documents";
+import { createClient } from "@/lib/supabase/client";
+import { requireActiveOrganizationId } from "@/lib/organizations/client";
 import { ebmSchema, type EbmFormValues } from "@/lib/validations/schemas";
 import { Field } from "@/components/shared/form-field";
 import {
@@ -44,7 +46,11 @@ export function EbmReferenceDialog({
     try {
       let documentPath;
       if (values.attachDocument && file) {
-        const path = buildDocumentPath(["ebm", invoice.tenantId, invoice.id], file.name);
+        const organizationId = await requireActiveOrganizationId(createClient());
+        const path = buildDocumentPath(
+          [organizationId, "ebm", invoice.tenantId, invoice.id],
+          file.name,
+        );
         const uploaded = await uploadDocument({ bucket: "ebm-documents", path, file });
         documentPath = uploaded.path;
       }
