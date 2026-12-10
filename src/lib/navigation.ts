@@ -41,23 +41,35 @@ export const NAVIGATION: Record<Role, NavGroup[]> = {
       items: [{ titleKey: "nav.dashboard", href: "/admin/dashboard", icon: LayoutDashboard }],
     },
     {
-      labelKey: "nav.management",
+      labelKey: "nav.property",
       items: [
         { titleKey: "nav.properties", href: "/admin/properties", icon: Building2 },
         { titleKey: "nav.tenants", href: "/admin/tenants", icon: Users },
         { titleKey: "nav.agreements", href: "/admin/agreements", icon: ScrollText },
+      ],
+    },
+    {
+      labelKey: "nav.money",
+      items: [
+        { titleKey: "nav.invoices", href: "/admin/invoices", icon: ReceiptText },
+        { titleKey: "nav.payments", href: "/admin/payments", icon: Wallet },
+        { titleKey: "nav.expenses", href: "/admin/expenses", icon: TrendingDown },
+      ],
+    },
+    {
+      labelKey: "nav.insights",
+      items: [{ titleKey: "nav.reports", href: "/admin/reports", icon: BarChart3 }],
+    },
+    {
+      labelKey: "nav.system",
+      items: [
         {
           titleKey: "nav.workspaceDocuments",
           href: "/admin/documents",
           icon: FolderOpen,
         },
-      ],
-    },
-    {
-      labelKey: "nav.account",
-      items: [
-        { titleKey: "nav.users", href: "/admin/users", icon: UserCog },
         { titleKey: "nav.activity", href: "/admin/activity", icon: ShieldCheck },
+        { titleKey: "nav.users", href: "/admin/users", icon: UserCog },
         { titleKey: "nav.settings", href: "/admin/settings", icon: Settings },
       ],
     },
@@ -68,7 +80,7 @@ export const NAVIGATION: Record<Role, NavGroup[]> = {
       items: [{ titleKey: "nav.dashboard", href: "/accountant/dashboard", icon: LayoutDashboard }],
     },
     {
-      labelKey: "nav.finance",
+      labelKey: "nav.money",
       items: [
         { titleKey: "nav.invoices", href: "/accountant/invoices", icon: ReceiptText, badge: "overdueInvoices" },
         { titleKey: "nav.payments", href: "/accountant/payments", icon: Wallet },
@@ -79,8 +91,8 @@ export const NAVIGATION: Record<Role, NavGroup[]> = {
           badge: "pendingVerifications",
         },
         { titleKey: "nav.reconciliation", href: "/accountant/reconciliation", icon: GitCompareArrows },
-        { titleKey: "nav.expenses", href: "/accountant/expenses", icon: TrendingDown },
         { titleKey: "nav.receipts", href: "/accountant/receipts", icon: FileBadge },
+        { titleKey: "nav.expenses", href: "/accountant/expenses", icon: TrendingDown },
       ],
     },
     {
@@ -119,12 +131,18 @@ export function navForRole(role: Role) {
   return NAVIGATION[role];
 }
 
-const ADMIN_ONLY_PATHS = new Set(["/admin/users", "/admin/settings"]);
+const ADMIN_ONLY_PATHS = new Set([
+  "/admin/users",
+  "/admin/settings",
+  "/admin/activity",
+]);
+const FINANCE_ONLY_PATHS = new Set(["/admin/expenses"]);
 
 /**
  * Staff roles share the admin portal but not the same navigation. Property
  * managers and viewers get the operational workspace; only administrators see
- * user management and organization settings.
+ * user management, audit and organization settings, and only finance roles see
+ * expense management.
  */
 export function navForMembership(role: AppRole): NavGroup[] {
   if (role === "tenant") return NAVIGATION.tenant;
@@ -134,7 +152,9 @@ export function navForMembership(role: AppRole): NavGroup[] {
   return NAVIGATION.admin
     .map((group) => ({
       ...group,
-      items: group.items.filter((item) => !ADMIN_ONLY_PATHS.has(item.href)),
+      items: group.items.filter(
+        (item) => !ADMIN_ONLY_PATHS.has(item.href) && !FINANCE_ONLY_PATHS.has(item.href),
+      ),
     }))
     .filter((group) => group.items.length > 0);
 }
