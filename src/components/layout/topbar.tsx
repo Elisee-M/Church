@@ -31,7 +31,9 @@ export function Topbar({
           ? t("roles.propertyManager")
           : membershipRole === "viewer"
             ? t("roles.viewer")
-            : t("roles.adminPortal");
+            : membershipRole === "superadmin"
+              ? t("roles.superadmin")
+              : t("roles.adminPortal");
 
   return (
     <header className="sticky top-0 z-30 bg-background">
