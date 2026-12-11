@@ -67,7 +67,7 @@ export function GenerateInvoicesDialog({ onClose }: { onClose: () => void }) {
       return;
     }
     if (!dueDate || !maxDueDate || dueDate < `${period}-01` || dueDate > maxDueDate) {
-      toast.error("Choose a due date between the 1st and 28th of the billing month.");
+      toast.error("Choose a due date between the 1st and 28th so it exists in every month.");
       return;
     }
     setSubmitting(true);
@@ -165,8 +165,8 @@ export function GenerateInvoicesDialog({ onClose }: { onClose: () => void }) {
                 onChange={(event) => setDueDate(event.target.value)}
               />
               <p className="text-xs text-muted-foreground">
-                Rent must be paid by this date. Choose a day from 1 to 28 in{" "}
-                {monthLabel(period)}.
+                Rent must be paid by this date. Days 1–28 are supported so the date exists in
+                every month, including February.
               </p>
             </div>
           </div>
