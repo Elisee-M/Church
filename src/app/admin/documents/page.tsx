@@ -10,6 +10,7 @@ export const metadata: Metadata = {
 export default async function AdminDocumentsPage() {
   const membership = await getActiveMembership();
   const canUpload =
+    membership?.role === "superadmin" ||
     membership?.role === "admin" ||
     membership?.role === "accountant" ||
     membership?.role === "property_manager";
