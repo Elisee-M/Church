@@ -68,6 +68,11 @@ Manual alternative (`supabase/seed.example.sql` style):
 - Roles are portal-specific: `admin` → `/admin`, `accountant` → `/accountant`,
   `tenant` → `/tenant`. Switching to an organization where the user has a
   different role switches portals.
+- Platform superadmins are stored in `public.platform_admins`, not in
+  `user_roles`. They can open every organization from the switcher, and the RLS
+  helpers grant them system-wide access. After applying
+  `20261211000000_platform_superadmin.sql`, promote the first one with
+  `supabase/repair/promote_superadmin.sql`.
 
 ## 5. User provisioning (secure)
 
