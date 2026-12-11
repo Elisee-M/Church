@@ -65,7 +65,9 @@ async function requireAdminAndOrg() {
 
   const active = await resolveActiveOrganization(supabase, user.id);
   if (!active) throw new Error("No organization selected. Create or select an organization first.");
-  if (active.role !== "admin") throw new Error("Only administrators can manage users.");
+  if (active.role !== "admin" && active.role !== "superadmin") {
+    throw new Error("Only administrators can manage users.");
+  }
 
   return { actorId: user.id, orgId: active.organizationId };
 }
