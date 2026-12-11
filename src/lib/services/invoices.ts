@@ -17,7 +17,7 @@ export async function generateMonthlyInvoices(period: string, tenantId?: string,
     }
     const dueDay = Number(dueDate.slice(8, 10));
     if (dueDay < 1 || dueDay > 28) {
-      throw new Error("Choose a due date between the 1st and 28th.");
+      throw new Error("Choose a due date between the 1st and 28th so it exists in every month.");
     }
   }
 
