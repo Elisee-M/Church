@@ -113,6 +113,7 @@ export const en = {
     account: "Account",
   },
   roles: {
+    superadmin: "Superadmin",
     admin: "Administrator",
     accountant: "Accountant",
     propertyManager: "Property Manager",
@@ -610,6 +611,7 @@ export const rw: Dictionary = {
     account: "Konti",
   },
   roles: {
+    superadmin: "Umuyobozi mukuru",
     admin: "Umuyobozi",
     accountant: "Umubitsi w'amahera",
     propertyManager: "Umucunga umutungo",
