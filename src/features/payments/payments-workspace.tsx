@@ -32,6 +32,7 @@ import { useDatabase, usePageReady } from "@/hooks/use-database";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatCard } from "@/components/shared/stat-card";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { SectionCard } from "@/components/shared/section-card";
 import { ConfirmDialog, ReasonDialog } from "@/components/shared/confirm-dialog";
 import { LoadingPanel } from "@/components/shared/states";
 import { DataTable, type DataTableColumn } from "@/components/tables/data-table";
@@ -101,11 +102,27 @@ export function PaymentsWorkspace({
   );
   const reversals = rows.filter((payment) => payment.amount < 0);
   const statusChartData = [
-    { name: "Verified", value: confirmed.length, amount: collected, color: "var(--color-success, #16a34a)" },
-    { name: "Pending", value: pending.length, amount: pendingAmount, color: "var(--color-warning, #d97706)" },
-    { name: "Rejected", value: rejectedTransfers.length, amount: rejectedTransfers.reduce((s, p) => s + p.amount, 0), color: "var(--color-destructive, #dc2626)" },
-    { name: "Failed", value: failedOther.length, amount: failedOther.reduce((s, p) => s + p.amount, 0), color: "#94a3b8" },
-  ].filter((item) => item.value > 0 || item.name === "Verified" || item.name === "Pending" || item.name === "Rejected");
+    { name: "Verified", value: confirmed.length, amount: collected, color: "var(--chart-1)" },
+    { name: "Pending", value: pending.length, amount: pendingAmount, color: "var(--chart-2)" },
+    {
+      name: "Rejected",
+      value: rejectedTransfers.length,
+      amount: rejectedTransfers.reduce((s, p) => s + p.amount, 0),
+      color: "var(--chart-3)",
+    },
+    {
+      name: "Failed",
+      value: failedOther.length,
+      amount: failedOther.reduce((s, p) => s + p.amount, 0),
+      color: "var(--muted-foreground)",
+    },
+  ].filter(
+    (item) =>
+      item.value > 0 ||
+      item.name === "Verified" ||
+      item.name === "Pending" ||
+      item.name === "Rejected",
+  );
 
   const columns: DataTableColumn<Payment>[] = [
     {
@@ -116,28 +133,26 @@ export function PaymentsWorkspace({
         const tenant = db.tenants.find((item) => item.id === payment.tenantId);
         const invoice = db.invoices.find((item) => item.id === payment.invoiceId);
         return (
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-3">
             <span
               className={
                 payment.amount < 0
-                  ? "flex size-8 shrink-0 items-center justify-center rounded-lg bg-destructive/10 text-destructive"
-                  : payment.method === "bank_transfer"
-                    ? "flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent text-primary dark:bg-white/[0.06] dark:text-foreground"
-                    : "flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent text-primary dark:bg-white/[0.06] dark:text-foreground"
+                  ? "flex size-10 shrink-0 items-center justify-center rounded-pill bg-danger-soft text-danger-ink"
+                  : "flex size-10 shrink-0 items-center justify-center rounded-pill bg-primary-soft text-primary"
               }
             >
               {payment.method === "bank_transfer" ? (
-                <Landmark className="size-3.5" />
+                <Landmark className="size-4" />
               ) : payment.method === "cash" || payment.method === "cheque" ? (
-                <Banknote className="size-3.5" />
+                <Banknote className="size-4" />
               ) : (
-                <Smartphone className="size-3.5" />
+                <Smartphone className="size-4" />
               )}
             </span>
             <div className="min-w-0">
-              <p className="font-mono text-[11px] font-medium">{payment.reference}</p>
-              <p className="truncate text-[10px] text-muted-foreground">
-                {tenant?.name} · {invoice?.number}
+              <p className="text-sm font-medium">{tenant?.name ?? "Unknown tenant"}</p>
+              <p className="truncate font-mono text-xs text-muted-foreground">
+                {payment.reference} · {invoice?.number ?? "No invoice"}
               </p>
             </div>
           </div>
@@ -150,8 +165,8 @@ export function PaymentsWorkspace({
       sortValue: (payment) => payment.method,
       cell: (payment) => (
         <div>
-          <p className="text-[11.5px]">{PAYMENT_METHOD_SHORT[payment.method]}</p>
-          <p className="text-[10px] text-muted-foreground">{formatDate(payment.date)}</p>
+          <p className="text-sm">{PAYMENT_METHOD_SHORT[payment.method]}</p>
+          <p className="text-xs text-muted-foreground">{formatDate(payment.date)}</p>
         </div>
       ),
     },
@@ -161,7 +176,7 @@ export function PaymentsWorkspace({
       align: "right",
       sortValue: (payment) => payment.amount,
       cell: (payment) => (
-        <span className={`text-[12px] font-semibold ${payment.amount < 0 ? "text-destructive" : ""}`}>
+        <span className={`text-sm font-semibold ${payment.amount < 0 ? "text-danger-ink" : ""}`}>
           {formatCurrency(payment.amount)}
         </span>
       ),
@@ -171,17 +186,9 @@ export function PaymentsWorkspace({
       header: "Status",
       sortValue: (payment) => payment.status,
       cell: (payment) => (
-        <div className="flex flex-wrap items-center gap-1">
-          <StatusBadge
-            status={payment.status}
-            label={PAYMENT_STATUS_LABELS[payment.status]}
-            className="h-5 px-1.5 text-[9.5px]"
-          />
-          {payment.verification === "pending" && (
-            <Badge variant="warning" className="h-5 px-1.5 text-[9.5px]">
-              Verify
-            </Badge>
-          )}
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusBadge status={payment.status} label={PAYMENT_STATUS_LABELS[payment.status]} />
+          {payment.verification === "pending" && <Badge variant="warning">Needs review</Badge>}
         </div>
       ),
     },
@@ -189,7 +196,7 @@ export function PaymentsWorkspace({
       id: "verified",
       header: "Verified by",
       cell: (payment) => (
-        <span className="text-[10.5px] text-muted-foreground">
+        <span className="text-xs text-muted-foreground">
           {payment.verifiedBy ?? (payment.verification === "pending" ? "Awaiting review" : "—")}
         </span>
       ),
@@ -202,7 +209,7 @@ export function PaymentsWorkspace({
         <div onClick={(event) => event.stopPropagation()}>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon-xs">
+              <Button variant="ghost" size="icon-sm">
                 <MoreHorizontal className="size-4" />
                 <span className="sr-only">Payment actions</span>
               </Button>
@@ -256,11 +263,36 @@ export function PaymentsWorkspace({
         description="Every confirmed, pending, failed and reversed transaction — originals are never deleted."
         badge={mode === "accountant" ? <Badge variant="navy">Finance</Badge> : undefined}
         actions={
-          <Button size="sm" onClick={() => setRecordOpen(true)}>
-            <Wallet className="size-3.5" /> Record payment
+          <Button
+            size="sm"
+            variant={mode === "accountant" && pending.length > 0 ? "outline" : "default"}
+            onClick={() => setRecordOpen(true)}
+          >
+            <Wallet className="size-4" /> Record payment
           </Button>
         }
       />
+
+      {mode === "accountant" && pending.length > 0 && (
+        <div className="mb-6 flex flex-col gap-4 rounded-card bg-warning-soft p-4 sm:flex-row sm:items-center sm:gap-6">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-pill bg-warning/10 text-warning">
+            <Clock3 className="size-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold text-warning-ink">
+              {pending.length} payment{pending.length === 1 ? "" : "s"} waiting for verification
+            </p>
+            <p className="mt-1 text-sm text-warning-ink">
+              {formatCurrency(pendingAmount)} is not counted as collected until it is reviewed.
+            </p>
+          </div>
+          <Button size="sm" asChild className="shrink-0">
+            <Link href="/accountant/verify">
+              Review payments <ArrowRight className="size-4" />
+            </Link>
+          </Button>
+        </div>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
@@ -293,129 +325,226 @@ export function PaymentsWorkspace({
         />
       </div>
 
-      <div className="mt-5 grid gap-4 xl:grid-cols-12">
-        <div className="rounded-xl border border-border bg-card p-4 shadow-soft xl:col-span-4">
-          <h2 className="text-[13px] font-semibold">Payment status overview</h2>
-          <p className="mt-0.5 text-[10.5px] text-muted-foreground">Counts by outcome. Rejected transfers are excluded from verified collections.</p>
-          <div className="mt-3 h-[220px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={statusChartData} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
-                <XAxis dataKey="name" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 10 }} tickLine={false} axisLine={false} width={28} />
-                <Tooltip
-                  formatter={(value, _name, item) => {
-                    const payload = item?.payload as { amount?: number } | undefined;
-                    return [`${value} payment(s) · ${formatCurrency(payload?.amount ?? 0, true)}`, ""];
-                  }}
-                  contentStyle={{ borderRadius: 8, border: "1px solid var(--border)", fontSize: 11 }}
-                />
-                <Bar dataKey="value" radius={[6, 6, 0, 0]}>
-                  {statusChartData.map((entry) => (
-                    <Cell key={entry.name} fill={entry.color} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
+      <div className="mt-6 space-y-6">
+        <section>
+          <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 className="font-display text-xl font-semibold tracking-[-0.02em]">
+                Payment ledger
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Track every transaction, verify pending transfers, and open receipts or related
+                invoices.
+              </p>
+            </div>
+            <Badge variant="neutral">
+              {filtered.length} shown · {rows.length} total
+            </Badge>
           </div>
-          <div className="mt-2 space-y-1.5 text-[10.5px] text-muted-foreground">
-            {statusChartData.map((item) => (
-              <div key={item.name} className="flex items-center justify-between">
-                <span className="flex items-center gap-1.5"><span className="size-2 rounded-full" style={{ backgroundColor: item.color }} />{item.name}</span>
-                <span className="font-medium text-foreground">{item.value} · {formatCurrency(item.amount, true)}</span>
+
+          <DataTable
+            data={filtered}
+            columns={columns}
+            getRowId={(payment) => payment.id}
+            getSearchText={(payment) => {
+              const tenant = db.tenants.find((item) => item.id === payment.tenantId);
+              const invoice = db.invoices.find((item) => item.id === payment.invoiceId);
+              return `${payment.reference} ${tenant?.name ?? ""} ${invoice?.number ?? ""}`;
+            }}
+            searchPlaceholder="Search by reference, tenant or invoice…"
+            onRowClick={(payment) => setSelectedId(payment.id)}
+            emptyTitle="No payments match"
+            emptyDescription="Adjust the filters or record a new payment."
+            emptyAction={
+              <Button variant="outline" size="sm" onClick={() => setRecordOpen(true)}>
+                <Wallet className="size-4" /> Record payment
+              </Button>
+            }
+            toolbar={
+              <>
+                <Select value={methodFilter} onValueChange={setMethodFilter}>
+                  <SelectTrigger size="sm" className="h-9 w-[150px] bg-background text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All methods</SelectItem>
+                    {Object.entries(PAYMENT_METHOD_SHORT).map(([value, label]) => (
+                      <SelectItem key={value} value={value}>
+                        {label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Select value={statusFilter} onValueChange={setStatusFilter}>
+                  <SelectTrigger size="sm" className="h-9 w-[140px] bg-background text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All statuses</SelectItem>
+                    {Object.entries(PAYMENT_STATUS_LABELS).map(([value, label]) => (
+                      <SelectItem key={value} value={value}>
+                        {label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Select value={verificationFilter} onValueChange={setVerificationFilter}>
+                  <SelectTrigger size="sm" className="h-9 w-[160px] bg-background text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All verification</SelectItem>
+                    {Object.entries(VERIFICATION_LABELS).map(([value, label]) => (
+                      <SelectItem key={value} value={value}>
+                        {label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {(methodFilter !== "all" ||
+                  statusFilter !== "all" ||
+                  verificationFilter !== "all") && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setMethodFilter("all");
+                      setStatusFilter("all");
+                      setVerificationFilter("all");
+                    }}
+                  >
+                    Clear filters
+                  </Button>
+                )}
+              </>
+            }
+          />
+        </section>
+
+        <div className="grid gap-6 xl:grid-cols-12">
+          <SectionCard
+            className="xl:col-span-8"
+            title="Payment mix"
+            description="Counts by outcome. Only verified payments count as collected."
+          >
+            <div className="px-6 pb-6">
+              <div className="h-[240px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={statusChartData}
+                    margin={{ top: 8, right: 8, left: -12, bottom: 0 }}
+                  >
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      vertical={false}
+                      stroke="var(--border)"
+                    />
+                    <XAxis
+                      dataKey="name"
+                      tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <YAxis
+                      allowDecimals={false}
+                      tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+                      tickLine={false}
+                      axisLine={false}
+                      width={28}
+                    />
+                    <Tooltip
+                      formatter={(value, _name, item) => {
+                        const payload = item?.payload as { amount?: number } | undefined;
+                        return [
+                          `${value} payment(s) · ${formatCurrency(payload?.amount ?? 0, true)}`,
+                          "",
+                        ];
+                      }}
+                      contentStyle={{
+                        borderRadius: 12,
+                        border: "1px solid var(--border)",
+                        background: "var(--popover)",
+                        color: "var(--popover-foreground)",
+                        fontSize: 12,
+                        boxShadow: "var(--shadow-card)",
+                      }}
+                    />
+                    <Bar dataKey="value" radius={[6, 6, 0, 0]}>
+                      {statusChartData.map((entry) => (
+                        <Cell key={entry.name} fill={entry.color} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
               </div>
-            ))}
-          </div>
-        </div>
-        <div className="xl:col-span-8">
-          <div className="mb-2.5">
-            <h2 className="text-[13px] font-semibold">Payment ledger</h2>
-            <p className="text-[10.5px] text-muted-foreground">
-              Track every transaction, verify pending transfers, and open receipts or related invoices.
-            </p>
-          </div>
-        <DataTable
-          data={filtered}
-          columns={columns}
-          getRowId={(payment) => payment.id}
-          getSearchText={(payment) => {
-            const tenant = db.tenants.find((item) => item.id === payment.tenantId);
-            const invoice = db.invoices.find((item) => item.id === payment.invoiceId);
-            return `${payment.reference} ${tenant?.name ?? ""} ${invoice?.number ?? ""}`;
-          }}
-          searchPlaceholder="Search by reference, tenant or invoice…"
-          onRowClick={(payment) => setSelectedId(payment.id)}
-          emptyTitle="No payments match"
-          emptyDescription="Adjust the filters or record a new payment."
-          emptyAction={
-            <Button variant="outline" size="sm" onClick={() => setRecordOpen(true)}>
-              <Wallet className="size-3.5" /> Record payment
-            </Button>
-          }
-          toolbar={
-            <>
-              <Select value={methodFilter} onValueChange={setMethodFilter}>
-                <SelectTrigger size="sm" className="h-8.5 w-[140px] bg-background text-xs">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All methods</SelectItem>
-                  {Object.entries(PAYMENT_METHOD_SHORT).map(([value, label]) => (
-                    <SelectItem key={value} value={value}>
-                      {label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger size="sm" className="h-8.5 w-[130px] bg-background text-xs">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All statuses</SelectItem>
-                  {Object.entries(PAYMENT_STATUS_LABELS).map(([value, label]) => (
-                    <SelectItem key={value} value={value}>
-                      {label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Select value={verificationFilter} onValueChange={setVerificationFilter}>
-                <SelectTrigger size="sm" className="h-8.5 w-[150px] bg-background text-xs">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All verification</SelectItem>
-                  {Object.entries(VERIFICATION_LABELS).map(([value, label]) => (
-                    <SelectItem key={value} value={value}>
-                      {label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {(methodFilter !== "all" || statusFilter !== "all" || verificationFilter !== "all") && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-8.5 text-[11px]"
-                  onClick={() => {
-                    setMethodFilter("all");
-                    setStatusFilter("all");
-                    setVerificationFilter("all");
-                  }}
-                >
-                  Clear
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {statusChartData.map((item) => (
+                  <div
+                    key={item.name}
+                    className="flex items-center justify-between gap-3 rounded-xl bg-background px-4 py-3"
+                  >
+                    <span className="flex items-center gap-2 text-sm">
+                      <span
+                        className="size-2.5 rounded-pill"
+                        style={{ backgroundColor: item.color }}
+                      />
+                      {item.name}
+                    </span>
+                    <span className="text-right text-xs text-muted-foreground">
+                      <span className="font-medium text-foreground">{item.value}</span> ·{" "}
+                      {formatCurrency(item.amount, true)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </SectionCard>
+
+          <SectionCard
+            className="xl:col-span-4"
+            title="What each status means"
+            description="Plain-language guide"
+          >
+            <div className="space-y-4 px-6 pb-6">
+              <div>
+                <Badge variant="success">Verified</Badge>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                  Counts as collected and reduces the invoice balance.
+                </p>
+              </div>
+              <div>
+                <Badge variant="warning">Pending</Badge>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                  Waiting for review. It is not counted as collected yet.
+                </p>
+              </div>
+              <div>
+                <Badge variant="danger">Rejected or failed</Badge>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                  Not collected. The invoice balance stays unchanged.
+                </p>
+              </div>
+              <div>
+                <Badge variant="neutral">Correction</Badge>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                  A reversal entry. The original payment is kept for the audit trail.
+                </p>
+              </div>
+              {mode === "accountant" && (
+                <Button variant="outline" size="sm" className="w-full" asChild>
+                  <Link href="/accountant/verify">
+                    Open verification queue <ArrowRight className="size-4" />
+                  </Link>
                 </Button>
               )}
-            </>
-          }
-        />
-      </div>
+            </div>
+          </SectionCard>
+        </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-muted-foreground">
-        <span className="flex items-center gap-1.5">
-          <RotateCcw className="size-3.5" />
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+        <span className="flex items-center gap-2">
+          <RotateCcw className="size-4" />
           Confirmed payments are corrected with a reversal entry, never edited or deleted.
         </span>
         <span>{rows.length} transactions</span>
@@ -431,7 +560,7 @@ export function PaymentsWorkspace({
       {selected && (
         <Sheet open onOpenChange={(open) => !open && setSelectedId(null)}>
           <SheetContent className="w-full overflow-y-auto p-0 sm:max-w-lg">
-            <div className="border-b border-border p-5">
+            <div className="p-6">
               <SheetHeader>
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -452,63 +581,71 @@ export function PaymentsWorkspace({
               </SheetHeader>
             </div>
 
-            <div className="space-y-4 p-5">
+            <div className="space-y-4 p-6">
               {selected.verification === "pending" ? (
-                <div className="overflow-hidden rounded-xl border border-amber-200 bg-white text-[#0F172A] shadow-soft dark:border-amber-500/25">
-                  <div className="h-1.5 bg-[#D97706]" />
-                  <div className="p-5">
-                    <div className="flex items-start justify-between">
+                <div className="overflow-hidden rounded-card bg-warning-soft text-warning-ink">
+                  <div className="h-1 bg-warning" />
+                  <div className="p-6">
+                    <div className="flex items-start justify-between gap-4">
                       <div>
-                        <p className="text-[9px] font-semibold uppercase tracking-[0.13em] text-amber-600">
+                        <p className="text-xs font-semibold uppercase tracking-[0.08em]">
                           Proof of payment · awaiting verification
                         </p>
-                        <p className="mt-2 font-display text-[26px] font-semibold leading-none">
+                        <p className="mt-3 font-display text-3xl font-semibold leading-none text-foreground">
                           {formatCurrency(selected.amount)}
                         </p>
                       </div>
-                      <span className="flex size-9 items-center justify-center rounded-full bg-amber-50 text-amber-600">
-                        <Clock3 className="size-4" />
+                      <span className="flex size-10 items-center justify-center rounded-pill bg-warning/10 text-warning">
+                        <Clock3 className="size-5" />
                       </span>
                     </div>
-                    <div className="mt-4 grid gap-3 text-[10.5px] sm:grid-cols-2">
+                    <div className="mt-6 grid gap-4 text-sm sm:grid-cols-2">
                       <div>
-                        <p className="text-[9px] uppercase tracking-wide text-slate-500">Method</p>
-                        <p className="mt-0.5 font-medium">{PAYMENT_METHOD_SHORT[selected.method]}</p>
+                        <p className="text-xs uppercase tracking-wide">Method</p>
+                        <p className="mt-1 font-medium text-foreground">
+                          {PAYMENT_METHOD_SHORT[selected.method]}
+                        </p>
                       </div>
                       <div>
-                        <p className="text-[9px] uppercase tracking-wide text-slate-500">Bank</p>
-                        <p className="mt-0.5 font-medium">{selected.bankName ?? "—"}</p>
+                        <p className="text-xs uppercase tracking-wide">Bank</p>
+                        <p className="mt-1 font-medium text-foreground">
+                          {selected.bankName ?? "—"}
+                        </p>
                       </div>
                       <div>
-                        <p className="text-[9px] uppercase tracking-wide text-slate-500">Proof document</p>
-                        <p className="mt-0.5 font-medium">{selected.proofName ?? "Not attached"}</p>
+                        <p className="text-xs uppercase tracking-wide">Proof document</p>
+                        <p className="mt-1 font-medium text-foreground">
+                          {selected.proofName ?? "Not attached"}
+                        </p>
                       </div>
                       <div>
-                        <p className="text-[9px] uppercase tracking-wide text-slate-500">Submitted</p>
-                        <p className="mt-0.5 font-medium">{formatDate(selected.date)}</p>
+                        <p className="text-xs uppercase tracking-wide">Submitted</p>
+                        <p className="mt-1 font-medium text-foreground">
+                          {formatDate(selected.date)}
+                        </p>
                       </div>
                     </div>
-                    <p className="mt-4 rounded-md bg-amber-50 px-3 py-2 text-[9.5px] leading-relaxed text-amber-800">
-                      This payment does not count toward collected rent until the accountant verifies
-                      the bank statement or proof.
+                    <p className="mt-6 rounded-xl bg-background/60 px-4 py-3 text-xs leading-5">
+                      This payment does not count toward collected rent until the accountant
+                      verifies the bank statement or proof.
                     </p>
                   </div>
                 </div>
               ) : selected.status === "failed" ? (
-                <div className="overflow-hidden rounded-xl border border-destructive/25 bg-card shadow-soft">
-                  <div className="h-1.5 bg-destructive" />
-                  <div className="p-5">
-                    <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-destructive">
+                <div className="overflow-hidden rounded-card bg-danger-soft text-danger-ink">
+                  <div className="h-1 bg-destructive" />
+                  <div className="p-6">
+                    <p className="text-xs font-semibold uppercase tracking-[0.08em]">
                       Failed transaction
                     </p>
-                    <p className="mt-2 font-display text-[26px] font-semibold leading-none">
+                    <p className="mt-3 font-display text-3xl font-semibold leading-none text-foreground">
                       {formatCurrency(selected.amount)}
                     </p>
-                    <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+                    <p className="mt-3 text-sm leading-6">
                       {selected.notes ??
                         "This payment did not complete and no invoice balance was changed."}
                     </p>
-                    <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[10px] text-muted-foreground">
+                    <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-xs">
                       <span>{PAYMENT_METHOD_SHORT[selected.method]}</span>
                       <span>{formatDate(selected.date)}</span>
                       <span>{selected.phone ?? selected.bankName ?? ""}</span>
@@ -519,7 +656,7 @@ export function PaymentsWorkspace({
                 <PaymentReceiptDocument payment={selected} />
               )}
 
-              <div className="rounded-lg border border-border bg-muted/30 p-3 text-[10.5px]">
+              <div className="rounded-card bg-surface p-4 text-sm">
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-muted-foreground">Verification</span>
                   <StatusBadge
@@ -531,17 +668,16 @@ export function PaymentsWorkspace({
                           : selected.verification
                     }
                     label={VERIFICATION_LABELS[selected.verification]}
-                    className="h-5 px-1.5 text-[9.5px]"
                   />
                 </div>
                 {selected.verifiedAt && (
-                  <div className="mt-2 flex items-center justify-between gap-3">
+                  <div className="mt-3 flex items-center justify-between gap-3">
                     <span className="text-muted-foreground">Verified at</span>
                     <span>{formatDateTime(selected.verifiedAt)}</span>
                   </div>
                 )}
                 {selected.notes && !selected.status.includes("failed") && (
-                  <p className="mt-2 border-t border-border pt-2 leading-relaxed text-muted-foreground">
+                  <p className="mt-3 border-t border-border pt-3 text-xs leading-5 text-muted-foreground">
                     {selected.notes}
                   </p>
                 )}
