@@ -147,7 +147,7 @@ const FINANCE_ONLY_PATHS = new Set(["/admin/expenses"]);
 export function navForMembership(role: AppRole): NavGroup[] {
   if (role === "tenant") return NAVIGATION.tenant;
   if (role === "accountant") return NAVIGATION.accountant;
-  if (role === "admin") return NAVIGATION.admin;
+  if (role === "admin" || role === "superadmin") return NAVIGATION.admin;
 
   return NAVIGATION.admin
     .map((group) => ({
