@@ -1,12 +1,57 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { BadgeCheck, ReceiptText } from "lucide-react";
 import type { Payment } from "@/types";
-import { formatCurrency, formatDate, formatDateTime } from "@/lib/utils";
-import { PAYMENT_METHOD_LABELS } from "@/lib/constants";
+import {
+  formatCurrency,
+  formatDate,
+  formatDateTime,
+  monthLabel,
+} from "@/lib/utils";
+import {
+  PAYMENT_METHOD_LABELS,
+  PAYMENT_STATUS_LABELS,
+  VERIFICATION_LABELS,
+} from "@/lib/constants";
 import { useDatabase } from "@/hooks/use-database";
 import { Logo } from "@/components/layout/logo";
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+
+function Detail({
+  label,
+  value,
+}: {
+  label: string;
+  value: ReactNode;
+}) {
+  return (
+    <div>
+      <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-muted-foreground">
+        {label}
+      </p>
+      <p className="mt-1 text-sm font-medium text-foreground">{value || "—"}</p>
+    </div>
+  );
+}
+
+function BalanceRow({
+  label,
+  value,
+  strong,
+}: {
+  label: string;
+  value: string;
+  strong?: boolean;
+}) {
+  return (
+    <div className={cn("flex items-center justify-between gap-4 text-sm", strong && "font-semibold")}>
+      <span className={strong ? "text-foreground" : "text-muted-foreground"}>{label}</span>
+      <span className="text-right text-foreground">{value}</span>
+    </div>
+  );
+}
 
 export function PaymentReceiptDocument({
   payment,
@@ -18,105 +63,151 @@ export function PaymentReceiptDocument({
   const db = useDatabase();
   const tenant = db.tenants.find((item) => item.id === payment.tenantId);
   const invoice = db.invoices.find((item) => item.id === payment.invoiceId);
+  const org = db.settings.organization;
   const reversed = payment.amount < 0;
+  const pending = payment.verification === "pending";
+  const balance = invoice ? Math.max(invoice.amount - invoice.amountPaid, 0) : 0;
+  const orgName = org.legalName || org.name || "Genzura";
+  const orgContact = [org.address, org.city, org.phone, org.email].filter(Boolean).join(" · ");
+  const tenantContact = [tenant?.phone, tenant?.email].filter(Boolean).join(" · ");
 
   return (
-    <div
-      className={cn(
-        "overflow-hidden rounded-xl border border-emerald-200 bg-white text-[#0F172A] shadow-soft",
-        className,
-      )}
-    >
-      <div className="h-1.5 bg-[#16A34A]" />
-      <div className="p-5">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <Logo className="h-8" />
-            <p className="mt-2 text-[9px] font-semibold uppercase tracking-[0.13em] text-emerald-700">
-              Payment receipt · not a fiscal invoice
+    <div className={cn("overflow-hidden rounded-card bg-white text-foreground", className)}>
+      <div className="h-1 bg-primary" />
+
+      <div className="p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0">
+            <Logo className="h-9" />
+            <p className="mt-3 font-display text-lg font-semibold">{orgName}</p>
+            <p className="mt-1 max-w-sm text-xs leading-5 text-muted-foreground">
+              {orgContact || "Church property and rental office"}
             </p>
+            {org.tin && <p className="mt-1 text-xs text-muted-foreground">TIN: {org.tin}</p>}
           </div>
-          <span className="flex size-9 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
-            <ReceiptText className="size-4" />
-          </span>
+
+          <div className="text-right">
+            <span className="inline-flex items-center gap-2 rounded-pill bg-primary-soft px-3 py-1 text-xs font-medium text-accent-foreground">
+              <ReceiptText className="size-4" />
+              Payment receipt
+            </span>
+            <p className="mt-3 font-mono text-sm font-semibold">{payment.reference}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{formatDate(payment.date)}</p>
+          </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-end justify-between gap-3 rounded-lg bg-emerald-50/70 px-4 py-3">
-          <div>
-            <p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-emerald-700">
-              Amount {reversed ? "reversed" : "paid"}
-            </p>
-            <p className="mt-0.5 font-display text-[26px] font-semibold leading-none">
+        <div className="mt-6 rounded-card bg-surface p-6">
+          <p className="text-xs font-medium uppercase tracking-[0.06em] text-muted-foreground">
+            {reversed ? "Amount reversed" : "Amount received"}
+          </p>
+          <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
+            <p className="font-display text-[34px] font-semibold leading-none tracking-[-0.03em]">
               {formatCurrency(Math.abs(payment.amount))}
             </p>
-          </div>
-          <div className="text-right">
-            <p className="text-[9px] uppercase tracking-wide text-slate-500">Receipt reference</p>
-            <p className="font-mono text-[11px] font-semibold">{payment.reference}</p>
+            <Badge variant={payment.status === "completed" ? "success" : pending ? "warning" : "neutral"}>
+              {PAYMENT_STATUS_LABELS[payment.status] ?? payment.status}
+            </Badge>
           </div>
         </div>
 
-        <div className="mt-4 grid gap-x-6 gap-y-2.5 text-[10.5px] sm:grid-cols-2">
+        <div className="mt-6 grid gap-6 sm:grid-cols-2">
           <div>
-            <p className="text-[9px] uppercase tracking-wide text-slate-500">Paid by</p>
-            <p className="mt-0.5 text-[11.5px] font-medium">{tenant?.name ?? "Tenant"}</p>
-          </div>
-          <div>
-            <p className="text-[9px] uppercase tracking-wide text-slate-500">For invoice</p>
-            <p className="mt-0.5 font-mono text-[11px] font-medium">{invoice?.number ?? "—"}</p>
-          </div>
-          <div>
-            <p className="text-[9px] uppercase tracking-wide text-slate-500">Payment method</p>
-            <p className="mt-0.5 text-[11px] font-medium">{PAYMENT_METHOD_LABELS[payment.method]}</p>
-          </div>
-          <div>
-            <p className="text-[9px] uppercase tracking-wide text-slate-500">Payment date</p>
-            <p className="mt-0.5 text-[11px] font-medium">{formatDate(payment.date)}</p>
-          </div>
-          <div>
-            <p className="text-[9px] uppercase tracking-wide text-slate-500">Status</p>
-            <p className="mt-0.5 text-[11px] font-medium capitalize">{payment.status}</p>
-          </div>
-          <div>
-            <p className="text-[9px] uppercase tracking-wide text-slate-500">Verified by</p>
-            <p className="mt-0.5 text-[11px] font-medium">
-              {payment.verifiedBy ?? "Pending verification"}
-              {payment.verifiedAt ? ` · ${formatDateTime(payment.verifiedAt)}` : ""}
+            <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-muted-foreground">
+              From
             </p>
+            <p className="mt-1 text-sm font-semibold">{orgName}</p>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">
+              {[org.address, org.city].filter(Boolean).join(", ") || "Rwanda"}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">{org.phone || org.email}</p>
           </div>
-          {payment.phone && (
-            <div>
-              <p className="text-[9px] uppercase tracking-wide text-slate-500">Mobile number</p>
-              <p className="mt-0.5 text-[11px] font-medium">{payment.phone}</p>
-            </div>
-          )}
-          {payment.bankName && (
-            <div>
-              <p className="text-[9px] uppercase tracking-wide text-slate-500">Bank</p>
-              <p className="mt-0.5 text-[11px] font-medium">{payment.bankName}</p>
-            </div>
-          )}
+          <div>
+            <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-muted-foreground">
+              To
+            </p>
+            <p className="mt-1 text-sm font-semibold">{tenant?.name ?? "Tenant"}</p>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">
+              {tenant?.address || tenantContact || "Tenant account"}
+            </p>
+            {tenant?.tin && <p className="mt-1 text-xs text-muted-foreground">TIN: {tenant.tin}</p>}
+          </div>
+        </div>
+
+        <div className="mt-6 grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+          <Detail label="Invoice" value={invoice?.number ?? "Not linked"} />
+          <Detail
+            label="Rent period"
+            value={invoice ? monthLabel(invoice.period) : "—"}
+          />
+          <Detail label="Due date" value={invoice ? formatDate(invoice.dueDate) : "—"} />
+          <Detail
+            label="Payment method"
+            value={PAYMENT_METHOD_LABELS[payment.method] ?? payment.method}
+          />
+          <Detail label="Payment date" value={formatDate(payment.date)} />
+          <Detail
+            label="Verification"
+            value={VERIFICATION_LABELS[payment.verification] ?? payment.verification}
+          />
+          {payment.bankName && <Detail label="Bank" value={payment.bankName} />}
+          {payment.phone && <Detail label="Mobile number" value={payment.phone} />}
           {payment.cashReceivedBy && (
-            <div>
-              <p className="text-[9px] uppercase tracking-wide text-slate-500">Cash received by</p>
-              <p className="mt-0.5 text-[11px] font-medium">{payment.cashReceivedBy}</p>
-            </div>
+            <Detail label="Cash received by" value={payment.cashReceivedBy} />
+          )}
+          <Detail
+            label="Verified by"
+            value={
+              payment.verifiedBy
+                ? `${payment.verifiedBy}${payment.verifiedAt ? ` · ${formatDateTime(payment.verifiedAt)}` : ""}`
+                : "Pending verification"
+            }
+          />
+        </div>
+
+        <div className="mt-6 rounded-card bg-surface p-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+            Invoice balance
+          </p>
+          {invoice ? (
+            <>
+              <div className="mt-3 space-y-2">
+                <BalanceRow label="Invoice total" value={formatCurrency(invoice.amount)} />
+                <BalanceRow label="Paid to date" value={formatCurrency(invoice.amountPaid)} />
+                <BalanceRow label="This payment" value={formatCurrency(payment.amount)} />
+                <div className="border-t border-border pt-2">
+                  <BalanceRow label="Balance" value={formatCurrency(balance)} strong />
+                </div>
+              </div>
+              {pending && (
+                <p className="mt-3 text-xs leading-5 text-warning-ink">
+                  This payment is still under review. The balance will update after it is
+                  approved.
+                </p>
+              )}
+            </>
+          ) : (
+            <p className="mt-2 text-sm text-muted-foreground">
+              The related invoice is no longer available. Payment amount:{" "}
+              <span className="font-medium text-foreground">{formatCurrency(payment.amount)}</span>
+              .
+            </p>
           )}
         </div>
 
         {payment.notes && (
-          <p className="mt-4 rounded-md border border-slate-200 px-3 py-2 text-[9.5px] leading-relaxed text-slate-500">
+          <p className="mt-4 rounded-card bg-surface px-4 py-3 text-xs leading-5 text-muted-foreground">
             {payment.notes}
           </p>
         )}
 
-        <div className="mt-4 flex items-center justify-between gap-3 border-t border-slate-200 pt-2.5">
-          <p className="text-[9px] text-slate-400">
-            This receipt confirms a payment received by Genzura. It is not an EBM fiscal invoice.
+        <div className="mt-6 flex flex-wrap items-end justify-between gap-4 border-t border-border pt-4">
+          <p className="max-w-md text-xs leading-5 text-muted-foreground">
+            This receipt confirms a payment received by {orgName}. It is not an EBM fiscal
+            invoice. Keep it for your records.
           </p>
           {payment.verification === "verified" && (
-            <span className="flex items-center gap-1 text-[9px] font-medium text-emerald-700">
-              <BadgeCheck className="size-3" /> Verified
+            <span className="flex items-center gap-1 text-xs font-medium text-success-ink">
+              <BadgeCheck className="size-4" /> Verified
             </span>
           )}
         </div>
