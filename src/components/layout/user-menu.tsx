@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 const ROLE_LABEL: Record<AppRole, string> = {
+  superadmin: "Superadmin",
   admin: "Administrator",
   accountant: "Accountant",
   property_manager: "Property Manager",
@@ -85,7 +86,7 @@ export function UserMenu({ membershipRole }: { membershipRole?: AppRole }) {
             </p>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
-          {(role === "tenant" || role === "admin") && (
+          {(role === "tenant" || role === "admin" || role === "superadmin") && (
             <DropdownMenuItem
               onClick={() => router.push(role === "tenant" ? "/tenant/profile" : "/admin/settings")}
             >
