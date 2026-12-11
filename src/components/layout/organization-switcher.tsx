@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 const ROLE_LABEL: Record<AppRole, string> = {
+  superadmin: "Superadmin",
   admin: "Administrator",
   accountant: "Accountant",
   property_manager: "Property Manager",
