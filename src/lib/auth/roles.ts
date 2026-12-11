@@ -1,11 +1,18 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-export type AppRole = "admin" | "accountant" | "property_manager" | "viewer" | "tenant";
+export type AppRole =
+  | "superadmin"
+  | "admin"
+  | "accountant"
+  | "property_manager"
+  | "viewer"
+  | "tenant";
 
 /** Portal a role signs into. Staff roles share the admin portal. */
 export type PortalRole = "admin" | "accountant" | "tenant";
 
 export const ROLE_HOME: Record<AppRole, string> = {
+  superadmin: "/admin/dashboard",
   admin: "/admin/dashboard",
   property_manager: "/admin/dashboard",
   viewer: "/admin/dashboard",
@@ -31,6 +38,7 @@ export function isPortalPath(pathname: string) {
 }
 
 const PRIORITY: Record<AppRole, number> = {
+  superadmin: 6,
   admin: 5,
   property_manager: 4,
   accountant: 3,
@@ -65,11 +73,34 @@ export async function getUserMemberships(
   supabase: SupabaseClient,
   userId: string,
 ): Promise<UserMembership[]> {
-  const { data, error } = await supabase
-    .from("user_roles")
-    .select("organization_id, role, organizations(name)")
-    .eq("user_id", userId);
+  const [rolesResult, platformResult] = await Promise.all([
+    supabase
+      .from("user_roles")
+      .select("organization_id, role, organizations(name)")
+      .eq("user_id", userId),
+    supabase.from("platform_admins").select("user_id").eq("user_id", userId).maybeSingle(),
+  ]);
 
+  // A platform superadmin watches every organization, not just the ones where
+  // they hold a membership. The table may not exist until the migration is
+  // applied, so a failed lookup simply falls back to normal memberships.
+  if (platformResult.data) {
+    const { data: organizations, error: orgError } = await supabase
+      .from("organizations")
+      .select("id, name")
+      .order("name", { ascending: true });
+    if (orgError) {
+      console.error("[roles] Failed to load organizations for superadmin:", orgError.message);
+      return [];
+    }
+    return (organizations ?? []).map((organization) => ({
+      organizationId: organization.id as string,
+      organizationName: (organization.name as string | null) ?? undefined,
+      role: "superadmin" as AppRole,
+    }));
+  }
+
+  const { data, error } = rolesResult;
   if (error) {
     console.error("[roles] Failed to load memberships:", error.message);
     return [];
