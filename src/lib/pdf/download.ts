@@ -221,7 +221,7 @@ export async function downloadReceiptPdf(payment: Payment, db: Database) {
   doc.setFontSize(8.5);
   doc.setTextColor(107, 114, 128);
   doc.text(
-    `This receipt confirms a payment received by ${orgName}. It is not an EBM fiscal invoice.`,
+    `Generated with Genzura · Provided by ${orgName}. This receipt confirms a payment received by ${orgName} and is not an EBM fiscal invoice.`,
     margin,
     y,
     { maxWidth: contentW - 80 },
@@ -341,7 +341,18 @@ export async function downloadInvoicePdf(invoice: Invoice, db: Database) {
   doc.setFontSize(8.5);
   doc.setTextColor(120);
   const footer = db.settings.invoices.footerNote || "";
-  if (footer) doc.text(doc.splitTextToSize(footer, pageW - margin * 2), margin, y);
+  if (footer) {
+    doc.text(doc.splitTextToSize(footer, pageW - margin * 2), margin, y);
+    y += 14;
+  }
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8.5);
+  doc.setTextColor(120);
+  doc.text(
+    `Generated with Genzura · Provided by ${org.name || "the organization"}`,
+    margin,
+    y,
+  );
 
   doc.save(`invoice-${safeName(invoice.number)}.pdf`);
 }
