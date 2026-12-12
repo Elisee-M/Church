@@ -33,6 +33,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { StatCard } from "@/components/shared/stat-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { SectionCard } from "@/components/shared/section-card";
+import { PrintButton } from "@/components/shared/print-button";
 import { ConfirmDialog, ReasonDialog } from "@/components/shared/confirm-dialog";
 import { LoadingPanel } from "@/components/shared/states";
 import { DataTable, type DataTableColumn } from "@/components/tables/data-table";
@@ -653,7 +654,9 @@ export function PaymentsWorkspace({
                   </div>
                 </div>
               ) : (
-                <PaymentReceiptDocument payment={selected} />
+                <div className="print-area">
+                  <PaymentReceiptDocument payment={selected} />
+                </div>
               )}
 
               <div className="rounded-card bg-surface p-4 text-sm">
@@ -719,20 +722,23 @@ export function PaymentsWorkspace({
                   </Link>
                 </Button>
                 {selected.status === "completed" && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="w-full justify-start"
-                    onClick={async () => {
-                      try {
-                        await downloadReceiptPdf(selected, db);
-                      } catch (error) {
-                        toast.error(error instanceof Error ? error.message : "Could not download receipt PDF.");
-                      }
-                    }}
-                  >
-                    <Download className="size-3.5" /> Download receipt
-                  </Button>
+                  <>
+                    <PrintButton className="w-full justify-start">Print receipt</PrintButton>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="w-full justify-start"
+                      onClick={async () => {
+                        try {
+                          await downloadReceiptPdf(selected, db);
+                        } catch (error) {
+                          toast.error(error instanceof Error ? error.message : "Could not download receipt PDF.");
+                        }
+                      }}
+                    >
+                      <Download className="size-3.5" /> Download receipt
+                    </Button>
+                  </>
                 )}
               </div>
             </div>
