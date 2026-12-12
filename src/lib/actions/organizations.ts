@@ -14,8 +14,8 @@ export type CreateOrganizationInput = {
 
 /**
  * Create a new organization and make the caller its first administrator.
- * Any authenticated user may create a workspace (standard SaaS self-serve
- * behavior); access inside the workspace is governed by memberships.
+ * Only a platform superadmin may create organizations; everyone else is added
+ * to an existing workspace by a superadmin or an organization administrator.
  */
 export async function createOrganizationAction(input: CreateOrganizationInput) {
   const supabase = await createClient();
@@ -23,6 +23,10 @@ export async function createOrganizationAction(input: CreateOrganizationInput) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) throw new Error("Not authenticated.");
+
+  const { data: isSuperadmin, error: superadminError } = await supabase.rpc("is_superadmin");
+  if (superadminError) throw new Error(superadminError.message);
+  if (!isSuperadmin) throw new Error("Only a superadmin can create an organization.");
 
   const name = input.name?.trim();
   if (!name) throw new Error("Organization name is required.");
