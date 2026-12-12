@@ -7,7 +7,7 @@
 insert into public.platform_admins (user_id)
 select id
 from auth.users
-where lower(email) = lower('mugiranezaelsee0@gmail.com')
+where lower(email) = lower('mugiranezaelisee0@gmail.com')
 on conflict (user_id) do nothing;
 
 -- Retire the old platform role only after the new account exists, so a typo
@@ -19,7 +19,7 @@ where user_id = (
   )
   and exists (
     select 1 from auth.users
-    where lower(email) = lower('mugiranezaelsee0@gmail.com')
+    where lower(email) = lower('mugiranezaelisee0@gmail.com')
   );
 
 -- Check the result:
