@@ -300,7 +300,30 @@
     background: #ffffff !important;
   }
 
+  /* When a printable document is on the page, print that document only. */
+  body:has(.print-area) * {
+    visibility: hidden !important;
+  }
+
+  body:has(.print-area) .print-area,
+  body:has(.print-area) .print-area * {
+    visibility: visible !important;
+  }
+
+  body:has(.print-area) [role="dialog"] {
+    position: static !important;
+    transform: none !important;
+    width: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
   .print-area {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
     box-shadow: none !important;
     border: none !important;
     border-radius: 0 !important;
