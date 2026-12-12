@@ -103,11 +103,15 @@ export function OrganizationSwitcher() {
             </span>
           </DropdownMenuItem>
         ))}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => router.push("/onboarding")}>
-          <Plus className="size-4" />
-          Create organization
-        </DropdownMenuItem>
+        {memberships.some((membership) => membership.role === "superadmin") && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => router.push("/onboarding")}>
+              <Plus className="size-4" />
+              Create organization
+            </DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
