@@ -26,6 +26,7 @@ import { EmptyState, LoadingPanel } from "@/components/shared/states";
 import { RentalInvoiceDocument } from "@/components/documents/rental-invoice";
 import { PaymentReceiptDocument } from "@/components/documents/payment-receipt";
 import { EbmReferencePanel } from "@/components/documents/ebm-panel";
+import { PrintButton } from "@/components/shared/print-button";
 import { downloadInvoicePdf, downloadReceiptPdf } from "@/lib/pdf/download";
 import { createClient } from "@/lib/supabase/client";
 import { requireActiveOrganizationId } from "@/lib/organizations/client";
@@ -394,10 +395,11 @@ export function TenantDocuments() {
                 <DialogDescription>{preview.payment.reference}</DialogDescription>
               </DialogHeader>
             </div>
-            <div className="p-4">
+            <div className="print-area p-4">
               <PaymentReceiptDocument payment={preview.payment} />
             </div>
             <div className="flex justify-end gap-2 border-t border-border p-4">
+              <PrintButton />
               <Button
                 variant="outline"
                 size="sm"
