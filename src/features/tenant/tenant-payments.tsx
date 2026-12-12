@@ -22,6 +22,7 @@ import { useCurrentTenantId } from "@/hooks/use-current-tenant";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatCard } from "@/components/shared/stat-card";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { PrintButton } from "@/components/shared/print-button";
 import { LoadingPanel } from "@/components/shared/states";
 import { DataTable, type DataTableColumn } from "@/components/tables/data-table";
 import { PaymentReceiptDocument } from "@/components/documents/payment-receipt";
@@ -285,10 +286,11 @@ export function TenantPayments() {
                 </DialogDescription>
               </DialogHeader>
             </div>
-            <div className="p-4">
+            <div className="print-area p-4">
               <PaymentReceiptDocument payment={receipt} />
             </div>
             <div className="flex justify-end gap-2 border-t border-border p-4">
+              <PrintButton />
               <Button
                 variant="outline"
                 size="sm"
