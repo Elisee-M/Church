@@ -47,7 +47,9 @@ export function RentalInvoiceDocument({
         <div className="mt-5 grid gap-4 border-y border-slate-200 py-4 sm:grid-cols-2">
           <div>
             <p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-slate-500">From</p>
-            <p className="mt-1 text-[12px] font-semibold">{organization.legalName}</p>
+            <p className="mt-1 text-[12px] font-semibold">
+              {organization.legalName || organization.name}
+            </p>
             <p className="text-[10.5px] leading-relaxed text-slate-500">
               {organization.address}, {organization.city}
             </p>
@@ -102,9 +104,14 @@ export function RentalInvoiceDocument({
         </div>
 
         <div className="mt-5 flex flex-wrap items-start justify-between gap-3 border-t border-slate-200 pt-3">
-          <p className="max-w-xs text-[9px] leading-relaxed text-slate-400">
-            {db.settings.invoices.footerNote}
-          </p>
+          <div className="max-w-xs">
+            <p className="text-[9px] leading-relaxed text-slate-400">
+              {db.settings.invoices.footerNote}
+            </p>
+            <p className="mt-1 text-[9px] leading-relaxed text-slate-400">
+              Generated with Genzura · Provided by {organization.name}
+            </p>
+          </div>
           <p className="flex items-center gap-1 text-[9px] text-slate-400">
             <FileText className="size-3" /> Rental invoice · {invoice.number}
           </p>
