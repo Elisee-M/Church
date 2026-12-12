@@ -18,7 +18,12 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size={compact ? "icon-sm" : "sm"} className="gap-2 text-muted-foreground">
+        <Button
+          variant="outline"
+          size={compact ? "icon-sm" : "sm"}
+          className="gap-2 bg-background text-foreground hover:bg-primary-soft"
+          title="Change language"
+        >
           <Languages className="size-4" />
           {!compact && <span className="text-xs font-semibold uppercase">{locale}</span>}
           <span className="sr-only">Change language</span>
