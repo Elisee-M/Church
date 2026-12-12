@@ -9,7 +9,6 @@ import {
   Download,
   FileBadge,
   FileText,
-  Printer,
   ReceiptText,
   ShieldCheck,
   Wallet,
@@ -24,6 +23,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { StatCard } from "@/components/shared/stat-card";
 import { SectionCard } from "@/components/shared/section-card";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { PrintButton } from "@/components/shared/print-button";
 import { EmptyState } from "@/components/shared/states";
 import { RentalInvoiceDocument } from "@/components/documents/rental-invoice";
 import { PaymentReceiptDocument } from "@/components/documents/payment-receipt";
@@ -101,9 +101,7 @@ export function InvoiceDetail({
         description={`${tenant?.name ?? "Tenant"} · ${monthLabel(invoice.period)} rent`}
         actions={
           <>
-            <Button variant="outline" size="sm" onClick={() => window.print()}>
-              <Printer className="size-3.5" /> Print
-            </Button>
+            <PrintButton />
             {mode === "tenant" && balance > 0 && (
               <Button size="sm" asChild>
                 <Link href={`/tenant/pay?invoice=${invoice.id}`}>
@@ -162,7 +160,7 @@ export function InvoiceDetail({
               </Badge>
             }
           >
-            <div className="px-4 pb-4 sm:px-5 sm:pb-5">
+            <div className="print-area px-4 pb-4 sm:px-5 sm:pb-5">
               <RentalInvoiceDocument invoice={invoice} tenant={tenant} />
             </div>
           </SectionCard>
