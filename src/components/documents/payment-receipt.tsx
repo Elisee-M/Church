@@ -202,8 +202,8 @@ export function PaymentReceiptDocument({
 
         <div className="mt-6 flex flex-wrap items-end justify-between gap-4 border-t border-border pt-4">
           <p className="max-w-md text-xs leading-5 text-muted-foreground">
-            This receipt confirms a payment received by {orgName}. It is not an EBM fiscal
-            invoice. Keep it for your records.
+            Generated with Genzura · Provided by {orgName}. This receipt confirms a payment
+            received by {orgName} and is not an EBM fiscal invoice. Keep it for your records.
           </p>
           {payment.verification === "verified" && (
             <span className="flex items-center gap-1 text-xs font-medium text-success-ink">
