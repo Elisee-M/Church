@@ -25,7 +25,12 @@ export function ThemeToggle() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon-sm" className="text-muted-foreground">
+        <Button
+          variant="outline"
+          size="icon-sm"
+          className="bg-background text-foreground hover:bg-primary-soft"
+          title="Change theme"
+        >
           {mounted && resolvedTheme === "dark" ? (
             <Moon className="size-4" />
           ) : (
