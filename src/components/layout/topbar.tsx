@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { Menu } from "lucide-react";
+import { Building2, Menu } from "lucide-react";
 import type { AppRole } from "@/lib/auth/roles";
 
 import { findActiveItemForMembership } from "@/lib/navigation";
@@ -53,7 +53,14 @@ export function Topbar({
         </div>
 
         <div className="flex items-center gap-2">
-          <OrganizationSwitcher />
+          {membershipRole === "superadmin" && pathname === "/admin/dashboard" ? (
+            <span className="flex h-11 max-w-[180px] items-center gap-2 rounded-pill bg-surface px-4 text-sm font-medium">
+              <Building2 className="size-4 shrink-0 text-muted-foreground" />
+              <span className="truncate">{t("nav.allOrganizations")}</span>
+            </span>
+          ) : (
+            <OrganizationSwitcher />
+          )}
           <NotificationsMenu />
           <UserMenu membershipRole={membershipRole} />
         </div>
