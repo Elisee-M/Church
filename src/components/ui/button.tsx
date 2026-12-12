@@ -1,15 +1,19 @@
+"use client";
+
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
+import { Loader2 } from "lucide-react";
+import { useFormStatus } from "react-dom";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-pill text-sm font-medium transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-pill text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-primary/90",
-        secondary: "bg-primary-soft text-primary hover:bg-primary-soft/80",
+        secondary: "bg-primary-soft text-accent-foreground hover:bg-primary-soft/80",
         outline:
           "border border-border bg-background text-foreground hover:bg-surface hover:text-foreground",
         ghost: "text-foreground hover:bg-surface hover:text-foreground",
@@ -40,9 +44,57 @@ export interface ButtonProps
   asChild?: boolean;
 }
 
-function Button({ className, variant, size, asChild = false, ...props }: ButtonProps) {
+function Button({
+  className,
+  variant,
+  size,
+  asChild = false,
+  onClick,
+  children,
+  disabled,
+  type,
+  ...props
+}: ButtonProps) {
+  const { pending: formPending } = useFormStatus();
+  const [clickPending, setClickPending] = React.useState(false);
+  const submitPending = type === "submit" && formPending;
+  const pending = clickPending || submitPending;
+
+  const handleClick = React.useCallback(
+    (event: React.MouseEvent<HTMLButtonElement>) => {
+      if (pending) {
+        event.preventDefault();
+        return;
+      }
+      const result = onClick?.(event);
+      if (result && typeof (result as Promise<unknown>).then === "function") {
+        setClickPending(true);
+        void Promise.resolve(result)
+          .catch(() => undefined)
+          .finally(() => setClickPending(false));
+      }
+    },
+    [onClick, pending],
+  );
+
   const Comp = asChild ? Slot : "button";
-  return <Comp className={cn(buttonVariants({ variant, size, className }))} {...props} />;
+
+  return (
+    <Comp
+      className={cn(
+        buttonVariants({ variant, size, className }),
+        asChild && pending && "pointer-events-none opacity-60",
+      )}
+      {...props}
+      type={asChild ? undefined : type}
+      disabled={asChild ? undefined : disabled || pending}
+      aria-disabled={asChild && pending ? true : undefined}
+      onClick={handleClick}
+    >
+      {!asChild && pending && <Loader2 className="size-4 animate-spin" />}
+      {children}
+    </Comp>
+  );
 }
 
 export { Button, buttonVariants };
