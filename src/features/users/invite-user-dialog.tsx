@@ -87,7 +87,7 @@ export function InviteUserDialog({ onClose }: { onClose: () => void }) {
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <div className="flex items-center gap-2">
-            <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-primary dark:bg-white/[0.06] dark:text-foreground">
+            <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-primary dark:text-foreground">
               {mode === "create" ? <UserPlus className="size-4" /> : <MailPlus className="size-4" />}
             </span>
             <div>
@@ -173,11 +173,11 @@ export function InviteUserDialog({ onClose }: { onClose: () => void }) {
             </Select>
           </Field>
 
-          <div className="rounded-lg border border-border bg-muted/30 p-3">
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+          <div className="rounded-xl bg-background p-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Permissions preview
             </p>
-            <p className="mt-1 text-[10.5px] leading-relaxed text-muted-foreground">
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
               {role === "Administrator"
                 ? "Full system access, financial approvals and user management."
                 : role === "Accountant"
@@ -187,7 +187,7 @@ export function InviteUserDialog({ onClose }: { onClose: () => void }) {
                     : "Read-only access to reports and dashboards."}
             </p>
             {mode === "create" ? (
-              <p className="mt-2 text-[10px] text-muted-foreground">
+              <p className="mt-2 text-xs text-muted-foreground">
                 The account will be email-confirmed and ready to use right away.
               </p>
             ) : null}
