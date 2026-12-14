@@ -71,8 +71,8 @@ export function TenantPayments() {
         const invoice = db.invoices.find((item) => item.id === payment.invoiceId);
         return (
           <div>
-            <p className="font-mono text-[11px] font-medium">{payment.reference}</p>
-            <p className="text-[10px] text-muted-foreground">
+            <p className="font-mono text-xs font-medium">{payment.reference}</p>
+            <p className="text-xs text-muted-foreground">
               {invoice?.number} · {formatDate(payment.date)}
             </p>
           </div>
@@ -84,7 +84,7 @@ export function TenantPayments() {
       header: "Method",
       sortValue: (payment) => payment.method,
       cell: (payment) => (
-        <span className="text-[11px]">{PAYMENT_METHOD_SHORT[payment.method]}</span>
+        <span className="text-xs">{PAYMENT_METHOD_SHORT[payment.method]}</span>
       ),
     },
     {
@@ -94,7 +94,7 @@ export function TenantPayments() {
       sortValue: (payment) => payment.amount,
       cell: (payment) => (
         <span
-          className={`text-[11.5px] font-semibold ${payment.amount < 0 ? "text-destructive" : ""}`}
+          className={`text-xs font-semibold ${payment.amount < 0 ? "text-destructive" : ""}`}
         >
           {formatCurrency(payment.amount)}
         </span>
@@ -105,16 +105,10 @@ export function TenantPayments() {
       header: "Status",
       sortValue: (payment) => payment.status,
       cell: (payment) => (
-        <div className="flex flex-wrap items-center gap-1">
-          <StatusBadge
-            status={payment.status}
-            label={PAYMENT_STATUS_LABELS[payment.status]}
-            className="h-5 px-1.5 text-[9.5px]"
-          />
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusBadge status={payment.status} label={PAYMENT_STATUS_LABELS[payment.status]} />
           {payment.verification === "pending" && (
-            <Badge variant="warning" className="h-5 px-1.5 text-[9.5px]">
-              Awaiting review
-            </Badge>
+            <Badge variant="warning">Awaiting review</Badge>
           )}
         </div>
       ),
@@ -126,17 +120,17 @@ export function TenantPayments() {
       cell: (payment) => (
         <div onClick={(event) => event.stopPropagation()}>
           {payment.status === "completed" ? (
-            <Button variant="ghost" size="sm" className="h-7 text-[10px]" onClick={() => setReceipt(payment)}>
-              <ReceiptText className="size-3" /> Receipt
+            <Button variant="ghost" size="sm" onClick={() => setReceipt(payment)}>
+              <ReceiptText className="size-4" /> Receipt
             </Button>
           ) : payment.status === "failed" ? (
-            <Button variant="ghost" size="sm" className="h-7 text-[10px]" asChild>
+            <Button variant="ghost" size="sm" asChild>
               <Link href={`/tenant/pay?invoice=${payment.invoiceId}`}>
-                Try again <ArrowRight className="size-3" />
+                Try again <ArrowRight className="size-4" />
               </Link>
             </Button>
           ) : (
-            <span className="text-[10px] text-muted-foreground">Pending</span>
+            <span className="text-xs text-muted-foreground">Pending</span>
           )}
         </div>
       ),
@@ -179,11 +173,11 @@ export function TenantPayments() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
+          emphasis
           label="Confirmed payments"
           value={formatCurrency(confirmedTotal, true)}
           hint={`${confirmed.length} completed transactions`}
           icon={CheckCircle2}
-          tone="success"
         />
         <StatCard
           label="Awaiting verification"
@@ -213,9 +207,9 @@ export function TenantPayments() {
       </div>
 
       <div className="mt-5">
-        <div className="mb-2.5">
-          <h2 className="text-[13px] font-semibold">Payment history</h2>
-          <p className="text-[10.5px] text-muted-foreground">
+        <div className="mb-3">
+          <h2 className="font-display text-xl font-semibold tracking-[-0.02em]">Payment history</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
             Confirmed payments include receipts. Pending bank transfers update after verification.
           </p>
         </div>
@@ -242,7 +236,7 @@ export function TenantPayments() {
           toolbar={
             <>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger size="sm" className="h-8.5 w-[140px] bg-background text-xs">
+                <SelectTrigger size="sm" className="h-9 w-[150px] bg-background text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -258,7 +252,7 @@ export function TenantPayments() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-8.5 text-[11px]"
+                  className="h-9 text-xs"
                   onClick={() => setStatusFilter("all")}
                 >
                   Clear
@@ -269,7 +263,7 @@ export function TenantPayments() {
         />
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-muted-foreground">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <span>Receipts are available for confirmed payments. Pending bank transfers have no receipt yet.</span>
         <span>{payments.length} transactions</span>
       </div>
