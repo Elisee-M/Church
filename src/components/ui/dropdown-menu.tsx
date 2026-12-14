@@ -63,7 +63,7 @@ function DropdownMenuCheckboxItem({
   return (
     <DropdownMenuPrimitive.CheckboxItem
       className={cn(
-        "relative flex cursor-pointer select-none items-center gap-2 rounded-lg py-2 pl-8 pr-2 text-[13px] outline-none transition-colors focus:bg-accent",
+        "relative flex cursor-pointer select-none items-center gap-2 rounded-lg py-2 pl-8 pr-2 text-sm outline-none transition-colors focus:bg-accent",
         className,
       )}
       checked={checked}
@@ -87,7 +87,7 @@ function DropdownMenuRadioItem({
   return (
     <DropdownMenuPrimitive.RadioItem
       className={cn(
-        "relative flex cursor-pointer select-none items-center rounded-lg py-2 pl-8 pr-2 text-[13px] outline-none transition-colors focus:bg-accent",
+        "relative flex cursor-pointer select-none items-center rounded-lg py-2 pl-8 pr-2 text-sm outline-none transition-colors focus:bg-accent",
         className,
       )}
       {...props}
@@ -110,7 +110,7 @@ function DropdownMenuLabel({
   return (
     <DropdownMenuPrimitive.Label
       className={cn(
-        "px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground",
+        "px-3 py-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground",
         inset && "pl-8",
         className,
       )}
