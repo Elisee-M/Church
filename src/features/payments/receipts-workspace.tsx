@@ -67,8 +67,8 @@ export function ReceiptsWorkspace() {
         const invoice = db.invoices.find((item) => item.id === payment.invoiceId);
         return (
           <div>
-            <p className="font-mono text-[11px] font-medium">{payment.reference}</p>
-            <p className="truncate text-[10px] text-muted-foreground">
+            <p className="font-mono text-xs font-medium">{payment.reference}</p>
+            <p className="truncate text-xs text-muted-foreground">
               {tenant?.name} · {invoice?.number}
             </p>
           </div>
@@ -81,8 +81,8 @@ export function ReceiptsWorkspace() {
       sortValue: (payment) => payment.method,
       cell: (payment) => (
         <div>
-          <p className="text-[11px]">{PAYMENT_METHOD_SHORT[payment.method]}</p>
-          <p className="text-[10px] text-muted-foreground">{formatDate(payment.date)}</p>
+          <p className="text-xs">{PAYMENT_METHOD_SHORT[payment.method]}</p>
+          <p className="text-xs text-muted-foreground">{formatDate(payment.date)}</p>
         </div>
       ),
     },
@@ -92,14 +92,14 @@ export function ReceiptsWorkspace() {
       align: "right",
       sortValue: (payment) => payment.amount,
       cell: (payment) => (
-        <span className="text-[11.5px] font-semibold">{formatCurrency(payment.amount)}</span>
+        <span className="text-xs font-semibold">{formatCurrency(payment.amount)}</span>
       ),
     },
     {
       id: "verified",
       header: "Verified",
       cell: (payment) => (
-        <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
+        <span className="flex items-center gap-1 text-xs text-muted-foreground">
           <ShieldCheck className="size-3 text-success" />
           {payment.verifiedBy ?? "System"}
         </span>
@@ -113,7 +113,7 @@ export function ReceiptsWorkspace() {
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 text-[10px]"
+          className="h-7 text-xs"
           onClick={(event) => {
             event.stopPropagation();
             setReceipt(payment);
@@ -178,7 +178,7 @@ export function ReceiptsWorkspace() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
+        <StatCard emphasis
           label="Receipts issued"
           value={receipts.length}
           hint={`${formatCurrency(receiptTotal, true)} confirmed`}
@@ -214,10 +214,10 @@ export function ReceiptsWorkspace() {
             <FileBadge className="size-3.5" />
           </span>
           <div>
-            <p className="text-[11.5px] font-semibold text-amber-900 dark:text-amber-200">
+            <p className="text-xs font-semibold text-amber-900 dark:text-amber-200">
               EBM fiscal invoices are issued outside Genzura
             </p>
-            <p className="mt-0.5 text-[10.5px] leading-relaxed text-amber-800/80 dark:text-amber-200/70">
+            <p className="mt-0.5 text-xs leading-relaxed text-amber-800/80 dark:text-amber-200/70">
               This workspace only stores references and attached PDFs. Genzura receipt and rental
               invoice documents are never presented as fiscal invoices.
             </p>
@@ -228,8 +228,8 @@ export function ReceiptsWorkspace() {
       <div className="mt-5 grid gap-4 xl:grid-cols-12">
         <div className="xl:col-span-8">
           <div className="mb-2.5">
-            <h2 className="text-[13px] font-semibold">Receipt register</h2>
-            <p className="text-[10.5px] text-muted-foreground">
+            <h2 className="text-sm font-semibold">Receipt register</h2>
+            <p className="text-xs text-muted-foreground">
               Confirmed payment receipts issued to tenants. Open a row to preview the receipt.
             </p>
           </div>
@@ -260,24 +260,24 @@ export function ReceiptsWorkspace() {
                 return (
                   <div key={invoice.id} className="px-5 py-3">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="font-mono text-[10.5px] font-medium">{invoice.number}</p>
+                      <p className="font-mono text-xs font-medium">{invoice.number}</p>
                       <StatusBadge
                         status={invoice.ebmStatus === "document_attached" ? "verified" : "pending"}
                         label={invoice.ebmStatus === "document_attached" ? "PDF" : "Reference"}
-                        className="h-4 px-1.5 text-[9px]"
+                        className="h-4 px-1.5 text-xs"
                       />
                     </div>
-                    <p className="mt-0.5 truncate text-[10px] text-muted-foreground">
+                    <p className="mt-0.5 truncate text-xs text-muted-foreground">
                       {tenant?.name}
                     </p>
-                    <p className="mt-1 font-mono text-[9.5px] text-amber-700 dark:text-amber-300">
+                    <p className="mt-1 font-mono text-xs text-amber-700 dark:text-amber-300">
                       {invoice.ebmReference}
                     </p>
                   </div>
                 );
               })}
               {recentEbm.length === 0 && (
-                <p className="px-5 py-8 text-center text-[11px] text-muted-foreground">
+                <p className="px-5 py-8 text-center text-xs text-muted-foreground">
                   No EBM references recorded yet.
                 </p>
               )}
@@ -295,15 +295,15 @@ export function ReceiptsWorkspace() {
                 return (
                   <div key={invoice.id} className="flex items-center gap-2 px-5 py-3">
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[11px] font-medium">{tenant?.name}</p>
-                      <p className="font-mono text-[9.5px] text-muted-foreground">
+                      <p className="truncate text-xs font-medium">{tenant?.name}</p>
+                      <p className="font-mono text-xs text-muted-foreground">
                         {invoice.number} · {formatCurrency(invoice.amount, true)}
                       </p>
                     </div>
                     <Button
                       variant="outline"
                       size="sm"
-                      className="h-7 text-[10px]"
+                      className="h-7 text-xs"
                       onClick={() => setEbmInvoice(invoice)}
                     >
                       <FileBadge className="size-3" /> Record
@@ -314,14 +314,14 @@ export function ReceiptsWorkspace() {
               {missingEbm.length === 0 && (
                 <div className="flex items-center gap-2 px-5 py-8">
                   <BadgeCheck className="size-4 text-success" />
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     Every paid invoice has an EBM reference.
                   </p>
                 </div>
               )}
             </div>
             <div className="border-t border-border px-5 py-3">
-              <Button variant="ghost" size="sm" className="h-7 px-0 text-[10.5px]" asChild>
+              <Button variant="ghost" size="sm" className="h-7 px-0 text-xs" asChild>
                 <Link href="/accountant/invoices">
                   Open invoice register <ArrowUpRight className="size-3" />
                 </Link>
@@ -333,8 +333,8 @@ export function ReceiptsWorkspace() {
 
       <div className="mt-5">
         <div className="mb-2.5">
-          <h2 className="text-[13px] font-semibold">Invoice audit</h2>
-          <p className="text-[10.5px] text-muted-foreground">
+          <h2 className="text-sm font-semibold">Invoice audit</h2>
+          <p className="text-xs text-muted-foreground">
             Track rental invoices and record missing external EBM references where needed.
           </p>
         </div>
@@ -353,12 +353,12 @@ export function ReceiptsWorkspace() {
                     key={invoice.id}
                     className="flex flex-wrap items-center gap-3 px-5 py-3"
                   >
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent text-primary dark:bg-white/[0.06] dark:text-foreground">
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent text-primary dark:text-foreground">
                       <FileText className="size-3.5" />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="font-mono text-[10.5px] font-medium">{invoice.number}</p>
-                      <p className="truncate text-[10px] text-muted-foreground">
+                      <p className="font-mono text-xs font-medium">{invoice.number}</p>
+                      <p className="truncate text-xs text-muted-foreground">
                         {tenant?.name} · issued {formatDate(invoice.issueDate)} ·{" "}
                         {formatCurrency(invoice.amount, true)}
                       </p>
@@ -366,12 +366,12 @@ export function ReceiptsWorkspace() {
                     <StatusBadge
                       status={invoice.status}
                       label={INVOICE_STATUS_LABELS[invoice.status]}
-                      className="h-5 px-1.5 text-[9.5px]"
+                      className="h-5 px-1.5 text-xs"
                     />
                     <Button
                       variant="outline"
                       size="sm"
-                      className="h-7 text-[10px]"
+                      className="h-7 text-xs"
                       onClick={() => setEbmInvoice(invoice)}
                     >
                       <FileBadge className="size-3" />
@@ -384,7 +384,7 @@ export function ReceiptsWorkspace() {
         </SectionCard>
       </div>
 
-      <div className="mt-3 text-[10.5px] text-muted-foreground">
+      <div className="mt-3 text-xs text-muted-foreground">
         Last receipt issued{" "}
         {receipts[0] ? `${formatDateTime(receipts[0].createdAt)} · ${receipts[0].reference}` : "—"}
       </div>
