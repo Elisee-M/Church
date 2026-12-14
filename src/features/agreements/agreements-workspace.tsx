@@ -104,11 +104,11 @@ export function AgreementsWorkspace() {
         return (
           <div className="flex items-center gap-2.5">
             <Avatar className="size-7">
-              <AvatarFallback className="text-[9px]">{initials(tenant?.name ?? "??")}</AvatarFallback>
+              <AvatarFallback className="text-xs">{initials(tenant?.name ?? "??")}</AvatarFallback>
             </Avatar>
             <div className="min-w-0">
-              <p className="truncate text-[12px] font-medium">{agreement.reference}</p>
-              <p className="truncate text-[10px] text-muted-foreground">{tenant?.name}</p>
+              <p className="truncate text-sm font-medium">{agreement.reference}</p>
+              <p className="truncate text-xs text-muted-foreground">{tenant?.name}</p>
             </div>
           </div>
         );
@@ -120,10 +120,10 @@ export function AgreementsWorkspace() {
       sortValue: (agreement) => agreement.lineItems.length,
       cell: (agreement) => (
         <div>
-          <p className="text-[11.5px] font-medium">
+          <p className="text-xs font-medium">
             {agreement.lineItems.length} space{agreement.lineItems.length === 1 ? "" : "s"}
           </p>
-          <p className="max-w-[130px] truncate text-[10px] text-muted-foreground">
+          <p className="max-w-[130px] truncate text-xs text-muted-foreground">
             {agreement.lineItems
               .map((line) => db.spaces.find((space) => space.id === line.spaceId)?.code)
               .filter(Boolean)
@@ -138,7 +138,7 @@ export function AgreementsWorkspace() {
       sortValue: (agreement) => agreement.endDate,
       cell: (agreement) => (
         <div>
-          <p className="text-[11px]">{formatDate(agreement.startDate)} → {formatDate(agreement.endDate)}</p>
+          <p className="text-xs">{formatDate(agreement.startDate)} → {formatDate(agreement.endDate)}</p>
 
         </div>
       ),
@@ -150,7 +150,7 @@ export function AgreementsWorkspace() {
       sortValue: (agreement) =>
         agreement.lineItems.reduce((sum, line) => sum + line.monthlyRent, 0),
       cell: (agreement) => (
-        <span className="text-[12px] font-semibold">
+        <span className="text-sm font-semibold">
           {formatCurrency(
             agreement.lineItems.reduce((sum, line) => sum + line.monthlyRent, 0),
           )}
@@ -230,7 +230,7 @@ export function AgreementsWorkspace() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Active agreements" value={active.length} hint={`${rows.length} total on record`} icon={ScrollText} tone="navy" />
+        <StatCard emphasis label="Active agreements" value={active.length} hint={`${rows.length} total on record`} icon={ScrollText} tone="navy" />
         <StatCard label="Expiring soon" value={expiring.length} hint="Within 90 days" icon={CalendarClock} tone="warning" />
         <StatCard label="Contracted rent" value={formatCurrency(monthly, true)} hint="Monthly, active agreements" icon={ScrollText} tone="success" />
         <StatCard label="Tenants under agreement" value={new Set(active.map((agreement) => agreement.tenantId)).size} hint="Excludes terminated and draft" icon={Users} tone="default" />
@@ -238,8 +238,8 @@ export function AgreementsWorkspace() {
 
       <div className="mt-5">
         <div className="mb-2.5">
-          <h2 className="text-[13px] font-semibold">Agreement register</h2>
-          <p className="text-[10.5px] text-muted-foreground">
+          <h2 className="text-sm font-semibold">Agreement register</h2>
+          <p className="text-xs text-muted-foreground">
             Manage active terms, renew expiring agreements, and keep space assignments up to date.
           </p>
         </div>
@@ -265,7 +265,7 @@ export function AgreementsWorkspace() {
           }
           toolbar={
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger size="sm" className="h-8.5 w-[150px] bg-background text-xs">
+              <SelectTrigger size="sm" className="h-9 w-[150px] bg-background text-xs">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -295,7 +295,7 @@ export function AgreementsWorkspace() {
             <SheetHeader>
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+                  <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                     Rental agreement
                   </p>
                   <SheetTitle className="mt-1">{selected.reference}</SheetTitle>
@@ -309,37 +309,37 @@ export function AgreementsWorkspace() {
 
             <div className="mt-5 space-y-5">
               <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-lg border border-border bg-muted/30 p-3">
-                  <p className="text-[9.5px] uppercase tracking-wide text-muted-foreground">Monthly rent</p>
+                <div className="rounded-xl bg-background p-3">
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">Monthly rent</p>
                   <p className="mt-0.5 text-[16px] font-semibold">
                     {formatCurrency(selected.lineItems.reduce((sum, line) => sum + line.monthlyRent, 0))}
                   </p>
                 </div>
-                <div className="rounded-lg border border-border bg-muted/30 p-3">
-                  <p className="text-[9.5px] uppercase tracking-wide text-muted-foreground">Deposit</p>
+                <div className="rounded-xl bg-background p-3">
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">Deposit</p>
                   <p className="mt-0.5 text-[16px] font-semibold">{formatCurrency(selected.deposit)}</p>
                 </div>
-                <div className="rounded-lg border border-border bg-muted/30 p-3">
-                  <p className="text-[9.5px] uppercase tracking-wide text-muted-foreground">Start date</p>
-                  <p className="mt-0.5 text-[12px] font-medium">{formatDate(selected.startDate, "long")}</p>
+                <div className="rounded-xl bg-background p-3">
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">Start date</p>
+                  <p className="mt-0.5 text-sm font-medium">{formatDate(selected.startDate, "long")}</p>
                 </div>
-                <div className="rounded-lg border border-border bg-muted/30 p-3">
-                  <p className="text-[9.5px] uppercase tracking-wide text-muted-foreground">End date</p>
-                  <p className="mt-0.5 text-[12px] font-medium">{formatDate(selected.endDate, "long")}</p>
+                <div className="rounded-xl bg-background p-3">
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">End date</p>
+                  <p className="mt-0.5 text-sm font-medium">{formatDate(selected.endDate, "long")}</p>
                 </div>
               </div>
 
               <div>
-                <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                   Rental details
                 </p>
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2.5">
                     <div className="min-w-0">
-                      <p className="truncate text-[11.5px] font-medium">
+                      <p className="truncate text-xs font-medium">
                         {db.tenants.find((tenant) => tenant.id === selected.tenantId)?.name ?? "Tenant"}
                       </p>
-                      <p className="text-[10px] text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         {(() => {
                           const tenant = db.tenants.find((item) => item.id === selected.tenantId);
                           const building = db.buildings.find((item) => item.id === tenant?.buildingId);
@@ -355,15 +355,15 @@ export function AgreementsWorkspace() {
                         })()}
                       </p>
                     </div>
-                    <span className="shrink-0 text-[11.5px] font-semibold">
+                    <span className="shrink-0 text-xs font-semibold">
                       {formatCurrency(selected.lineItems.reduce((sum, line) => sum + line.monthlyRent, 0))}
                     </span>
                   </div>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3 text-[11px]">
+              <div className="grid grid-cols-2 gap-3 text-xs">
                 <div className="rounded-lg border border-border px-3 py-2.5">
-                  <p className="text-[9.5px] uppercase tracking-wide text-muted-foreground">Late penalty</p>
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">Late penalty</p>
                   <p className="mt-0.5 font-medium">
                     {selected.penaltyEnabled ? `${selected.penaltyRate}% after grace period` : "Not enabled"}
                   </p>
@@ -372,10 +372,10 @@ export function AgreementsWorkspace() {
 
               {selected.notes && (
                 <div>
-                  <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                  <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                     Notes
                   </p>
-                  <p className="text-[11px] leading-relaxed text-muted-foreground">{selected.notes}</p>
+                  <p className="text-xs leading-relaxed text-muted-foreground">{selected.notes}</p>
                 </div>
               )}
 
@@ -385,8 +385,8 @@ export function AgreementsWorkspace() {
                     <FileText className="size-3.5" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[11px] font-medium">{selected.documentName}</p>
-                    <p className="text-[10px] text-muted-foreground">Signed agreement · PDF</p>
+                    <p className="truncate text-xs font-medium">{selected.documentName}</p>
+                    <p className="text-xs text-muted-foreground">Signed agreement · PDF</p>
                   </div>
                   <Button
                     variant="ghost"
@@ -430,7 +430,7 @@ export function AgreementsWorkspace() {
                 </Button>
               </div>
 
-              <div className="rounded-lg bg-accent/70 px-3 py-2.5 text-[10.5px] leading-relaxed text-muted-foreground dark:bg-white/[0.04]">
+              <div className="rounded-lg bg-primary-soft/60 px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
                 Confirmed invoices and payments remain in history even after an agreement is terminated or
                 renewed.
               </div>
@@ -456,7 +456,7 @@ export function AgreementsWorkspace() {
               onChange={(event) => setRenewDate(event.target.value)}
             />
             {renewTarget && (
-              <p className="text-[10.5px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Current end date: {formatDate(renewTarget.endDate, "long")}
               </p>
             )}
@@ -513,12 +513,12 @@ export function AgreementsWorkspace() {
         />
       )}
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-muted-foreground">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5">
           <ScrollText className="size-3.5" />
           One agreement may cover multiple spaces, each with an individual rent.
         </span>
-        <Button variant="link" size="sm" asChild className="h-auto p-0 text-[11px]">
+        <Button variant="link" size="sm" asChild className="h-auto p-0 text-xs">
           <Link href="/admin/invoices">
             View invoices <ArrowRight className="size-3.5" />
           </Link>
