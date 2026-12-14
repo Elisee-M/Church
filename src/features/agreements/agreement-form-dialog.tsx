@@ -175,8 +175,8 @@ export function AgreementFormDialog({
             </Select>
           </Field>
 
-          <div className="rounded-lg border border-border bg-muted/25 p-3 text-[11.5px]">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">Rental location</p>
+          <div className="rounded-lg border border-border bg-muted/25 p-3 text-xs">
+            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">Rental location</p>
             <p className="mt-1">
               {db.buildings.find((building) => building.id === selectedTenant?.buildingId)?.name ?? "Building"}
               {selectedTenant?.floorId ? " - " + (db.floors.find((floor) => floor.id === selectedTenant.floorId)?.name ?? "Floor") : ""}
@@ -187,10 +187,10 @@ export function AgreementFormDialog({
           {fields.length > 0 ? (
             <div className="space-y-3 rounded-lg border border-border bg-muted/25 p-3">
               <div className="flex items-center justify-between gap-3">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                   Rent per room
                 </p>
-                <p className="text-[9.5px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Each room becomes its own invoice line
                 </p>
               </div>
@@ -200,10 +200,10 @@ export function AgreementFormDialog({
                 return (
                   <div key={field.id} className="flex items-center gap-3">
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[11px] font-medium">
+                      <p className="truncate text-xs font-medium">
                         {field.label ?? `Room ${index + 1}`}
                       </p>
-                      <p className="text-[9.5px] text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         {floorName ?? "Room rent"}
                         {form.formState.errors.lineItems?.[index]?.monthlyRent?.message
                           ? ` · ${form.formState.errors.lineItems[index]?.monthlyRent?.message}`
@@ -214,13 +214,13 @@ export function AgreementFormDialog({
                       type="number"
                       min={0}
                       step={1000}
-                      className="h-8 w-[140px] bg-background text-[11px]"
+                      className="h-8 w-[140px] bg-background text-xs"
                       {...form.register(`lineItems.${index}.monthlyRent`, { valueAsNumber: true })}
                     />
                   </div>
                 );
               })}
-              <div className="flex items-center justify-between border-t border-border pt-2 text-[11.5px] font-semibold">
+              <div className="flex items-center justify-between border-t border-border pt-2 text-xs font-semibold">
                 <span>Total monthly rent</span>
                 <span>{formatCurrency(totalRent)}</span>
               </div>
@@ -269,8 +269,8 @@ export function AgreementFormDialog({
             <div className="space-y-2 rounded-lg border border-border p-3">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-[11px] font-medium">Late payment penalty</p>
-                  <p className="text-[9.5px] text-muted-foreground">Applied after the grace period</p>
+                  <p className="text-xs font-medium">Late payment penalty</p>
+                  <p className="text-xs text-muted-foreground">Applied after the grace period</p>
                 </div>
                 <Switch
                   checked={penaltyEnabled}
@@ -286,7 +286,7 @@ export function AgreementFormDialog({
                 className="h-8"
                 {...form.register("penaltyRate", { valueAsNumber: true })}
               />
-              <p className="text-[9.5px] text-muted-foreground">Percent of unpaid rent</p>
+              <p className="text-xs text-muted-foreground">Percent of unpaid rent</p>
             </div>
           </div>
 
@@ -298,7 +298,7 @@ export function AgreementFormDialog({
             />
           </Field>
 
-          <div className="rounded-lg bg-accent/70 px-3 py-2.5 text-[10.5px] leading-relaxed text-muted-foreground dark:bg-white/[0.04]">
+          <div className="rounded-lg bg-primary-soft/60 px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
             Rent period · Starts {formatDate(startDate)} · Ends {formatDate(endDate)}. A monthly invoice
             will be generated for each active agreement.
           </div>
