@@ -78,6 +78,14 @@ function Button({
   );
 
   const Comp = asChild ? Slot : "button";
+  const content = asChild ? (
+    children
+  ) : (
+    <>
+      {pending && <Loader2 className="size-4 animate-spin" />}
+      {children}
+    </>
+  );
 
   return (
     <Comp
@@ -91,8 +99,7 @@ function Button({
       aria-disabled={asChild && pending ? true : undefined}
       onClick={handleClick}
     >
-      {!asChild && pending && <Loader2 className="size-4 animate-spin" />}
-      {children}
+      {content}
     </Comp>
   );
 }
