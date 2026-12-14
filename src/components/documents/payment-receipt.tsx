@@ -28,7 +28,7 @@ function Detail({
 }) {
   return (
     <div>
-      <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-muted-foreground">
+      <p className="text-xs font-medium uppercase tracking-[0.06em] text-muted-foreground">
         {label}
       </p>
       <p className="mt-1 text-sm font-medium text-foreground">{value || "—"}</p>
@@ -112,7 +112,7 @@ export function PaymentReceiptDocument({
 
         <div className="mt-6 grid gap-6 sm:grid-cols-2">
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-muted-foreground">
+            <p className="text-xs font-medium uppercase tracking-[0.06em] text-muted-foreground">
               From
             </p>
             <p className="mt-1 text-sm font-semibold">{orgName}</p>
@@ -122,7 +122,7 @@ export function PaymentReceiptDocument({
             <p className="mt-1 text-xs text-muted-foreground">{org.phone || org.email}</p>
           </div>
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-muted-foreground">
+            <p className="text-xs font-medium uppercase tracking-[0.06em] text-muted-foreground">
               To
             </p>
             <p className="mt-1 text-sm font-semibold">{tenant?.name ?? "Tenant"}</p>
