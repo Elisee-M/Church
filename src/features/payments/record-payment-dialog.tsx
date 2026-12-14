@@ -142,20 +142,20 @@ export function RecordPaymentDialog({
           </Field>
 
           {invoice && (
-            <div className="grid grid-cols-3 gap-2 rounded-lg border border-border bg-muted/30 p-3">
+            <div className="grid grid-cols-3 gap-2 rounded-xl bg-background p-3">
               <div>
-                <p className="text-[9px] uppercase tracking-wide text-muted-foreground">Invoice</p>
-                <p className="mt-0.5 text-[11px] font-medium">{formatCurrency(invoice.amount)}</p>
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">Invoice</p>
+                <p className="mt-0.5 text-xs font-medium">{formatCurrency(invoice.amount)}</p>
               </div>
               <div>
-                <p className="text-[9px] uppercase tracking-wide text-muted-foreground">Paid</p>
-                <p className="mt-0.5 text-[11px] font-medium text-success">
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">Paid</p>
+                <p className="mt-0.5 text-xs font-medium text-success">
                   {formatCurrency(invoice.amountPaid)}
                 </p>
               </div>
               <div>
-                <p className="text-[9px] uppercase tracking-wide text-muted-foreground">Balance</p>
-                <p className="mt-0.5 text-[11px] font-semibold text-warning">
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">Balance</p>
+                <p className="mt-0.5 text-xs font-semibold text-warning">
                   {formatCurrency(balance)}
                 </p>
               </div>
@@ -173,7 +173,7 @@ export function RecordPaymentDialog({
               />
               <button
                 type="button"
-                className="text-[10px] font-medium text-primary hover:underline dark:text-foreground"
+                className="text-xs font-medium text-primary hover:underline dark:text-foreground"
                 onClick={() => form.setValue("amount", balance, { shouldValidate: true })}
               >
                 Use full balance
@@ -235,7 +235,7 @@ export function RecordPaymentDialog({
             />
           </Field>
 
-          <div className="flex items-center justify-between rounded-lg border border-border bg-muted/30 px-3 py-2.5 text-[11px]">
+          <div className="flex items-center justify-between rounded-xl bg-background px-3 py-2.5 text-xs">
             <span className="text-muted-foreground">Balance after this payment</span>
             <span className={overpaying ? "font-semibold text-destructive" : "font-semibold"}>
               {formatCurrency(Math.max(remaining, 0))}
@@ -243,13 +243,13 @@ export function RecordPaymentDialog({
           </div>
 
           {overpaying && (
-            <p className="text-[11px] text-destructive">
+            <p className="text-xs text-destructive">
               The amount exceeds the outstanding balance of {formatCurrency(balance)}.
             </p>
           )}
 
           {method === "bank_transfer" && (
-            <div className="flex items-start gap-2 rounded-lg bg-warning/[0.07] px-3 py-2.5 text-[10.5px] leading-relaxed text-muted-foreground">
+            <div className="flex items-start gap-2 rounded-lg bg-warning/[0.07] px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
               <Landmark className="mt-0.5 size-3.5 shrink-0 text-warning" />
               Bank transfers are recorded as pending and excluded from collected rent until the
               accountant verifies proof of payment.
@@ -257,7 +257,7 @@ export function RecordPaymentDialog({
           )}
 
           {(method === "mtn_momo" || method === "airtel_money") && (
-            <div className="flex items-start gap-2 rounded-lg bg-accent/70 px-3 py-2.5 text-[10.5px] leading-relaxed text-muted-foreground dark:bg-white/[0.04]">
+            <div className="flex items-start gap-2 rounded-lg bg-primary-soft/60 px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
               <Smartphone className="mt-0.5 size-3.5 shrink-0" />
               Record a mobile money payment only after the transaction is confirmed on the merchant
               device. Genzura never asks for a PIN.
@@ -265,7 +265,7 @@ export function RecordPaymentDialog({
           )}
 
           {invoice && (
-            <p className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Info className="size-3" /> Payment will be applied immediately on the{" "}
               {formatDate(invoice.issueDate, "month")} invoice.
             </p>
