@@ -2,18 +2,7 @@
 
 import * as React from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { useTheme } from "next-themes";
-import {
-  Check,
-  KeyRound,
-  Languages,
-  LogOut,
-  Monitor,
-  Moon,
-  Settings,
-  Sun,
-  UserRound,
-} from "lucide-react";
+import { Check, KeyRound, Languages, LogOut, Settings, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { initials } from "@/lib/utils";
 import type { AppRole } from "@/lib/auth/roles";
@@ -50,16 +39,9 @@ function currentRole(pathname: string): AppRole {
   return "admin";
 }
 
-const THEME_OPTIONS = [
-  { value: "light", label: "Light", icon: Sun },
-  { value: "dark", label: "Dark", icon: Moon },
-  { value: "system", label: "System", icon: Monitor },
-] as const;
-
 export function UserMenu({ membershipRole }: { membershipRole?: AppRole }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { theme, setTheme } = useTheme();
   const { locale, setLocale } = useTranslation();
   const role = membershipRole ?? currentRole(pathname);
   const [passwordOpen, setPasswordOpen] = React.useState(false);
@@ -94,22 +76,6 @@ export function UserMenu({ membershipRole }: { membershipRole?: AppRole }) {
               {role === "tenant" ? "My profile" : "Settings"}
             </DropdownMenuItem>
           )}
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger>
-              <Sun className="size-4 text-muted-foreground" />
-              Theme
-            </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent>
-              {THEME_OPTIONS.map((option) => (
-                <DropdownMenuItem key={option.value} onClick={() => setTheme(option.value)}>
-                  <option.icon className="size-4" />
-                  <span className="flex-1">{option.label}</span>
-                  {theme === option.value && <Check className="size-4 text-primary" />}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
-
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>
               <Languages className="size-4 text-muted-foreground" />
