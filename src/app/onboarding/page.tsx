@@ -45,7 +45,7 @@ export default async function OnboardingPage() {
         <div className="w-full max-w-[460px]">
           <div className="mb-7 flex flex-col items-start">
             <Logo priority className="h-16 md:h-20" />
-            <p className="mt-2 text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+            <p className="mt-2 text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
               Property Management Made Simple.
             </p>
           </div>
@@ -80,7 +80,7 @@ export default async function OnboardingPage() {
       <div className="w-full max-w-[460px]">
         <div className="mb-7 flex flex-col items-start">
           <Logo priority className="h-16 md:h-20" />
-          <p className="mt-2 text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+          <p className="mt-2 text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
             Property Management Made Simple.
           </p>
         </div>
