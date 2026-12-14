@@ -8,7 +8,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Logo } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -69,49 +68,52 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-background px-5 py-12">
-      <div className="w-full max-w-[400px]">
-        <div className="mb-7">
-          <Logo className="h-16" />
-        </div>
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-card md:p-7">
-          <h1 className="font-display text-xl font-semibold tracking-tight">Set a new password</h1>
-          <p className="mt-1 text-[12.5px] leading-relaxed text-muted-foreground">
+    <div className="flex min-h-dvh items-center justify-center bg-background px-4 py-12">
+      <div className="w-full max-w-[420px]">
+        <div className="rounded-card bg-surface p-6 md:p-8">
+          <h1 className="font-display text-[32px] font-bold leading-tight tracking-[-0.03em]">
+            Set a new password
+          </h1>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">
             Choose a strong password for your Genzura account.
           </p>
-          <form onSubmit={onSubmit} className="mt-5 space-y-4" noValidate>
-            <div className="space-y-1.5">
+          <form onSubmit={onSubmit} className="mt-8 space-y-5" noValidate>
+            <div className="space-y-2">
               <Label htmlFor="password">New password</Label>
               <div className="relative">
-                <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                <LockKeyhole className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   id="password"
                   type="password"
                   autoComplete="new-password"
-                  className="pl-9"
+                  className="pl-12"
                   aria-invalid={Boolean(form.formState.errors.password)}
                   {...form.register("password")}
                 />
               </div>
               {form.formState.errors.password && (
-                <p className="text-[11px] text-destructive">{form.formState.errors.password.message}</p>
+                <p className="text-sm text-destructive">
+                  {form.formState.errors.password.message}
+                </p>
               )}
             </div>
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <Label htmlFor="confirm">Confirm password</Label>
               <div className="relative">
-                <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                <LockKeyhole className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   id="confirm"
                   type="password"
                   autoComplete="new-password"
-                  className="pl-9"
+                  className="pl-12"
                   aria-invalid={Boolean(form.formState.errors.confirm)}
                   {...form.register("confirm")}
                 />
               </div>
               {form.formState.errors.confirm && (
-                <p className="text-[11px] text-destructive">{form.formState.errors.confirm.message}</p>
+                <p className="text-sm text-destructive">
+                  {form.formState.errors.confirm.message}
+                </p>
               )}
             </div>
             <Button type="submit" className="w-full" size="lg" disabled={form.formState.isSubmitting}>
@@ -121,9 +123,9 @@ export default function ResetPasswordPage() {
           </form>
           <Link
             href="/login"
-            className="mt-5 flex items-center justify-center gap-1.5 text-[11.5px] font-medium text-muted-foreground transition hover:text-foreground"
+            className="mt-6 flex items-center justify-center gap-2 text-sm font-medium text-muted-foreground transition hover:text-foreground"
           >
-            <ArrowLeft className="size-3.5" /> Back to sign in
+            <ArrowLeft className="size-4" /> Back to sign in
           </Link>
         </div>
       </div>
