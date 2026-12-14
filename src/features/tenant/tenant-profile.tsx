@@ -105,14 +105,14 @@ export function TenantProfile() {
                 </Avatar>
                 <div>
                   <p className="text-[14px] font-semibold">{tenant.name}</p>
-                  <p className="text-[10.5px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     {tenant.type === "company" ? "Company tenant" : "Individual tenant"} · since{" "}
                     {formatDate(tenant.since)}
                   </p>
                 </div>
               </div>
 
-              <dl className="mt-4 space-y-2.5 text-[11px]">
+              <dl className="mt-4 space-y-2.5 text-xs">
                 <div className="flex items-center gap-2">
                   <Mail className="size-3.5 text-muted-foreground" />
                   <span className="truncate">{tenant.email}</span>
@@ -134,14 +134,14 @@ export function TenantProfile() {
               </dl>
 
               <div className="mt-4 grid grid-cols-2 gap-2">
-                <div className="rounded-lg border border-border bg-muted/30 p-2.5">
-                  <p className="text-[9px] uppercase tracking-wide text-muted-foreground">Monthly rent</p>
-                  <p className="mt-0.5 text-[12px] font-semibold">{formatCurrency(summary.monthlyRent)}</p>
+                <div className="rounded-xl bg-background p-2.5">
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">Monthly rent</p>
+                  <p className="mt-0.5 text-sm font-semibold">{formatCurrency(summary.monthlyRent)}</p>
                 </div>
-                <div className="rounded-lg border border-border bg-muted/30 p-2.5">
-                  <p className="text-[9px] uppercase tracking-wide text-muted-foreground">Balance</p>
+                <div className="rounded-xl bg-background p-2.5">
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">Balance</p>
                   <p
-                    className={`mt-0.5 text-[12px] font-semibold ${
+                    className={`mt-0.5 text-sm font-semibold ${
                       summary.balance > 0 ? "text-warning" : "text-success"
                     }`}
                   >
@@ -151,7 +151,7 @@ export function TenantProfile() {
               </div>
 
               {summary.nextDueDate && (
-                <div className="mt-3 flex items-center gap-2 rounded-lg bg-accent/60 px-3 py-2 text-[10.5px] dark:bg-white/[0.04]">
+                <div className="mt-3 flex items-center gap-2 rounded-lg bg-accent/60 px-3 py-2 text-xs">
                   <CalendarClock className="size-3.5 text-muted-foreground" />
                   <span>Next payment due {formatDate(summary.nextDueDate, "long")}</span>
                 </div>
@@ -159,14 +159,14 @@ export function TenantProfile() {
             </div>
           </SectionCard>
 
-          <div className="rounded-xl border border-border bg-card p-4 shadow-soft">
+          <div className="rounded-card bg-surface p-4">
             <div className="flex items-start gap-2.5">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent text-primary dark:bg-white/[0.06] dark:text-foreground">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent text-primary dark:text-foreground">
                 <ShieldCheck className="size-4" />
               </span>
               <div>
-                <p className="text-[11.5px] font-semibold">Your data</p>
-                <p className="mt-0.5 text-[10.5px] leading-relaxed text-muted-foreground">
+                <p className="text-xs font-semibold">Your data</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                   You can update your contact details here. Rental terms, invoices and payment records
                   are managed by the property team. Changes apply to this demo session only.
                 </p>
@@ -180,7 +180,7 @@ export function TenantProfile() {
             title="Contact details"
             description="Keep your phone and email up to date so we can reach you about your rental"
             action={
-              <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <UserRound className="size-3.5" /> Tenant profile
               </span>
             }
