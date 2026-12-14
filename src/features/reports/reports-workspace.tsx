@@ -280,7 +280,7 @@ export function ReportsWorkspace({ mode = "admin" }: { mode?: "admin" | "account
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
+        <StatCard emphasis
           label="Expected rent"
           value={formatCurrency(periodExpected, true)}
           hint={rangeLabel}
@@ -329,11 +329,11 @@ export function ReportsWorkspace({ mode = "admin" }: { mode?: "admin" | "account
           <div className="px-5 pb-5">
             <ExpenseDonut data={expenses} />
             <div className="mt-2 space-y-1.5">
-              <div className="flex items-center justify-between text-[10.5px]">
+              <div className="flex items-center justify-between text-xs">
                 <span className="text-muted-foreground">This month</span>
                 <span className="font-medium">{formatCurrency(periodExpenses, true)}</span>
               </div>
-              <div className="flex items-center justify-between text-[10.5px]">
+              <div className="flex items-center justify-between text-xs">
                 <span className="text-muted-foreground">Collected this month</span>
                 <span className="font-medium text-success">{formatCurrency(paidThisMonth, true)}</span>
               </div>
@@ -348,7 +348,7 @@ export function ReportsWorkspace({ mode = "admin" }: { mode?: "admin" | "account
           title="Building performance"
           description="Occupancy and collections by property"
           action={
-            <Button variant="ghost" size="sm" className="h-7 text-[10.5px]" onClick={exportRentRoll}>
+            <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={exportRentRoll}>
               <FileSpreadsheet className="size-3.5" /> Export rent roll
             </Button>
           }
@@ -360,33 +360,33 @@ export function ReportsWorkspace({ mode = "admin" }: { mode?: "admin" | "account
                 <div key={item.building.id} className="px-5 py-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="flex size-8 items-center justify-center rounded-lg bg-accent text-primary dark:bg-white/[0.06] dark:text-foreground">
+                      <span className="flex size-8 items-center justify-center rounded-lg bg-accent text-primary dark:text-foreground">
                         <Building2 className="size-3.5" />
                       </span>
                       <div>
-                        <p className="text-[11.5px] font-medium">{item.building.name}</p>
-                        <p className="text-[10px] text-muted-foreground">
+                        <p className="text-xs font-medium">{item.building.name}</p>
+                        <p className="text-xs text-muted-foreground">
                           {item.occupied}/{item.spaces} occupied · {item.building.district}
                         </p>
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="text-[11.5px] font-semibold">{formatCurrency(item.collected, true)}</p>
-                      <p className="text-[9.5px] text-muted-foreground">
+                      <p className="text-xs font-semibold">{formatCurrency(item.collected, true)}</p>
+                      <p className="text-xs text-muted-foreground">
                         of {formatCurrency(item.expected, true)} expected
                       </p>
                     </div>
                   </div>
                   <div className="mt-2 grid grid-cols-2 gap-3">
                     <div>
-                      <div className="mb-1 flex justify-between text-[9.5px] text-muted-foreground">
+                      <div className="mb-1 flex justify-between text-xs text-muted-foreground">
                         <span>Occupancy</span>
                         <span>{formatPercent(item.occupancyRate)}</span>
                       </div>
                       <Progress value={item.occupancyRate} className="h-1.5" />
                     </div>
                     <div>
-                      <div className="mb-1 flex justify-between text-[9.5px] text-muted-foreground">
+                      <div className="mb-1 flex justify-between text-xs text-muted-foreground">
                         <span>Collection</span>
                         <span>{formatPercent(collection)}</span>
                       </div>
@@ -404,7 +404,7 @@ export function ReportsWorkspace({ mode = "admin" }: { mode?: "admin" | "account
             <div className="space-y-3 px-5 pb-5">
               {channels.map((channel) => (
                 <div key={channel.method}>
-                  <div className="mb-1 flex items-center justify-between text-[10.5px]">
+                  <div className="mb-1 flex items-center justify-between text-xs">
                     <span className="flex items-center gap-1.5">
                       {channel.method === "bank_transfer" ? (
                         <Landmark className="size-3.5 text-muted-foreground" />
@@ -418,7 +418,7 @@ export function ReportsWorkspace({ mode = "admin" }: { mode?: "admin" | "account
                   <Progress value={(channel.total / maxChannel) * 100} className="h-1.5" />
                 </div>
               ))}
-              <p className="border-t border-border pt-2 text-[10px] leading-relaxed text-muted-foreground">
+              <p className="border-t border-border pt-2 text-xs leading-relaxed text-muted-foreground">
                 Pending bank transfers are excluded until verified. Only completed payments appear in
                 this breakdown.
               </p>
@@ -429,14 +429,14 @@ export function ReportsWorkspace({ mode = "admin" }: { mode?: "admin" | "account
             <div className="space-y-2.5 px-5 pb-5">
               {occupancy.map((item) => (
                 <div key={item.category} className="flex items-center gap-3">
-                  <span className="w-24 shrink-0 text-[10.5px]">
+                  <span className="w-24 shrink-0 text-xs">
                     {SPACE_CATEGORY_LABELS[item.category]}
                   </span>
                   <Progress value={item.rate} className="h-1.5 flex-1" />
-                  <span className="w-14 text-right text-[10px] text-muted-foreground">
+                  <span className="w-14 text-right text-xs text-muted-foreground">
                     {item.occupied}/{item.total}
                   </span>
-                  <span className="w-10 text-right text-[10px] font-medium">
+                  <span className="w-10 text-right text-xs font-medium">
                     {formatPercent(item.rate)}
                   </span>
                 </div>
@@ -451,7 +451,7 @@ export function ReportsWorkspace({ mode = "admin" }: { mode?: "admin" | "account
           title="Generated reports"
           description="Client-side CSV exports from the live demo data — no email is sent"
           action={
-            <Button variant="outline" size="sm" className="h-8 text-[10.5px]" onClick={exportOutstanding}>
+            <Button variant="outline" size="sm" className="h-8 text-xs" onClick={exportOutstanding}>
               <ArrowDownToLine className="size-3.5" /> Export arrears
             </Button>
           }
@@ -460,19 +460,19 @@ export function ReportsWorkspace({ mode = "admin" }: { mode?: "admin" | "account
             {reportCards.map((report) => (
               <div key={report.title} className="bg-card p-4">
                 <div className="flex items-start justify-between gap-2">
-                  <span className="flex size-8 items-center justify-center rounded-lg bg-accent text-primary dark:bg-white/[0.06] dark:text-foreground">
+                  <span className="flex size-8 items-center justify-center rounded-lg bg-accent text-primary dark:text-foreground">
                     <report.icon className="size-3.5" />
                   </span>
                   <Badge variant="neutral">{report.meta}</Badge>
                 </div>
-                <p className="mt-2.5 text-[12px] font-semibold">{report.title}</p>
-                <p className="mt-0.5 text-[10px] leading-relaxed text-muted-foreground">
+                <p className="mt-2.5 text-sm font-semibold">{report.title}</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                   {report.description}
                 </p>
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="mt-2 h-7 px-0 text-[10.5px]"
+                  className="mt-2 h-7 px-0 text-xs"
                   onClick={report.onExport}
                 >
                   <Download className="size-3" /> Download CSV
@@ -481,20 +481,20 @@ export function ReportsWorkspace({ mode = "admin" }: { mode?: "admin" | "account
             ))}
             <div className="bg-card p-4">
               <div className="flex items-start justify-between gap-2">
-                <span className="flex size-8 items-center justify-center rounded-lg bg-accent text-primary dark:bg-white/[0.06] dark:text-foreground">
+                <span className="flex size-8 items-center justify-center rounded-lg bg-accent text-primary dark:text-foreground">
                   <TrendingUp className="size-3.5" />
                 </span>
                 <Badge variant="success">{formatPercent(collectionRate)}</Badge>
               </div>
-              <p className="mt-2.5 text-[12px] font-semibold">Collection health</p>
-              <p className="mt-0.5 text-[10px] leading-relaxed text-muted-foreground">
+              <p className="mt-2.5 text-sm font-semibold">Collection health</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                 {formatCurrency(metrics.outstanding, true)} outstanding across{" "}
                 {outstanding.length} invoices, {metrics.overdueInvoices} past due.
               </p>
               <Button
                 variant="ghost"
                 size="sm"
-                className="mt-2 h-7 px-0 text-[10.5px]"
+                className="mt-2 h-7 px-0 text-xs"
                 onClick={exportOutstanding}
               >
                 <Download className="size-3" /> Download arrears
@@ -504,7 +504,7 @@ export function ReportsWorkspace({ mode = "admin" }: { mode?: "admin" | "account
         </SectionCard>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-muted-foreground">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <span>
           {formatNumber(outstanding.reduce((sum, invoice) => sum + invoiceBalance(invoice), 0))} RWF
           outstanding · {INVOICE_STATUS_LABELS.overdue} invoices are excluded from collected rent.
