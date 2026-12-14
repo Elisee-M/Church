@@ -106,8 +106,8 @@ export function EbmReferenceDialog({
           <div className="rounded-lg border border-border p-3.5">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-[11.5px] font-medium">Attach the fiscal invoice PDF</p>
-                <p className="mt-0.5 text-[10px] text-muted-foreground">
+                <p className="text-xs font-medium">Attach the fiscal invoice PDF</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">
                   Optional. The PDF is stored as a document on this invoice.
                 </p>
               </div>
@@ -121,21 +121,21 @@ export function EbmReferenceDialog({
                 <Input
                   type="file"
                   accept=".pdf,image/*"
-                  className="h-8 text-[11px]"
+                  className="h-8 text-xs"
                   onChange={(event) => {
                     const f = event.target.files?.[0] ?? null;
                     setFile(f);
                     form.setValue("documentName", f?.name ?? "");
                   }}
                 />
-                <p className="text-[9.5px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Upload the official fiscal invoice document (stored privately in Supabase Storage).
                 </p>
               </div>
             )}
           </div>
 
-          <div className="flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2.5 text-[10.5px] leading-relaxed text-amber-800 dark:bg-amber-500/10 dark:text-amber-200">
+          <div className="flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2.5 text-xs leading-relaxed text-amber-800 dark:bg-amber-500/10 dark:text-amber-200">
             <Info className="mt-0.5 size-3.5 shrink-0" />
             Genzura does not generate fiscal invoices. This record only links the rental invoice to
             an EBM document issued externally.
