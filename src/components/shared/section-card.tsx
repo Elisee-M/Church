@@ -44,8 +44,8 @@ export function DetailRow({
 }) {
   return (
     <div className={cn("flex items-start justify-between gap-4 py-2", className)}>
-      <span className="text-[13px] text-muted-foreground">{label}</span>
-      <span className={cn("text-right text-sm font-medium", mono && "font-mono text-[13px]")}>
+      <span className="text-sm text-muted-foreground">{label}</span>
+      <span className={cn("text-right text-sm font-medium", mono && "font-mono text-sm")}>
         {value}
       </span>
     </div>
