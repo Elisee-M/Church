@@ -176,6 +176,10 @@ export function LoginForm() {
               t("auth.signIn")
             )}
           </Button>
+
+          <Button asChild variant="outline" size="lg" className="w-full">
+            <Link href="/register">Register</Link>
+          </Button>
         </form>
       </div>
 
