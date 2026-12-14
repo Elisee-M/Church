@@ -90,8 +90,8 @@ export function ExpensesWorkspace({ mode = "admin" }: { mode?: "admin" | "accoun
       sortValue: (expense) => expense.title,
       cell: (expense) => (
         <div>
-          <p className="text-[12px] font-medium">{expense.title}</p>
-          <p className="font-mono text-[10px] text-muted-foreground">{expense.reference}</p>
+          <p className="text-sm font-medium">{expense.title}</p>
+          <p className="font-mono text-xs text-muted-foreground">{expense.reference}</p>
         </div>
       ),
     },
@@ -109,7 +109,7 @@ export function ExpensesWorkspace({ mode = "admin" }: { mode?: "admin" | "accoun
       sortValue: (expense) =>
         db.buildings.find((building) => building.id === expense.buildingId)?.name ?? "",
       cell: (expense) => (
-        <span className="text-[11px]">
+        <span className="text-xs">
           {db.buildings.find((building) => building.id === expense.buildingId)?.name}
         </span>
       ),
@@ -119,8 +119,8 @@ export function ExpensesWorkspace({ mode = "admin" }: { mode?: "admin" | "accoun
       header: "Vendor",
       cell: (expense) => (
         <div>
-          <p className="text-[11px]">{expense.vendor}</p>
-          <p className="text-[10px] text-muted-foreground">{formatDate(expense.date)}</p>
+          <p className="text-xs">{expense.vendor}</p>
+          <p className="text-xs text-muted-foreground">{formatDate(expense.date)}</p>
         </div>
       ),
     },
@@ -130,7 +130,7 @@ export function ExpensesWorkspace({ mode = "admin" }: { mode?: "admin" | "accoun
       align: "right",
       sortValue: (expense) => expense.amount,
       cell: (expense) => (
-        <span className="text-[12px] font-semibold">{formatCurrency(expense.amount)}</span>
+        <span className="text-sm font-semibold">{formatCurrency(expense.amount)}</span>
       ),
     },
     {
@@ -205,7 +205,7 @@ export function ExpensesWorkspace({ mode = "admin" }: { mode?: "admin" | "accoun
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
+        <StatCard emphasis
           label="Expenses this month"
           value={formatCurrency(monthTotal, true)}
           hint={`${monthExpenses.length} records`}
@@ -243,7 +243,7 @@ export function ExpensesWorkspace({ mode = "admin" }: { mode?: "admin" | "accoun
         >
           <div className="px-5 pb-5">
             <ExpenseDonut data={breakdown} />
-            <div className="mt-3 rounded-lg bg-accent/60 px-3 py-2 text-[10px] leading-relaxed text-muted-foreground dark:bg-white/[0.04]">
+            <div className="mt-3 rounded-lg bg-accent/60 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
               Expenses never reduce the rent collected figure. Reports present income and costs side by
               side.
             </div>
@@ -258,7 +258,7 @@ export function ExpensesWorkspace({ mode = "admin" }: { mode?: "admin" | "accoun
           <div className="space-y-3.5 px-5 pb-5">
             {buildings.map((item) => (
               <div key={item.building.id}>
-                <div className="mb-1.5 flex items-center justify-between text-[11px]">
+                <div className="mb-1.5 flex items-center justify-between text-xs">
                   <span className="flex items-center gap-1.5">
                     <Building2 className="size-3.5 text-muted-foreground" />
                     {item.building.name}
@@ -268,7 +268,7 @@ export function ExpensesWorkspace({ mode = "admin" }: { mode?: "admin" | "accoun
                 <Progress value={(item.total / maxBuilding) * 100} className="h-1.5" />
               </div>
             ))}
-            <p className="border-t border-border pt-3 text-[10px] text-muted-foreground">
+            <p className="border-t border-border pt-3 text-xs text-muted-foreground">
               Total operating spend:{" "}
               {formatCurrency(rows.reduce((sum, expense) => sum + expense.amount, 0))}
             </p>
@@ -278,8 +278,8 @@ export function ExpensesWorkspace({ mode = "admin" }: { mode?: "admin" | "accoun
 
       <div className="mt-5">
         <div className="mb-2.5">
-          <h2 className="text-[13px] font-semibold">Expense records</h2>
-          <p className="text-[10.5px] text-muted-foreground">
+          <h2 className="text-sm font-semibold">Expense records</h2>
+          <p className="text-xs text-muted-foreground">
             Review operating costs by building and category. Expenses remain separate from rent collected.
           </p>
         </div>
@@ -301,7 +301,7 @@ export function ExpensesWorkspace({ mode = "admin" }: { mode?: "admin" | "accoun
           toolbar={
             <>
               <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                <SelectTrigger size="sm" className="h-8.5 w-[140px] bg-background text-xs">
+                <SelectTrigger size="sm" className="h-9 w-[140px] bg-background text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -314,7 +314,7 @@ export function ExpensesWorkspace({ mode = "admin" }: { mode?: "admin" | "accoun
                 </SelectContent>
               </Select>
               <Select value={buildingFilter} onValueChange={setBuildingFilter}>
-                <SelectTrigger size="sm" className="h-8.5 w-[140px] bg-background text-xs">
+                <SelectTrigger size="sm" className="h-9 w-[140px] bg-background text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -327,7 +327,7 @@ export function ExpensesWorkspace({ mode = "admin" }: { mode?: "admin" | "accoun
                 </SelectContent>
               </Select>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger size="sm" className="h-8.5 w-[120px] bg-background text-xs">
+                <SelectTrigger size="sm" className="h-9 w-[120px] bg-background text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -340,7 +340,7 @@ export function ExpensesWorkspace({ mode = "admin" }: { mode?: "admin" | "accoun
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-8.5 text-[11px]"
+                  className="h-9 text-xs"
                   onClick={() => {
                     setCategoryFilter("all");
                     setBuildingFilter("all");
