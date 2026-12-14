@@ -66,7 +66,7 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
     return (
       <div>
         <PageHeader title="Tenant not found" backHref="/admin/tenants" />
-        <div className="rounded-xl border border-border bg-card shadow-soft">
+        <div className="rounded-card bg-surface">
           <EmptyState
             icon={UserRound}
             title="This tenant record does not exist"
@@ -117,7 +117,7 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Monthly rent" value={formatCurrency(summary.monthlyRent)} hint={`${activeSpaces.length} rented spaces`} icon={Building2} tone="navy" />
+        <StatCard emphasis label="Monthly rent" value={formatCurrency(summary.monthlyRent)} hint={`${activeSpaces.length} rented spaces`} icon={Building2} tone="navy" />
         <StatCard label="Outstanding" value={formatCurrency(summary.balance)} hint={`${summary.pendingInvoices.length} open invoices`} icon={ReceiptText} tone={summary.balance > 0 ? "warning" : "success"} />
         <StatCard label="Total paid" value={formatCurrency(statement.paid, true)} hint="Verified and completed" icon={Wallet} tone="success" />
         <StatCard label="Agreements" value={agreements.length} hint={`${agreements.filter((agreement) => agreement.status === "active" || agreement.status === "expiring").length} active`} icon={ScrollText} tone="default" />
@@ -133,34 +133,34 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
               <div className="flex items-start gap-2.5">
                 <Mail className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
                 <div className="min-w-0">
-                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Email</p>
-                  <p className="truncate text-[12px]">{tenant.email}</p>
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">Email</p>
+                  <p className="truncate text-sm">{tenant.email}</p>
                 </div>
               </div>
               <div className="flex items-start gap-2.5">
                 <Phone className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
                 <div>
-                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Phone</p>
-                  <p className="text-[12px]">{tenant.phone}</p>
-                  {tenant.altPhone && <p className="text-[11px] text-muted-foreground">{tenant.altPhone}</p>}
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">Phone</p>
+                  <p className="text-sm">{tenant.phone}</p>
+                  {tenant.altPhone && <p className="text-xs text-muted-foreground">{tenant.altPhone}</p>}
                 </div>
               </div>
               <div className="flex items-start gap-2.5">
                 <MapPin className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
                 <div>
-                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Address</p>
-                  <p className="text-[12px]">{tenant.address}</p>
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">Address</p>
+                  <p className="text-sm">{tenant.address}</p>
                 </div>
               </div>
               {(tenant.buildingId || tenant.rooms?.length) && (
                 <div className="flex items-start gap-2.5">
                   <Building2 className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
                   <div>
-                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Location</p>
-                    <p className="text-[12px]">
+                    <p className="text-xs uppercase tracking-wide text-muted-foreground">Location</p>
+                    <p className="text-sm">
                       {db.buildings.find((b) => b.id === tenant.buildingId)?.name ?? "Building"}
                     </p>
-                    <div className="mt-1 space-y-1 text-[11px] text-muted-foreground">
+                    <div className="mt-1 space-y-1 text-xs text-muted-foreground">
                       {(tenant.rooms?.length
                         ? tenant.rooms
                         : Array.from({ length: tenant.roomsNeeded ?? 1 }, (_, index) => ({
@@ -182,31 +182,31 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
               <div className="flex items-start gap-2.5">
                 <CalendarDays className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
                 <div>
-                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Tenant since</p>
-                  <p className="text-[12px]">{formatDate(tenant.since, "long")}</p>
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">Tenant since</p>
+                  <p className="text-sm">{formatDate(tenant.since, "long")}</p>
                 </div>
               </div>
               <Separator />
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">National ID</p>
-                  <p className="mt-0.5 font-mono text-[11px]">{tenant.nationalId ?? "â€”"}</p>
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">National ID</p>
+                  <p className="mt-0.5 font-mono text-xs">{tenant.nationalId ?? "â€”"}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">TIN</p>
-                  <p className="mt-0.5 font-mono text-[11px]">{tenant.tin ?? "â€”"}</p>
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">TIN</p>
+                  <p className="mt-0.5 font-mono text-xs">{tenant.tin ?? "â€”"}</p>
                 </div>
               </div>
               {tenant.contactName && (
                 <div>
-                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Contact person</p>
-                  <p className="mt-0.5 text-[12px]">{tenant.contactName}</p>
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">Contact person</p>
+                  <p className="mt-0.5 text-sm">{tenant.contactName}</p>
                 </div>
               )}
               {tenant.notes && (
-                <div className="rounded-lg border border-border bg-muted/30 p-3">
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Notes</p>
-                  <p className="mt-1 text-[11px] leading-relaxed">{tenant.notes}</p>
+                <div className="rounded-xl bg-background p-3">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Notes</p>
+                  <p className="mt-1 text-xs leading-relaxed">{tenant.notes}</p>
                 </div>
               )}
             </div>
@@ -228,16 +228,16 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
               {activeSpaces.map((space) => (
                 <div key={space.id} className="flex items-center justify-between gap-3 px-5 py-3">
                   <div className="min-w-0">
-                    <p className="truncate text-[12px] font-medium">{space.name}</p>
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="truncate text-sm font-medium">{space.name}</p>
+                    <p className="text-xs text-muted-foreground">
                       {space.code} Â· {SPACE_CATEGORY_LABELS[space.category]} Â· {space.sizeSqm} mÂ²
                     </p>
                   </div>
-                  <p className="shrink-0 text-[11.5px] font-semibold">{formatCurrency(space.monthlyRent, true)}</p>
+                  <p className="shrink-0 text-xs font-semibold">{formatCurrency(space.monthlyRent, true)}</p>
                 </div>
               ))}
               {activeSpaces.length === 0 && (
-                <p className="px-5 py-8 text-center text-[11px] text-muted-foreground">No spaces assigned.</p>
+                <p className="px-5 py-8 text-center text-xs text-muted-foreground">No spaces assigned.</p>
               )}
             </div>
           </SectionCard>
@@ -247,23 +247,23 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
           <SectionCard title="Account statement" description="Billed rent versus payments received">
             <div className="px-5 pb-5">
               <div className="grid gap-3 sm:grid-cols-3">
-                <div className="rounded-lg border border-border bg-muted/30 p-3">
-                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Total billed</p>
+                <div className="rounded-xl bg-background p-3">
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">Total billed</p>
                   <p className="mt-1 font-display text-[18px] font-semibold">{formatCurrency(statement.billed)}</p>
                 </div>
-                <div className="rounded-lg border border-border bg-muted/30 p-3">
-                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Paid</p>
+                <div className="rounded-xl bg-background p-3">
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">Paid</p>
                   <p className="mt-1 font-display text-[18px] font-semibold text-success">{formatCurrency(statement.paid)}</p>
                 </div>
-                <div className="rounded-lg border border-border bg-muted/30 p-3">
-                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Balance</p>
+                <div className="rounded-xl bg-background p-3">
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">Balance</p>
                   <p className={`mt-1 font-display text-[18px] font-semibold ${statement.balance > 0 ? "text-warning" : "text-success"}`}>
                     {formatCurrency(statement.balance)}
                   </p>
                 </div>
               </div>
               <div className="mt-4">
-                <div className="mb-1.5 flex items-center justify-between text-[10.5px]">
+                <div className="mb-1.5 flex items-center justify-between text-xs">
                   <span className="text-muted-foreground">Collection rate</span>
                   <span className="font-medium">
                     {formatPercent(statement.billed ? (statement.paid / statement.billed) * 100 : 0)}
@@ -292,25 +292,25 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
                     <ScrollText className="size-3.5" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[12px] font-medium">{agreement.reference}</p>
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="text-sm font-medium">{agreement.reference}</p>
+                    <p className="text-xs text-muted-foreground">
                       {formatDate(agreement.startDate)} â†’ {formatDate(agreement.endDate)} Â·
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-[11.5px] font-semibold">
+                    <p className="text-xs font-semibold">
                       {formatCurrency(agreement.lineItems.reduce((sum, line) => sum + line.monthlyRent, 0))}
                     </p>
                     <StatusBadge
                       status={agreement.status}
                       label={AGREEMENT_STATUS_LABELS[agreement.status]}
-                      className="mt-0.5 h-4 px-1.5 text-[9px]"
+                      className="mt-0.5 h-4 px-1.5 text-xs"
                     />
                   </div>
                 </div>
               ))}
               {agreements.length === 0 && (
-                <p className="px-5 py-8 text-center text-[11px] text-muted-foreground">No agreements yet.</p>
+                <p className="px-5 py-8 text-center text-xs text-muted-foreground">No agreements yet.</p>
               )}
             </div>
           </SectionCard>
@@ -334,23 +334,23 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
                   className="flex items-center gap-3 px-5 py-3 transition hover:bg-muted/40"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="text-[12px] font-medium">{invoice.number}</p>
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="text-sm font-medium">{invoice.number}</p>
+                    <p className="text-xs text-muted-foreground">
                       {formatDate(invoice.issueDate, "month")} Â· due {formatDate(invoice.dueDate)}
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-[11.5px] font-semibold">{formatCurrency(invoiceBalance(invoice))}</p>
+                    <p className="text-xs font-semibold">{formatCurrency(invoiceBalance(invoice))}</p>
                     <StatusBadge
                       status={invoice.status}
                       label={INVOICE_STATUS_LABELS[invoice.status]}
-                      className="mt-0.5 h-4 px-1.5 text-[9px]"
+                      className="mt-0.5 h-4 px-1.5 text-xs"
                     />
                   </div>
                 </Link>
               ))}
               {invoices.length === 0 && (
-                <p className="px-5 py-8 text-center text-[11px] text-muted-foreground">No invoices yet.</p>
+                <p className="px-5 py-8 text-center text-xs text-muted-foreground">No invoices yet.</p>
               )}
             </div>
           </SectionCard>
@@ -361,19 +361,19 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
                 {payments.slice(0, 4).map((payment) => (
                   <div key={payment.id} className="flex items-center justify-between gap-3 px-5 py-3">
                     <div className="min-w-0">
-                      <p className="text-[11.5px] font-medium">{PAYMENT_METHOD_SHORT[payment.method]}</p>
-                      <p className="truncate text-[10px] text-muted-foreground">
+                      <p className="text-xs font-medium">{PAYMENT_METHOD_SHORT[payment.method]}</p>
+                      <p className="truncate text-xs text-muted-foreground">
                         {formatDate(payment.date)} Â· {payment.reference}
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="text-[11.5px] font-semibold">{formatCurrency(payment.amount)}</p>
-                      <StatusBadge status={payment.status} className="mt-0.5 h-4 px-1.5 text-[9px]" />
+                      <p className="text-xs font-semibold">{formatCurrency(payment.amount)}</p>
+                      <StatusBadge status={payment.status} className="mt-0.5 h-4 px-1.5 text-xs" />
                     </div>
                   </div>
                 ))}
                 {payments.length === 0 && (
-                  <p className="px-5 py-8 text-center text-[11px] text-muted-foreground">No payments yet.</p>
+                  <p className="px-5 py-8 text-center text-xs text-muted-foreground">No payments yet.</p>
                 )}
               </div>
             </SectionCard>
@@ -386,8 +386,8 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
                       <FileText className="size-3.5" />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[11px] font-medium">{document.name}</p>
-                      <p className="text-[10px] text-muted-foreground">
+                      <p className="truncate text-xs font-medium">{document.name}</p>
+                      <p className="text-xs text-muted-foreground">
                         {formatDate(document.date)} Â· {document.fileSize}
                       </p>
                     </div>
@@ -397,7 +397,7 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
                   </div>
                 ))}
                 {documents.length === 0 && (
-                  <p className="px-5 py-8 text-center text-[11px] text-muted-foreground">No documents yet.</p>
+                  <p className="px-5 py-8 text-center text-xs text-muted-foreground">No documents yet.</p>
                 )}
               </div>
             </SectionCard>
