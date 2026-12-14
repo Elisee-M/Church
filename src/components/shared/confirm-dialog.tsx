@@ -135,8 +135,8 @@ export function ReasonDialog({
             placeholder={placeholder}
             aria-invalid={Boolean(error)}
           />
-          {error && <p className="text-[11px] text-destructive">{error}</p>}
-          <p className="text-[10.5px] leading-relaxed text-muted-foreground">
+          {error && <p className="text-xs text-destructive">{error}</p>}
+          <p className="text-xs leading-relaxed text-muted-foreground">
             The original record stays in history. This reason is stored with the correction.
           </p>
         </div>
