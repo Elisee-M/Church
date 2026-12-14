@@ -2,12 +2,11 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, Loader2, Mail } from "lucide-react";
+import { ArrowLeft, Loader2, Mail } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Logo } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -52,21 +51,17 @@ export default function ForgotPasswordPage() {
   });
 
   return (
-    <div className="w-full max-w-[400px]">
-      <div className="mb-7">
-        <Logo className="h-16" />
-      </div>
-      <div className="rounded-2xl border border-border bg-card p-6 shadow-card md:p-7">
+    <div className="w-full">
+      <div className="rounded-card bg-surface p-6 md:p-8">
         {sent ? (
-          <div className="py-3 text-center">
-            <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-success/10 text-success">
-              <CheckCircle2 className="size-6" />
-            </div>
-            <h1 className="mt-4 font-display text-xl font-semibold">Check your inbox</h1>
-            <p className="mt-2 text-[12.5px] leading-relaxed text-muted-foreground">
+          <div className="py-4 text-center">
+            <h1 className="font-display text-[32px] font-bold tracking-[-0.03em]">
+              Check your inbox
+            </h1>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
               If an account exists for that email, a password reset link has been sent.
             </p>
-            <Button asChild variant="outline" className="mt-5 w-full">
+            <Button asChild variant="outline" className="mt-6 w-full">
               <Link href="/login">
                 <ArrowLeft className="size-4" /> {t("auth.backToSignIn")}
               </Link>
@@ -74,27 +69,29 @@ export default function ForgotPasswordPage() {
           </div>
         ) : (
           <>
-            <h1 className="font-display text-xl font-semibold tracking-tight">{t("auth.forgotTitle")}</h1>
-            <p className="mt-1 text-[12.5px] leading-relaxed text-muted-foreground">
+            <h1 className="font-display text-[32px] font-bold leading-tight tracking-[-0.03em]">
+              {t("auth.forgotTitle")}
+            </h1>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
               {t("auth.forgotSubtitle")}
             </p>
-            <form onSubmit={onSubmit} className="mt-5 space-y-4" noValidate>
-              <div className="space-y-1.5">
+            <form onSubmit={onSubmit} className="mt-8 space-y-5" noValidate>
+              <div className="space-y-2">
                 <Label htmlFor="reset-email">{t("auth.email")}</Label>
                 <div className="relative">
-                  <Mail className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                  <Mail className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     id="reset-email"
                     type="email"
                     autoComplete="email"
                     placeholder="you@example.com"
-                    className="pl-9"
+                    className="pl-12"
                     aria-invalid={Boolean(form.formState.errors.email)}
                     {...form.register("email")}
                   />
                 </div>
                 {form.formState.errors.email && (
-                  <p className="text-[11px] text-destructive">{form.formState.errors.email.message}</p>
+                  <p className="text-sm text-destructive">{form.formState.errors.email.message}</p>
                 )}
               </div>
               <Button type="submit" className="w-full" size="lg" disabled={form.formState.isSubmitting}>
@@ -104,9 +101,9 @@ export default function ForgotPasswordPage() {
             </form>
             <Link
               href="/login"
-              className="mt-5 flex items-center justify-center gap-1.5 text-[11.5px] font-medium text-muted-foreground transition hover:text-foreground"
+              className="mt-6 flex items-center justify-center gap-2 text-sm font-medium text-muted-foreground transition hover:text-foreground"
             >
-              <ArrowLeft className="size-3.5" /> {t("auth.backToSignIn")}
+              <ArrowLeft className="size-4" /> {t("auth.backToSignIn")}
             </Link>
           </>
         )}
