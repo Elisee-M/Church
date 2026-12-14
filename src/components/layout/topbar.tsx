@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 
 import { NotificationsMenu } from "./notifications-menu";
 import { OrganizationSwitcher } from "./organization-switcher";
+import { ThemeToggle } from "./theme-toggle";
 import { UserMenu } from "./user-menu";
 
 export function Topbar({
@@ -54,13 +55,14 @@ export function Topbar({
 
         <div className="flex items-center gap-2">
           {membershipRole === "superadmin" && pathname === "/admin/dashboard" ? (
-            <span className="flex h-11 max-w-[180px] items-center gap-2 rounded-pill bg-surface px-4 text-sm font-medium">
+            <span className="hidden h-11 max-w-[180px] items-center gap-2 rounded-pill bg-surface px-4 text-sm font-medium sm:flex">
               <Building2 className="size-4 shrink-0 text-muted-foreground" />
               <span className="truncate">{t("nav.allOrganizations")}</span>
             </span>
           ) : (
             <OrganizationSwitcher />
           )}
+          <ThemeToggle />
           <NotificationsMenu />
           <UserMenu membershipRole={membershipRole} />
         </div>
