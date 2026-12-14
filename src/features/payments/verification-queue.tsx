@@ -101,7 +101,7 @@ export function VerificationQueue() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
+        <StatCard emphasis
           label="Awaiting verification"
           value={pending.length}
           hint={`${formatCurrency(awaiting)} in total`}
@@ -138,13 +138,13 @@ export function VerificationQueue() {
               <ShieldCheck className="size-4" />
             </span>
             <div className="flex-1">
-              <p className="text-[12px] font-semibold">Verification protects the rent ledger</p>
-              <p className="text-[10.5px] leading-relaxed text-muted-foreground">
+              <p className="text-sm font-semibold">Verification protects the rent ledger</p>
+              <p className="text-xs leading-relaxed text-muted-foreground">
                 Pending amounts are excluded from collected rent. Rejected/failed transfers are recorded as rejected transfers and are never counted in verified collections.
               </p>
             </div>
             <Select value={methodFilter} onValueChange={setMethodFilter}>
-              <SelectTrigger size="sm" className="h-8 w-[150px] bg-card text-[11px]">
+              <SelectTrigger size="sm" className="h-8 w-[150px] bg-card text-xs">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -155,9 +155,9 @@ export function VerificationQueue() {
             </Select>
           </div>
         </div>
-        <div className="rounded-xl border border-border bg-card p-4 shadow-soft xl:col-span-4">
-          <p className="text-[12px] font-semibold">Verification overview</p>
-          <p className="text-[10.5px] text-muted-foreground">This month&apos;s verified vs queue and rejected</p>
+        <div className="rounded-card bg-surface p-4 xl:col-span-4">
+          <p className="text-sm font-semibold">Verification overview</p>
+          <p className="text-xs text-muted-foreground">This month&apos;s verified vs queue and rejected</p>
           <div className="mt-2 flex items-center gap-3">
             <div className="h-[140px] w-[140px] shrink-0">
               <ResponsiveContainer width="100%" height="100%">
@@ -186,7 +186,7 @@ export function VerificationQueue() {
                 </PieChart>
               </ResponsiveContainer>
             </div>
-            <div className="space-y-1.5 text-[10.5px]">
+            <div className="space-y-1.5 text-xs">
               <div className="flex items-center justify-between gap-3"><span className="flex items-center gap-1.5 text-muted-foreground"><span className="size-2 rounded-full bg-[#16a34a]" />Verified</span><span className="font-medium">{verifiedThisMonth.length} · {formatCurrency(verifiedAmount, true)}</span></div>
               <div className="flex items-center justify-between gap-3"><span className="flex items-center gap-1.5 text-muted-foreground"><span className="size-2 rounded-full bg-[#d97706]" />Pending</span><span className="font-medium">{pending.length} · {formatCurrency(awaiting, true)}</span></div>
               <div className="flex items-center justify-between gap-3"><span className="flex items-center gap-1.5 text-muted-foreground"><span className="size-2 rounded-full bg-[#dc2626]" />Rejected</span><span className="font-medium">{rejectedTransfers.length} · {formatCurrency(rejectedAmount, true)}</span></div>
@@ -198,15 +198,15 @@ export function VerificationQueue() {
       <div className="mt-5">
         <div className="mb-2.5 flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-[13px] font-semibold">Payments to review</h2>
-            <p className="text-[10.5px] text-muted-foreground">
+            <h2 className="text-sm font-semibold">Payments to review</h2>
+            <p className="text-xs text-muted-foreground">
               Approve or reject pending proofs. Approved payments are applied to invoices immediately.
             </p>
           </div>
-          <span className="text-[10.5px] text-muted-foreground">{filtered.length} shown</span>
+          <span className="text-xs text-muted-foreground">{filtered.length} shown</span>
         </div>
         {filtered.length === 0 ? (
-          <div className="rounded-xl border border-border bg-card shadow-soft">
+          <div className="rounded-card bg-surface">
             <EmptyState
               icon={BadgeCheck}
               title="Queue is clear"
@@ -232,18 +232,18 @@ export function VerificationQueue() {
               return (
                 <div
                   key={payment.id}
-                  className="rounded-xl border border-border bg-card p-4 shadow-soft transition hover:border-warning/30"
+                  className="rounded-card bg-surface p-4 transition hover:border-warning/30"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-2.5">
                       <Avatar className="size-9">
-                        <AvatarFallback className="text-[10px]">
+                        <AvatarFallback className="text-xs">
                           {initials(tenant?.name ?? "??")}
                         </AvatarFallback>
                       </Avatar>
                       <div>
-                        <p className="text-[12.5px] font-semibold">{tenant?.name}</p>
-                        <p className="font-mono text-[10px] text-muted-foreground">
+                        <p className="text-sm font-semibold">{tenant?.name}</p>
+                        <p className="font-mono text-xs text-muted-foreground">
                           {payment.reference}
                         </p>
                       </div>
@@ -252,11 +252,11 @@ export function VerificationQueue() {
                       <p className="font-display text-[18px] font-semibold">
                         {formatCurrency(payment.amount)}
                       </p>
-                      <StatusBadge status="pending" label="Pending" className="mt-0.5 h-4 px-1.5 text-[9px]" />
+                      <StatusBadge status="pending" label="Pending" className="mt-0.5 h-4 px-1.5 text-xs" />
                     </div>
                   </div>
 
-                  <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg bg-muted/35 p-3 text-[10.5px]">
+                  <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg bg-muted/35 p-3 text-xs">
                     <div className="flex items-center gap-1.5">
                       {payment.method === "bank_transfer" ? (
                         <Landmark className="size-3 text-muted-foreground" />
@@ -272,7 +272,7 @@ export function VerificationQueue() {
                     </div>
                     <div className="text-right">
                       <span className="text-muted-foreground">Method ref</span>{" "}
-                      <span className="font-mono text-[9.5px]">{payment.reference.slice(-8)}</span>
+                      <span className="font-mono text-xs">{payment.reference.slice(-8)}</span>
                     </div>
                     {payment.bankName && (
                       <div className="col-span-2 flex items-center justify-between">
@@ -294,7 +294,7 @@ export function VerificationQueue() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-6 px-1.5 text-[9.5px]"
+                        className="h-6 px-1.5 text-xs"
                         onClick={() =>
                           toast.message("Proof preview", {
                             description: payment.proofName
@@ -348,17 +348,17 @@ export function VerificationQueue() {
                     <Landmark className="size-3.5" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[11.5px] font-medium">{tenant?.name}</p>
-                    <p className="truncate text-[10px] text-muted-foreground">
+                    <p className="truncate text-xs font-medium">{tenant?.name}</p>
+                    <p className="truncate text-xs text-muted-foreground">
                       {payment.bankName} · {payment.reference}
                     </p>
                   </div>
-                  <p className="text-[11.5px] font-semibold">{formatCurrency(payment.amount, true)}</p>
+                  <p className="text-xs font-semibold">{formatCurrency(payment.amount, true)}</p>
                 </div>
               );
             })}
             {bankPending.length === 0 && (
-              <p className="px-5 py-8 text-center text-[11px] text-muted-foreground">
+              <p className="px-5 py-8 text-center text-xs text-muted-foreground">
                 No bank transfers awaiting review.
               </p>
             )}
@@ -375,17 +375,17 @@ export function VerificationQueue() {
                     <Smartphone className="size-3.5" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[11.5px] font-medium">{tenant?.name}</p>
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="truncate text-xs font-medium">{tenant?.name}</p>
+                    <p className="text-xs text-muted-foreground">
                       {payment.phone} · {formatDateTime(payment.createdAt)}
                     </p>
                   </div>
-                  <p className="text-[11.5px] font-semibold">{formatCurrency(payment.amount, true)}</p>
+                  <p className="text-xs font-semibold">{formatCurrency(payment.amount, true)}</p>
                 </div>
               );
             })}
             {momoPending.length === 0 && (
-              <p className="px-5 py-8 text-center text-[11px] text-muted-foreground">
+              <p className="px-5 py-8 text-center text-xs text-muted-foreground">
                 No mobile money payments awaiting review.
               </p>
             )}
@@ -393,7 +393,7 @@ export function VerificationQueue() {
         </SectionCard>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-muted-foreground">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5">
           <Banknote className="size-3.5" /> {pending.length} pending · {formatCurrency(awaiting)} not
           yet counted as collected
