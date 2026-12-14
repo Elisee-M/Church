@@ -68,12 +68,12 @@ export function ActivityWorkspace() {
         const Icon = TYPE_ICONS[activity.type] ?? ShieldCheck;
         return (
           <div className="flex items-start gap-2.5">
-            <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-accent text-primary dark:bg-white/[0.06] dark:text-foreground">
+            <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-accent text-primary dark:text-foreground">
               <Icon className="size-3.5" />
             </span>
             <div className="min-w-0">
-              <p className="text-[11.5px] font-medium">{activity.title}</p>
-              <p className="mt-0.5 text-[10.5px] leading-relaxed text-muted-foreground">
+              <p className="text-xs font-medium">{activity.title}</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                 {activity.description}
               </p>
             </div>
@@ -92,7 +92,7 @@ export function ActivityWorkspace() {
       header: "Actor",
       sortValue: (activity) => activity.actor,
       cell: (activity) => (
-        <span className="text-[10.5px] text-muted-foreground">{activity.actor || "System"}</span>
+        <span className="text-xs text-muted-foreground">{activity.actor || "System"}</span>
       ),
     },
     {
@@ -100,7 +100,7 @@ export function ActivityWorkspace() {
       header: "When",
       sortValue: (activity) => activity.date,
       cell: (activity) => (
-        <span className="text-[10.5px] text-muted-foreground">
+        <span className="text-xs text-muted-foreground">
           {activity.date ? formatDateTime(activity.date) : "—"}
         </span>
       ),
@@ -145,7 +145,7 @@ export function ActivityWorkspace() {
             emptyDescription="Changes to properties, tenants, invoices and payments will appear here."
             toolbar={
               <Select value={typeFilter} onValueChange={setTypeFilter}>
-                <SelectTrigger size="sm" className="h-8.5 w-[160px] bg-background text-xs">
+                <SelectTrigger size="sm" className="h-9 w-[160px] bg-background text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -162,7 +162,7 @@ export function ActivityWorkspace() {
         </div>
       </SectionCard>
 
-      <p className="mt-3 text-[10.5px] text-muted-foreground">
+      <p className="mt-3 text-xs text-muted-foreground">
         Only audited actions for the active organization are shown. Activity cannot be edited or
         deleted from this page.
       </p>
