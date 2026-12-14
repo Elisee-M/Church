@@ -73,18 +73,11 @@ export function TenantDashboard() {
         title={`Muraho, ${tenant.name.split(" ")[0]}`}
         description={`Your rental overview for ${formatDate(new Date(), "long")}. All amounts are in Rwandan Francs.`}
         actions={
-          <>
-            <Button variant="outline" size="sm" asChild>
-              <Link href="/tenant/invoices">
-                <FileText className="size-3.5" /> My invoices
-              </Link>
-            </Button>
-            <Button size="sm" asChild>
-              <Link href="/tenant/pay">
-                <CreditCard className="size-3.5" /> Make a payment
-              </Link>
-            </Button>
-          </>
+          <Button variant="outline" size="sm" asChild>
+            <Link href="/tenant/invoices">
+              <FileText className="size-4" /> My invoices
+            </Link>
+          </Button>
         }
       />
 
@@ -119,33 +112,49 @@ export function TenantDashboard() {
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
+        <div className="rounded-card bg-primary-gradient p-6 text-white sm:col-span-2 xl:col-span-1">
+          <p className="text-sm font-medium text-white/80">Current balance</p>
+          <p className="mt-3 font-display text-[32px] font-semibold leading-none tracking-[-0.03em]">
+            {formatCurrency(summary.balance)}
+          </p>
+          <p className="mt-2 text-xs text-white/80">
+            {summary.nextDueDate ? `Due ${formatDate(summary.nextDueDate)}` : "Nothing due right now"}
+          </p>
+          {summary.balance > 0 && (
+            <Button
+              asChild
+              size="sm"
+              variant="secondary"
+              className="mt-5 bg-white text-primary hover:bg-white/90"
+            >
+              <Link href={invoice ? `/tenant/pay?invoice=${invoice.id}` : "/tenant/pay"}>
+                <CreditCard className="size-4" /> Pay now
+              </Link>
+            </Button>
+          )}
+        </div>
+
+        <StatCard emphasis
           label="Monthly rent"
           value={formatCurrency(summary.monthlyRent)}
           hint={`${summary.spaces.length} space${summary.spaces.length === 1 ? "" : "s"} on your agreement`}
           icon={Home}
-          tone="navy"
-        />
-        <StatCard
-          label="Outstanding balance"
-          value={formatCurrency(summary.balance)}
-          hint={summary.balance > 0 ? `${summary.pendingInvoices.length} invoice${summary.pendingInvoices.length === 1 ? "" : "s"} awaiting payment` : "You are all paid up"}
-          icon={Wallet}
-          tone={summary.balance > 0 ? "warning" : "success"}
         />
         <StatCard
           label="Next due date"
           value={summary.nextDueDate ? formatDate(summary.nextDueDate) : "—"}
           hint={invoice ? `Invoice ${invoice.number}` : "No open invoice"}
           icon={CalendarClock}
-          tone="default"
         />
         <StatCard
           label="Agreement"
           value={summary.agreement ? "Active" : "—"}
-          hint={summary.agreement ? `${summary.agreement.reference} · ends ${formatDate(summary.agreement.endDate)}` : "No active agreement"}
+          hint={
+            summary.agreement
+              ? `${summary.agreement.reference} · ends ${formatDate(summary.agreement.endDate)}`
+              : "No active agreement"
+          }
           icon={ShieldCheck}
-          tone="success"
         />
       </div>
 
@@ -160,13 +169,13 @@ export function TenantDashboard() {
             <div className="px-5 pb-5">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                     Balance due
                   </p>
                   <p className="mt-1 font-display text-[30px] font-semibold leading-none tracking-tight">
                     {formatCurrency(invoiceBalance(invoice))}
                   </p>
-                  <p className="mt-1.5 text-[11px] text-muted-foreground">
+                  <p className="mt-1.5 text-xs text-muted-foreground">
                     Due {formatDate(invoice.dueDate)} · {formatPercent((invoice.amountPaid / invoice.amount) * 100)} paid
                   </p>
                 </div>
@@ -174,22 +183,22 @@ export function TenantDashboard() {
                   <Button variant="outline" size="sm" asChild>
                     <Link href={`/tenant/invoices/${invoice.id}`}>Details</Link>
                   </Button>
-                  <Button size="sm" asChild>
+                  <Button variant="outline" size="sm" asChild>
                     <Link href={`/tenant/pay?invoice=${invoice.id}`}>
-                      <CreditCard className="size-3.5" /> Pay rent
+                      <CreditCard className="size-4" /> Pay rent
                     </Link>
                   </Button>
                 </div>
               </div>
 
-              <div className="mt-5 space-y-2 rounded-lg border border-border bg-muted/30 p-3.5">
+              <div className="mt-5 space-y-2 rounded-xl bg-background p-4">
                 {invoice.lineItems.map((line) => {
                   const space = db.spaces.find((item) => item.id === line.spaceId);
                   return (
-                    <div key={line.id} className="flex items-start justify-between gap-4 text-[11.5px]">
+                    <div key={line.id} className="flex items-start justify-between gap-4 text-xs">
                       <div className="min-w-0">
                         <p className="truncate font-medium">{line.description}</p>
-                        <p className="text-[10px] text-muted-foreground">
+                        <p className="text-xs text-muted-foreground">
                           {space?.code} · {SPACE_CATEGORY_LABELS[space?.category ?? "shop"]}
                         </p>
                       </div>
@@ -197,14 +206,14 @@ export function TenantDashboard() {
                     </div>
                   );
                 })}
-                <div className="flex items-center justify-between border-t border-border pt-2 text-[12px] font-semibold">
+                <div className="flex items-center justify-between border-t border-border pt-2 text-sm font-semibold">
                   <span>Total</span>
                   <span>{formatCurrency(invoice.amount)}</span>
                 </div>
               </div>
 
-              <div className="mt-3 flex items-start gap-2 rounded-lg bg-accent/70 px-3 py-2.5 text-[10.5px] leading-relaxed text-muted-foreground dark:bg-white/[0.04]">
-                <Info className="mt-0.5 size-3.5 shrink-0" />
+              <div className="mt-3 flex items-start gap-2 rounded-xl bg-primary-soft/60 px-4 py-3 text-xs leading-5 text-muted-foreground">
+                <Info className="mt-0.5 size-4 shrink-0" />
                 Pay with MTN MoMo, Airtel Money or bank transfer. Genzura will never ask for your Mobile Money PIN.
               </div>
             </div>
@@ -212,7 +221,7 @@ export function TenantDashboard() {
             <div className="flex flex-col items-center px-5 py-12 text-center">
               <CheckCircle2 className="size-9 text-success" strokeWidth={1.5} />
               <p className="mt-3 text-sm font-semibold">You are all caught up</p>
-              <p className="mt-1 max-w-xs text-[11.5px] text-muted-foreground">
+              <p className="mt-1 max-w-xs text-xs text-muted-foreground">
                 There are no outstanding invoices on your account. Your next invoice will appear here.
               </p>
             </div>
@@ -241,18 +250,18 @@ export function TenantDashboard() {
                     <Building2 className="size-4" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[12.5px] font-medium">{space.name}</p>
-                    <p className="text-[10.5px] text-muted-foreground">
+                    <p className="text-sm font-medium">{space.name}</p>
+                    <p className="text-xs text-muted-foreground">
                       {space.code} · {building?.name} · {floor?.name}
                     </p>
                     <div className="mt-1 flex items-center gap-2">
-                      <Badge variant="neutral" className="h-4 px-1.5 text-[9px]">
+                      <Badge variant="neutral" className="h-4 px-1.5 text-xs">
                         {SPACE_CATEGORY_LABELS[space.category]}
                       </Badge>
-                      <span className="text-[9.5px] text-muted-foreground">{space.sizeSqm} m²</span>
+                      <span className="text-xs text-muted-foreground">{space.sizeSqm} m²</span>
                     </div>
                   </div>
-                  <p className="shrink-0 text-[11.5px] font-semibold">{formatCurrency(space.monthlyRent)}</p>
+                  <p className="shrink-0 text-xs font-semibold">{formatCurrency(space.monthlyRent)}</p>
                 </div>
               );
             })}
@@ -300,14 +309,14 @@ export function TenantDashboard() {
                     )}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[12px] font-medium">{PAYMENT_METHOD_SHORT[payment.method]}</p>
-                    <p className="truncate text-[10px] text-muted-foreground">
+                    <p className="text-sm font-medium">{PAYMENT_METHOD_SHORT[payment.method]}</p>
+                    <p className="truncate text-xs text-muted-foreground">
                       {related?.number} · {formatDate(payment.date)} · {payment.reference}
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-[12px] font-semibold">{formatCurrency(payment.amount)}</p>
-                    <StatusBadge status={payment.status} className="mt-0.5 h-4 px-1.5 text-[9px]" />
+                    <p className="text-sm font-semibold">{formatCurrency(payment.amount)}</p>
+                    <StatusBadge status={payment.status} className="mt-0.5 h-4 px-1.5 text-xs" />
                   </div>
                 </div>
               );
@@ -341,8 +350,8 @@ export function TenantDashboard() {
                     <FileText className="size-3.5" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[11.5px] font-medium">{document.name}</p>
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="truncate text-xs font-medium">{document.name}</p>
+                    <p className="text-xs text-muted-foreground">
                       {formatDate(document.date)} · {document.fileSize}
                     </p>
                   </div>
@@ -358,32 +367,32 @@ export function TenantDashboard() {
           <div className="grid grid-cols-2 gap-3">
             <Link
               href="/tenant/pay"
-              className="group rounded-xl border border-border bg-card p-4 shadow-soft transition hover:border-primary/20 hover:shadow-card"
+              className="group rounded-card bg-surface p-5 transition hover:bg-primary-soft/60"
             >
-              <span className="flex size-8 items-center justify-center rounded-lg bg-accent text-primary dark:bg-white/[0.06] dark:text-foreground">
+              <span className="flex size-10 items-center justify-center rounded-pill bg-primary-soft text-primary">
                 <CreditCard className="size-4" />
               </span>
-              <p className="mt-3 text-[12px] font-semibold">Pay rent</p>
-              <p className="mt-0.5 text-[10px] leading-relaxed text-muted-foreground">MoMo or bank transfer</p>
+              <p className="mt-3 text-sm font-semibold">Pay rent</p>
+              <p className="mt-1 text-xs leading-5 text-muted-foreground">MoMo or bank transfer</p>
             </Link>
             <Link
               href="/tenant/documents"
-              className="group rounded-xl border border-border bg-card p-4 shadow-soft transition hover:border-primary/20 hover:shadow-card"
+              className="group rounded-card bg-surface p-5 transition hover:bg-primary-soft/60"
             >
-              <span className="flex size-8 items-center justify-center rounded-lg bg-accent text-primary dark:bg-white/[0.06] dark:text-foreground">
+              <span className="flex size-10 items-center justify-center rounded-pill bg-primary-soft text-primary">
                 <FolderOpen className="size-4" />
               </span>
-              <p className="mt-3 text-[12px] font-semibold">Documents</p>
-              <p className="mt-0.5 text-[10px] leading-relaxed text-muted-foreground">Receipts & agreement</p>
+              <p className="mt-3 text-sm font-semibold">Documents</p>
+              <p className="mt-1 text-xs leading-5 text-muted-foreground">Receipts & agreement</p>
             </Link>
           </div>
 
-          <div className="rounded-xl border border-border bg-card px-4 py-3 shadow-soft">
-            <div className="flex items-center gap-2 text-[11px] font-medium">
-              <ReceiptText className="size-3.5 text-muted-foreground" />
+          <div className="rounded-card bg-surface px-5 py-4">
+            <div className="flex items-center gap-2 text-sm font-medium">
+              <ReceiptText className="size-4 text-muted-foreground" />
               Need a receipt?
             </div>
-            <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">
               A payment receipt is available for every confirmed payment. EBM fiscal invoices are issued separately by the accountant.
             </p>
           </div>
