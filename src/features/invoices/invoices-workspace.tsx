@@ -86,7 +86,9 @@ export function InvoicesWorkspace({
         return (
           <div>
             <p className="font-mono text-xs font-medium">{invoice.number}</p>
-            <p className="truncate text-xs text-muted-foreground">{tenant?.name}</p>
+            <p className="hidden truncate text-xs text-muted-foreground sm:block">
+              {tenant?.name}
+            </p>
           </div>
         );
       },
@@ -94,6 +96,8 @@ export function InvoicesWorkspace({
     {
       id: "period",
       header: "Billing period",
+      className: "hidden sm:table-cell",
+      headerClassName: "hidden sm:table-cell",
       sortValue: (invoice) => invoice.period,
       cell: (invoice) => (
         <div>
@@ -108,6 +112,8 @@ export function InvoicesWorkspace({
       id: "amount",
       header: "Amount",
       align: "right",
+      className: "hidden sm:table-cell",
+      headerClassName: "hidden sm:table-cell",
       sortValue: (invoice) => invoice.amount,
       cell: (invoice) => (
         <span className="text-xs font-medium">{formatCurrency(invoice.amount)}</span>
@@ -120,10 +126,10 @@ export function InvoicesWorkspace({
       sortValue: (invoice) => invoiceBalance(invoice),
       cell: (invoice) => (
         <div>
-          <p className={`text-sm font-semibold ${invoiceBalance(invoice) > 0 ? "text-warning" : "text-success"}`}>
+          <p className={`text-xs font-semibold sm:text-sm ${invoiceBalance(invoice) > 0 ? "text-warning" : "text-success"}`}>
             {formatCurrency(invoiceBalance(invoice))}
           </p>
-          <p className="text-xs text-muted-foreground">
+          <p className="hidden text-xs text-muted-foreground sm:block">
             {formatPercent(invoice.amount ? (invoice.amountPaid / invoice.amount) * 100 : 0)} paid
           </p>
         </div>
@@ -132,6 +138,8 @@ export function InvoicesWorkspace({
     {
       id: "ebm",
       header: "EBM",
+      className: "hidden sm:table-cell",
+      headerClassName: "hidden sm:table-cell",
       cell: (invoice) => (
         <span
           className={
@@ -226,7 +234,7 @@ export function InvoicesWorkspace({
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard emphasis
           label="Billed this month"
           value={formatCurrency(billedThisMonth, true)}
