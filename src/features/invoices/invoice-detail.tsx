@@ -68,7 +68,7 @@ export function InvoiceDetail({
     return (
       <div>
         <PageHeader title="Invoice not found" backHref={`${basePath}/invoices`} />
-        <div className="rounded-xl border border-border bg-card shadow-soft">
+        <div className="rounded-card bg-surface">
           <EmptyState
             icon={ReceiptText}
             title="This invoice does not exist"
@@ -119,7 +119,7 @@ export function InvoiceDetail({
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
+        <StatCard emphasis
           label="Invoice amount"
           value={formatCurrency(invoice.amount)}
           hint={`${invoice.lineItems.length} line item${invoice.lineItems.length === 1 ? "" : "s"}`}
@@ -193,22 +193,22 @@ export function InvoiceDetail({
                     <ReceiptText className="size-3.5" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[11.5px] font-medium">
+                    <p className="truncate text-xs font-medium">
                       {payment.reference} · {PAYMENT_METHOD_SHORT[payment.method]}
                     </p>
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       {formatDate(payment.date)}
                       {payment.verifiedBy ? ` · verified by ${payment.verifiedBy}` : ""}
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className={`text-[11.5px] font-semibold ${payment.amount < 0 ? "text-destructive" : ""}`}>
+                    <p className={`text-xs font-semibold ${payment.amount < 0 ? "text-destructive" : ""}`}>
                       {formatCurrency(payment.amount)}
                     </p>
                     <div className="mt-0.5 flex items-center justify-end gap-1">
-                      <StatusBadge status={payment.status} className="h-4 px-1.5 text-[9px]" />
+                      <StatusBadge status={payment.status} className="h-4 px-1.5 text-xs" />
                       {payment.verification === "pending" && (
-                        <Badge variant="warning" className="h-4 px-1.5 text-[9px]">
+                        <Badge variant="warning" className="h-4 px-1.5 text-xs">
                           Verify
                         </Badge>
                       )}
@@ -217,7 +217,7 @@ export function InvoiceDetail({
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="h-7 text-[10px]"
+                    className="h-7 text-xs"
                     onClick={() => setReceipt(payment)}
                   >
                     Receipt <ArrowRight className="size-3" />
@@ -225,13 +225,13 @@ export function InvoiceDetail({
                 </div>
               ))}
               {payments.length === 0 && (
-                <p className="px-5 py-10 text-center text-[11px] text-muted-foreground">
+                <p className="px-5 py-10 text-center text-xs text-muted-foreground">
                   No payments have been recorded against this invoice.
                 </p>
               )}
             </div>
             <div className="border-t border-border px-5 py-3">
-              <div className="mb-1.5 flex items-center justify-between text-[10.5px]">
+              <div className="mb-1.5 flex items-center justify-between text-xs">
                 <span className="text-muted-foreground">Collection progress</span>
                 <span className="font-medium">{formatPercent(paidPercent)}</span>
               </div>
@@ -241,7 +241,7 @@ export function InvoiceDetail({
 
           {invoice.notes && (
             <SectionCard title="Internal notes" description="Visible to administrators and accountants">
-              <p className="px-5 pb-5 text-[11.5px] leading-relaxed text-muted-foreground">
+              <p className="px-5 pb-5 text-xs leading-relaxed text-muted-foreground">
                 {invoice.notes}
               </p>
             </SectionCard>
@@ -303,7 +303,7 @@ export function InvoiceDetail({
 
           <SectionCard title="Invoice details">
             <div className="px-5 pb-5">
-              <dl className="space-y-2.5 text-[11px]">
+              <dl className="space-y-2.5 text-xs">
                 <div className="flex items-center justify-between gap-3">
                   <dt className="text-muted-foreground">Tenant</dt>
                   <dd className="text-right font-medium">
@@ -318,7 +318,7 @@ export function InvoiceDetail({
                 </div>
                 <div className="flex items-center justify-between gap-3">
                   <dt className="text-muted-foreground">Agreement</dt>
-                  <dd className="font-mono text-[10.5px]">{agreement?.reference ?? "—"}</dd>
+                  <dd className="font-mono text-xs">{agreement?.reference ?? "—"}</dd>
                 </div>
                 <div className="flex items-center justify-between gap-3">
                   <dt className="text-muted-foreground">Billing period</dt>
@@ -342,11 +342,11 @@ export function InvoiceDetail({
             </div>
           </SectionCard>
 
-          <div className="rounded-xl border border-border bg-card px-4 py-3 shadow-soft">
-            <div className="flex items-center gap-2 text-[11px] font-medium">
+          <div className="rounded-card bg-surface px-4 py-3">
+            <div className="flex items-center gap-2 text-xs font-medium">
               <ShieldCheck className="size-3.5 text-success" /> Document integrity
             </div>
-            <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
               Rental invoices and payment receipts are generated by Genzura. EBM fiscal invoices are
               issued externally and only referenced here.
             </p>
