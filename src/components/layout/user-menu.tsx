@@ -80,7 +80,7 @@ export function UserMenu({ membershipRole }: { membershipRole?: AppRole }) {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-60">
           <DropdownMenuLabel className="normal-case tracking-normal">
-            <p className="text-[13px] font-semibold text-foreground">{user.name}</p>
+            <p className="text-sm font-semibold text-foreground">{user.name}</p>
             <p className="mt-1 truncate text-xs font-normal text-muted-foreground">
               {user.email || "Signed in"}
             </p>
