@@ -32,11 +32,11 @@ export function FinancialChart({ data, height = 280 }: { data: MonthlyFinancialP
     <div className="w-full">
       <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2 px-5">
         {[
-          { label: "Expected", color: "var(--border)" },
-          { label: "Collected", color: "var(--chart-1)" },
-          { label: "Expenses", color: "var(--chart-4)" },
+          { label: "Expected", color: "var(--primary-soft)" },
+          { label: "Collected", color: "var(--primary)" },
+          { label: "Expenses", color: "var(--primary-mid)" },
         ].map((item) => (
-          <span key={item.label} className="flex items-center gap-1.5 text-[10.5px] text-muted-foreground">
+          <span key={item.label} className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <span
               className="size-2 rounded-[3px]"
               style={{
@@ -69,12 +69,12 @@ export function FinancialChart({ data, height = 280 }: { data: MonthlyFinancialP
             content={<ChartTooltip nameMap={NAMES} />}
             cursor={{ fill: "var(--muted)", opacity: 0.45 }}
           />
-          <Bar dataKey="expected" fill="var(--border)" radius={[4, 4, 0, 0]} barSize={13} />
-          <Bar dataKey="collected" fill="var(--chart-1)" radius={[4, 4, 0, 0]} barSize={13} />
+          <Bar dataKey="expected" fill="var(--primary-soft)" radius={[4, 4, 0, 0]} barSize={13} />
+          <Bar dataKey="collected" fill="var(--primary)" radius={[4, 4, 0, 0]} barSize={13} />
           <Line
             type="monotone"
             dataKey="expenses"
-            stroke="var(--chart-4)"
+            stroke="var(--primary-mid)"
             strokeWidth={2}
             dot={false}
             activeDot={{ r: 3, strokeWidth: 0 }}
