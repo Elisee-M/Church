@@ -108,8 +108,8 @@ export function PropertiesWorkspace() {
       sortValue: (space) => space.code,
       cell: (space) => (
         <div>
-          <p className="text-[12.5px] font-medium">{space.name}</p>
-          <p className="text-[10.5px] text-muted-foreground">{space.code}</p>
+          <p className="text-sm font-medium">{space.name}</p>
+          <p className="text-xs text-muted-foreground">{space.code}</p>
         </div>
       ),
     },
@@ -122,8 +122,8 @@ export function PropertiesWorkspace() {
         const floor = db.floors.find((item) => item.id === space.floorId);
         return (
           <div>
-            <p className="text-[11.5px]">{building?.name}</p>
-            <p className="text-[10px] text-muted-foreground">{floor?.name}</p>
+            <p className="text-xs">{building?.name}</p>
+            <p className="text-xs text-muted-foreground">{floor?.name}</p>
           </div>
         );
       },
@@ -144,14 +144,14 @@ export function PropertiesWorkspace() {
       cell: (space) => {
         const tenant = db.tenants.find((item) => item.id === space.tenantId);
         return tenant ? (
-          <span className="flex items-center gap-1.5 text-[11.5px]">
+          <span className="flex items-center gap-1.5 text-xs">
             <Avatar className="size-5">
-              <AvatarFallback className="text-[8px]">{initials(tenant.name)}</AvatarFallback>
+              <AvatarFallback className="text-xs">{initials(tenant.name)}</AvatarFallback>
             </Avatar>
             {tenant.name}
           </span>
         ) : (
-          <span className="text-[11px] text-muted-foreground">Vacant</span>
+          <span className="text-xs text-muted-foreground">Vacant</span>
         );
       },
     },
@@ -160,7 +160,7 @@ export function PropertiesWorkspace() {
       header: "Rent",
       align: "right",
       sortValue: (space) => space.monthlyRent,
-      cell: (space) => <span className="text-[12px] font-semibold">{formatCurrency(space.monthlyRent)}</span>,
+      cell: (space) => <span className="text-sm font-semibold">{formatCurrency(space.monthlyRent)}</span>,
     },
     {
       id: "status",
@@ -196,7 +196,7 @@ export function PropertiesWorkspace() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Total spaces" value={metrics.total} hint={`${db.buildings.length} buildings`} icon={DoorOpen} tone="navy" />
+        <StatCard emphasis label="Total spaces" value={metrics.total} hint={`${db.buildings.length} buildings`} icon={DoorOpen} tone="navy" />
         <StatCard label="Occupied" value={metrics.occupied} hint={formatPercent((metrics.occupied / Math.max(metrics.total, 1)) * 100) + " occupancy"} icon={Store} tone="success" />
         <StatCard label="Vacant" value={metrics.vacant} hint="Ready to lease" icon={Building2} tone="info" />
         <StatCard label="Monthly rent potential" value={formatCurrency(metrics.potential, true)} hint="Across all spaces" icon={SlidersHorizontal} tone="default" />
@@ -204,13 +204,13 @@ export function PropertiesWorkspace() {
 
       <div className="mt-5 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 className="text-[13px] font-semibold">Buildings overview</h2>
-          <p className="text-[10.5px] text-muted-foreground">
+          <h2 className="text-sm font-semibold">Buildings overview</h2>
+          <p className="text-xs text-muted-foreground">
             Select a building card to filter spaces, or add spaces from the building menu.
           </p>
         </div>
         {buildingFilter !== "all" && (
-          <Button variant="ghost" size="sm" className="h-7 text-[11px]" onClick={() => setBuildingFilter("all")}>
+          <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => setBuildingFilter("all")}>
             Show all buildings
           </Button>
         )}
@@ -226,7 +226,7 @@ export function PropertiesWorkspace() {
             <Card
               key={building.id}
               className={cn(
-                "group relative overflow-hidden p-5 shadow-soft transition hover:shadow-card",
+                "group relative overflow-hidden p-5 transition",
                 buildingFilter === building.id && "border-primary/40 ring-1 ring-primary/10 dark:border-foreground/30",
               )}
             >
@@ -237,11 +237,11 @@ export function PropertiesWorkspace() {
               />
               <div className="relative flex items-start justify-between gap-2">
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">
+                  <p className="text-xs font-semibold uppercase tracking-[0.09em] text-muted-foreground">
                     {building.city} · {building.district}
                   </p>
                   <h3 className="mt-1 font-display text-[15px] font-semibold">{building.name}</h3>
-                  <p className="mt-0.5 text-[10.5px] text-muted-foreground">{building.address}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">{building.address}</p>
                 </div>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -262,13 +262,13 @@ export function PropertiesWorkspace() {
               </div>
               <div className="relative mt-4 flex items-end justify-between">
                 <div>
-                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Expected rent</p>
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">Expected rent</p>
                   <p className="font-display text-lg font-semibold">{formatCurrency(rent, true)}</p>
                 </div>
                 <Badge variant="neutral">{building.floorsCount} floors</Badge>
               </div>
               <div className="relative mt-3">
-                <div className="mb-1.5 flex items-center justify-between text-[10.5px]">
+                <div className="mb-1.5 flex items-center justify-between text-xs">
                   <span className="text-muted-foreground">
                     {occupied}/{spaces.length} spaces occupied
                   </span>
@@ -281,35 +281,35 @@ export function PropertiesWorkspace() {
         })}
         <button
           onClick={() => setBuildingDialog({})}
-          className="flex min-h-[170px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-card/40 text-muted-foreground transition hover:border-primary/30 hover:bg-card hover:text-foreground"
+          className="flex min-h-[170px] flex-col items-center justify-center gap-2 rounded-card border border-dashed border-border bg-surface text-muted-foreground transition hover:border-primary/30 hover:bg-primary-soft/40 hover:text-foreground"
         >
           <Plus className="size-5" />
-          <span className="text-[11.5px] font-medium">Add another building</span>
+          <span className="text-xs font-medium">Add another building</span>
         </button>
       </div>
 
       <div className="mt-6 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 className="text-[13px] font-semibold">Space inventory</h2>
-          <p className="text-[10.5px] text-muted-foreground">
+          <h2 className="text-sm font-semibold">Space inventory</h2>
+          <p className="text-xs text-muted-foreground">
             Browse every rentable unit, update status, and open details to view history or the assigned tenant.
           </p>
         </div>
       </div>
 
-      <div className="mt-2.5 flex flex-col gap-2.5 rounded-xl border border-border bg-card p-3 shadow-soft lg:flex-row lg:items-center">
+      <div className="mt-2.5 flex flex-col gap-2.5 rounded-card bg-surface p-3 lg:flex-row lg:items-center">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search by code, name or tenant…"
-            className="h-8.5 bg-background pl-8 text-xs"
+            className="h-9 bg-background pl-8 text-xs"
           />
         </div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:flex">
           <Select value={buildingFilter} onValueChange={setBuildingFilter}>
-            <SelectTrigger size="sm" className="h-8.5 w-full bg-background text-xs lg:w-[150px]">
+            <SelectTrigger size="sm" className="h-9 w-full bg-background text-xs lg:w-[150px]">
               <SelectValue placeholder="Building" />
             </SelectTrigger>
             <SelectContent>
@@ -322,7 +322,7 @@ export function PropertiesWorkspace() {
             </SelectContent>
           </Select>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger size="sm" className="h-8.5 w-full bg-background text-xs lg:w-[130px]">
+            <SelectTrigger size="sm" className="h-9 w-full bg-background text-xs lg:w-[130px]">
               <SelectValue placeholder="Status" />
             </SelectTrigger>
             <SelectContent>
@@ -335,7 +335,7 @@ export function PropertiesWorkspace() {
             </SelectContent>
           </Select>
           <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-            <SelectTrigger size="sm" className="h-8.5 w-full bg-background text-xs lg:w-[130px]">
+            <SelectTrigger size="sm" className="h-9 w-full bg-background text-xs lg:w-[130px]">
               <SelectValue placeholder="Category" />
             </SelectTrigger>
             <SelectContent>
@@ -373,7 +373,7 @@ export function PropertiesWorkspace() {
       </div>
 
       <div className="mt-2.5 flex items-center justify-between">
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           {filtered.length} space{filtered.length === 1 ? "" : "s"}
           {buildingFilter !== "all" && ` in ${db.buildings.find((building) => building.id === buildingFilter)?.name}`}
         </p>
@@ -381,7 +381,7 @@ export function PropertiesWorkspace() {
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 text-[11px]"
+            className="h-7 text-xs"
             onClick={() => {
               setBuildingFilter("all");
               setStatusFilter("all");
@@ -396,7 +396,7 @@ export function PropertiesWorkspace() {
 
       {view === "grid" ? (
         filtered.length === 0 ? (
-          <div className="mt-3 rounded-xl border border-border bg-card shadow-soft">
+          <div className="mt-3 rounded-card bg-surface">
             <EmptyState
               icon={DoorOpen}
               title="No spaces match these filters"
@@ -420,7 +420,7 @@ export function PropertiesWorkspace() {
               const floor = db.floors.find((item) => item.id === space.floorId);
               const tenant = db.tenants.find((item) => item.id === space.tenantId);
               return (
-                <Card key={space.id} className="group flex flex-col p-4 shadow-soft transition hover:border-primary/20 hover:shadow-card">
+                <Card key={space.id} className="group flex flex-col p-4 transition hover:border-primary/20">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span
@@ -430,16 +430,16 @@ export function PropertiesWorkspace() {
                             ? "bg-success/10 text-success"
                             : space.status === "maintenance"
                               ? "bg-warning/10 text-warning"
-                              : "bg-accent text-primary dark:bg-white/[0.06] dark:text-foreground",
+                              : "bg-accent text-primary dark:text-foreground",
                         )}
                       >
                         {space.status === "maintenance" ? <Wrench className="size-3.5" /> : <Store className="size-3.5" />}
                       </span>
                       <div>
-                        <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                           {space.code}
                         </p>
-                        <h3 className="max-w-[170px] truncate text-[13px] font-semibold">{space.name}</h3>
+                        <h3 className="max-w-[170px] truncate text-sm font-semibold">{space.name}</h3>
                       </div>
                     </div>
                     <DropdownMenu>
@@ -460,7 +460,7 @@ export function PropertiesWorkspace() {
                     </DropdownMenu>
                   </div>
 
-                  <p className="mt-3 text-[10.5px] text-muted-foreground">
+                  <p className="mt-3 text-xs text-muted-foreground">
                     {building?.name} · {floor?.name}
                   </p>
                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
@@ -471,27 +471,27 @@ export function PropertiesWorkspace() {
 
                   <div className="mt-3 flex items-center justify-between border-t border-border/70 pt-3">
                     <div>
-                      <p className="text-[9px] uppercase tracking-wide text-muted-foreground">Monthly rent</p>
-                      <p className="text-[13px] font-semibold">{formatCurrency(space.monthlyRent)}</p>
+                      <p className="text-xs uppercase tracking-wide text-muted-foreground">Monthly rent</p>
+                      <p className="text-sm font-semibold">{formatCurrency(space.monthlyRent)}</p>
                     </div>
                     {tenant ? (
                       <Link
                         href={`/admin/tenants/${tenant.id}`}
-                        className="flex items-center gap-1.5 text-[10.5px] text-muted-foreground transition hover:text-foreground"
+                        className="flex items-center gap-1.5 text-xs text-muted-foreground transition hover:text-foreground"
                       >
                         <Avatar className="size-5">
-                          <AvatarFallback className="text-[8px]">{initials(tenant.name)}</AvatarFallback>
+                          <AvatarFallback className="text-xs">{initials(tenant.name)}</AvatarFallback>
                         </Avatar>
                         <span className="max-w-[90px] truncate">{tenant.name}</span>
                       </Link>
                     ) : (
-                      <span className="text-[10px] italic text-muted-foreground">No tenant</span>
+                      <span className="text-xs italic text-muted-foreground">No tenant</span>
                     )}
                   </div>
 
                   <button
                     onClick={() => setSelectedSpaceId(space.id)}
-                    className="mt-3 flex items-center justify-center gap-1 rounded-md border border-border py-1.5 text-[10.5px] font-medium text-muted-foreground transition hover:border-primary/30 hover:text-foreground"
+                    className="mt-3 flex items-center justify-center gap-1 rounded-md border border-border py-1.5 text-xs font-medium text-muted-foreground transition hover:border-primary/30 hover:text-foreground"
                   >
                     Open space <ArrowRight className="size-3" />
                   </button>
@@ -521,7 +521,7 @@ export function PropertiesWorkspace() {
             <SheetHeader>
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+                  <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                     {selectedSpace.code}
                   </p>
                   <SheetTitle className="mt-1">{selectedSpace.name}</SheetTitle>
@@ -536,26 +536,26 @@ export function PropertiesWorkspace() {
 
             <div className="mt-5 space-y-4">
               <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-lg border border-border bg-muted/30 p-3">
-                  <p className="text-[9.5px] uppercase tracking-wide text-muted-foreground">Monthly rent</p>
+                <div className="rounded-xl bg-background p-3">
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">Monthly rent</p>
                   <p className="mt-0.5 text-[14px] font-semibold">{formatCurrency(selectedSpace.monthlyRent)}</p>
                 </div>
-                <div className="rounded-lg border border-border bg-muted/30 p-3">
-                  <p className="text-[9.5px] uppercase tracking-wide text-muted-foreground">Size</p>
+                <div className="rounded-xl bg-background p-3">
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">Size</p>
                   <p className="mt-0.5 text-[14px] font-semibold">{selectedSpace.sizeSqm} m²</p>
                 </div>
-                <div className="rounded-lg border border-border bg-muted/30 p-3">
-                  <p className="text-[9.5px] uppercase tracking-wide text-muted-foreground">Category</p>
-                  <p className="mt-0.5 text-[12px] font-semibold">{SPACE_CATEGORY_LABELS[selectedSpace.category]}</p>
+                <div className="rounded-xl bg-background p-3">
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">Category</p>
+                  <p className="mt-0.5 text-sm font-semibold">{SPACE_CATEGORY_LABELS[selectedSpace.category]}</p>
                 </div>
-                <div className="rounded-lg border border-border bg-muted/30 p-3">
-                  <p className="text-[9.5px] uppercase tracking-wide text-muted-foreground">Status</p>
-                  <p className="mt-0.5 text-[12px] font-semibold">{SPACE_STATUS_LABELS[selectedSpace.status]}</p>
+                <div className="rounded-xl bg-background p-3">
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">Status</p>
+                  <p className="mt-0.5 text-sm font-semibold">{SPACE_STATUS_LABELS[selectedSpace.status]}</p>
                 </div>
               </div>
 
               <div>
-                <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                   Tenant
                 </p>
                 {selectedSpace.tenantId ? (
@@ -567,18 +567,18 @@ export function PropertiesWorkspace() {
                         className="flex items-center gap-3 rounded-lg border border-border p-3 transition hover:bg-muted/40"
                       >
                         <Avatar className="size-8">
-                          <AvatarFallback className="text-[10px]">{initials(tenant.name)}</AvatarFallback>
+                          <AvatarFallback className="text-xs">{initials(tenant.name)}</AvatarFallback>
                         </Avatar>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-[12px] font-medium">{tenant.name}</p>
-                          <p className="truncate text-[10px] text-muted-foreground">{tenant.email}</p>
+                          <p className="truncate text-sm font-medium">{tenant.name}</p>
+                          <p className="truncate text-xs text-muted-foreground">{tenant.email}</p>
                         </div>
                         <ArrowRight className="size-3.5 text-muted-foreground" />
                       </Link>
                     ) : null;
                   })()
                 ) : (
-                  <p className="rounded-lg border border-dashed border-border px-3 py-4 text-center text-[11px] text-muted-foreground">
+                  <p className="rounded-lg border border-dashed border-border px-3 py-4 text-center text-xs text-muted-foreground">
                     This space is currently unassigned.
                   </p>
                 )}
@@ -586,15 +586,15 @@ export function PropertiesWorkspace() {
 
               {selectedSpace.description && (
                 <div>
-                  <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                  <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                     Description
                   </p>
-                  <p className="text-[11.5px] leading-relaxed text-muted-foreground">{selectedSpace.description}</p>
+                  <p className="text-xs leading-relaxed text-muted-foreground">{selectedSpace.description}</p>
                 </div>
               )}
 
               <div>
-                <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                   Features
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -609,7 +609,7 @@ export function PropertiesWorkspace() {
               <Separator />
 
               <div>
-                <p className="mb-2.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                <p className="mb-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                   Change status
                 </p>
                 <Select
@@ -641,23 +641,23 @@ export function PropertiesWorkspace() {
                   </SelectContent>
                 </Select>
                 {selectedSpace.status === "occupied" && (
-                  <p className="mt-1.5 text-[10px] leading-relaxed text-muted-foreground">
+                  <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
                     An occupied space is managed by its active agreement. Update or end the agreement to release it.
                   </p>
                 )}
               </div>
 
               <div>
-                <p className="mb-2.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                <p className="mb-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                   Space history
                 </p>
                 <ol className="space-y-3 border-l border-border pl-3.5">
                   {selectedSpace.history.slice(0, 5).map((entry) => (
                     <li key={entry.id} className="relative">
                       <span className="absolute -left-[19px] top-1 size-2 rounded-full bg-border ring-2 ring-card" />
-                      <p className="text-[11px] font-medium">{entry.event}</p>
-                      <p className="text-[10px] leading-relaxed text-muted-foreground">{entry.description}</p>
-                      <p className="mt-0.5 text-[9px] uppercase tracking-wide text-muted-foreground/60">
+                      <p className="text-xs font-medium">{entry.event}</p>
+                      <p className="text-xs leading-relaxed text-muted-foreground">{entry.description}</p>
+                      <p className="mt-0.5 text-xs uppercase tracking-wide text-muted-foreground/60">
                         {entry.date}
                       </p>
                     </li>
