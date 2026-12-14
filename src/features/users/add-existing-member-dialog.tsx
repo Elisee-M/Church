@@ -58,7 +58,7 @@ export function AddExistingMemberDialog({ onClose }: { onClose: () => void }) {
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <div className="flex items-center gap-2">
-            <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-primary dark:bg-white/[0.06] dark:text-foreground">
+            <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-primary dark:text-foreground">
               <Link2 className="size-4" />
             </span>
             <div>
@@ -102,7 +102,7 @@ export function AddExistingMemberDialog({ onClose }: { onClose: () => void }) {
             </Select>
           </Field>
 
-          <div className="rounded-lg border border-border bg-muted/30 p-3 text-[10.5px] leading-relaxed text-muted-foreground">
+          <div className="rounded-xl bg-background p-3 text-xs leading-relaxed text-muted-foreground">
             Their role and data in other organizations stay the same. They can switch workspaces
             from the organization menu after signing in.
           </div>
