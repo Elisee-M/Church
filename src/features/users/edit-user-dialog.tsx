@@ -63,7 +63,7 @@ export function EditUserDialog({ user, onClose }: { user: SystemUser; onClose: (
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <div className="flex items-center gap-2">
-            <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-primary dark:bg-white/[0.06] dark:text-foreground">
+            <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-primary dark:text-foreground">
               <Pencil className="size-4" />
             </span>
             <div>
