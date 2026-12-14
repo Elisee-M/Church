@@ -173,7 +173,7 @@ export function ExpenseFormDialog({
             />
           </Field>
 
-          <div className="rounded-lg bg-accent/70 px-3 py-2.5 text-[10.5px] leading-relaxed text-muted-foreground dark:bg-white/[0.04]">
+          <div className="rounded-lg bg-primary-soft/60 px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
             Expense records are independent of tenant invoices and payments.
           </div>
 
