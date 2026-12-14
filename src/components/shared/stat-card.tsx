@@ -33,14 +33,14 @@ export function StatCard({
   return (
     <Card
       className={cn(
-        "relative overflow-hidden p-6",
+        "relative overflow-hidden p-4 sm:p-6",
         emphasis ? "bg-primary-gradient text-white" : "bg-surface",
         className,
       )}
     >
       <p
         className={cn(
-          "text-sm font-medium",
+          "text-xs font-medium sm:text-[13px]",
           emphasis ? "text-white/80" : "text-muted-foreground",
         )}
       >
@@ -55,14 +55,14 @@ export function StatCard({
           )}
         />
       ) : (
-        <p className="mt-3 font-display text-[30px] font-semibold leading-none tracking-[-0.03em] sm:text-[32px]">
+        <p className="mt-3 font-display text-[24px] font-semibold leading-none tracking-[-0.03em] sm:text-[30px] md:text-[32px]">
           {value}
         </p>
       )}
 
       <div
         className={cn(
-          "mt-4 flex min-h-4 flex-wrap items-center gap-x-2 gap-y-1 text-xs",
+          "mt-3 flex min-h-4 flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:mt-4 sm:text-xs",
           emphasis ? "text-white/80" : "text-muted-foreground",
         )}
       >
