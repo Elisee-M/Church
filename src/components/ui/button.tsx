@@ -24,7 +24,7 @@ const buttonVariants = cva(
       },
       size: {
         default: "h-11 px-6 py-2",
-        sm: "h-9 px-4 text-[13px]",
+        sm: "h-9 px-4 text-sm",
         lg: "h-12 px-8 text-base",
         icon: "size-11",
         "icon-sm": "size-9",
@@ -82,7 +82,7 @@ function Button({
     children
   ) : (
     <>
-      {pending && <Loader2 className="size-4 animate-spin" />}
+      {clickPending && <Loader2 className="size-4 animate-spin" />}
       {children}
     </>
   );
