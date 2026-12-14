@@ -44,7 +44,7 @@ export function Topbar({
         </Button>
 
         <div className="min-w-0 flex-1">
-          <p className="hidden text-[11px] font-medium text-muted-foreground sm:block">
+          <p className="hidden text-xs font-medium text-muted-foreground sm:block">
             {roleLabel}
           </p>
           <h1 className="truncate font-display text-xl font-semibold tracking-[-0.02em]">
