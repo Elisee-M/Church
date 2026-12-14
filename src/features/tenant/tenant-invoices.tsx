@@ -7,7 +7,6 @@ import {
   ArrowRight,
   CalendarClock,
   CreditCard,
-  FileText,
   MoreHorizontal,
   ReceiptText,
   ShieldCheck,
@@ -74,8 +73,8 @@ export function TenantInvoices() {
       sortValue: (invoice) => invoice.number,
       cell: (invoice) => (
         <div>
-          <p className="font-mono text-[11.5px] font-medium">{invoice.number}</p>
-          <p className="text-[10px] text-muted-foreground">{monthLabel(invoice.period)} rent</p>
+          <p className="font-mono text-xs font-medium">{invoice.number}</p>
+          <p className="text-xs text-muted-foreground">{monthLabel(invoice.period)} rent</p>
         </div>
       ),
     },
@@ -85,10 +84,10 @@ export function TenantInvoices() {
       sortValue: (invoice) => invoice.dueDate,
       cell: (invoice) => (
         <div>
-          <p className={`text-[11px] ${invoiceIsPastDue(invoice) ? "text-destructive" : ""}`}>
+          <p className={`text-xs ${invoiceIsPastDue(invoice) ? "text-destructive" : ""}`}>
             {formatDate(invoice.dueDate)}
           </p>
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {invoice.lineItems.length} line item{invoice.lineItems.length === 1 ? "" : "s"}
           </p>
         </div>
@@ -100,7 +99,7 @@ export function TenantInvoices() {
       align: "right",
       sortValue: (invoice) => invoice.amount,
       cell: (invoice) => (
-        <span className="text-[11.5px] font-medium">{formatCurrency(invoice.amount)}</span>
+        <span className="text-xs font-medium">{formatCurrency(invoice.amount)}</span>
       ),
     },
     {
@@ -111,13 +110,13 @@ export function TenantInvoices() {
       cell: (invoice) => (
         <div>
           <p
-            className={`text-[11.5px] font-semibold ${
+            className={`text-xs font-semibold ${
               invoiceBalance(invoice) > 0 ? "text-warning" : "text-success"
             }`}
           >
             {formatCurrency(invoiceBalance(invoice))}
           </p>
-          <p className="text-[9.5px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {formatPercent(invoice.amount ? (invoice.amountPaid / invoice.amount) * 100 : 0)} paid
           </p>
         </div>
@@ -203,11 +202,11 @@ export function TenantInvoices() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
+          emphasis
           label="Outstanding balance"
           value={formatCurrency(summary.balance, true)}
           hint={`${summary.pendingInvoices.length} invoice${summary.pendingInvoices.length === 1 ? "" : "s"} with a balance`}
           icon={Wallet}
-          tone={summary.balance > 0 ? "warning" : "success"}
         />
         <StatCard
           label="Paid to date"
@@ -238,15 +237,14 @@ export function TenantInvoices() {
 
       <div className="mt-5">
         <div className="mb-2.5">
-          <h2 className="text-[13px] font-semibold">Invoice history</h2>
-          <p className="text-[10.5px] text-muted-foreground">
+          <h2 className="text-sm font-semibold">Invoice history</h2>
+          <p className="text-xs text-muted-foreground">
             Open an invoice to view line items, payments, and the rental document.
           </p>
         </div>
         {summary.invoices.length === 0 ? (
-          <div className="rounded-xl border border-border bg-card shadow-soft">
+          <div className="rounded-card bg-surface">
             <EmptyState
-              icon={FileText}
               title="No invoices yet"
               description="Your rent invoices will appear here once the property team generates them."
             />
@@ -264,7 +262,7 @@ export function TenantInvoices() {
             toolbar={
               <>
                 <Select value={statusFilter} onValueChange={setStatusFilter}>
-                  <SelectTrigger size="sm" className="h-8.5 w-[140px] bg-background text-xs">
+                  <SelectTrigger size="sm" className="h-9 w-[150px] bg-background text-xs">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -277,7 +275,7 @@ export function TenantInvoices() {
                   </SelectContent>
                 </Select>
                 <Select value={periodFilter} onValueChange={setPeriodFilter}>
-                  <SelectTrigger size="sm" className="h-8.5 w-[140px] bg-background text-xs">
+                  <SelectTrigger size="sm" className="h-9 w-[150px] bg-background text-xs">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -293,7 +291,7 @@ export function TenantInvoices() {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="h-8.5 text-[11px]"
+                    className="h-9 text-xs"
                     onClick={() => {
                       setStatusFilter("all");
                       setPeriodFilter("all");
@@ -308,14 +306,14 @@ export function TenantInvoices() {
         )}
       </div>
 
-      <div className="mt-4 rounded-xl border border-border bg-card px-4 py-3 shadow-soft">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent text-primary dark:bg-white/[0.06] dark:text-foreground">
+      <div className="mt-4 rounded-card bg-surface px-5 py-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-pill bg-primary-soft text-primary">
             <ReceiptText className="size-4" />
           </span>
           <div className="flex-1">
-            <p className="text-[11.5px] font-semibold">Need a receipt?</p>
-            <p className="text-[10.5px] leading-relaxed text-muted-foreground">
+            <p className="text-sm font-semibold">Need a receipt?</p>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">
               Receipts are available for every confirmed payment under My payments. Rental invoices
               and EBM fiscal invoices are separate documents.
             </p>
@@ -328,7 +326,7 @@ export function TenantInvoices() {
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-muted-foreground">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5">
           <Badge variant="neutral">{summary.invoices.length} invoices</Badge>
           Showing only your own rental records.
