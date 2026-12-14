@@ -44,7 +44,7 @@ export function SetUserPasswordDialog({ user, onClose }: { user: SystemUser; onC
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <div className="flex items-center gap-2">
-            <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-primary dark:bg-white/[0.06] dark:text-foreground">
+            <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-primary dark:text-foreground">
               <KeyRound className="size-4" />
             </span>
             <div>
