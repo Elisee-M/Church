@@ -27,9 +27,9 @@ export function Field({
       </div>
       {children}
       {error ? (
-        <p className="text-[13px] leading-5 text-destructive">{error}</p>
+        <p className="text-sm leading-5 text-destructive">{error}</p>
       ) : hint ? (
-        <p className="text-[13px] leading-5 text-muted-foreground">{hint}</p>
+        <p className="text-sm leading-5 text-muted-foreground">{hint}</p>
       ) : null}
     </div>
   );
