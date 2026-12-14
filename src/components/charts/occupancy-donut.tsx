@@ -17,9 +17,9 @@ export function OccupancyDonut({
   className?: string;
 }) {
   const data = [
-    { name: "Occupied", value: occupied, color: "var(--success)" },
-    { name: "Vacant", value: vacant, color: "var(--chart-2)" },
-    { name: "Maintenance", value: maintenance, color: "var(--warning)" },
+    { name: "Occupied", value: occupied, color: "var(--primary)" },
+    { name: "Vacant", value: vacant, color: "var(--primary-soft)" },
+    { name: "Maintenance", value: maintenance, color: "var(--primary-mid)" },
   ].filter((item) => item.value > 0);
 
   return (
@@ -45,18 +45,18 @@ export function OccupancyDonut({
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
           <p className="font-display text-2xl font-semibold leading-none">{Math.round(rate)}%</p>
-          <p className="mt-1 text-[9.5px] font-medium uppercase tracking-[0.09em] text-muted-foreground">
+          <p className="mt-1 text-xs font-medium uppercase tracking-[0.09em] text-muted-foreground">
             Occupied
           </p>
         </div>
       </div>
       <div className="w-full space-y-2.5">
         {[
-          { name: "Occupied", value: occupied, color: "var(--success)" },
-          { name: "Vacant", value: vacant, color: "var(--chart-2)" },
-          ...(maintenance ? [{ name: "Maintenance", value: maintenance, color: "var(--warning)" }] : []),
+          { name: "Occupied", value: occupied, color: "var(--primary)" },
+          { name: "Vacant", value: vacant, color: "var(--primary-soft)" },
+          ...(maintenance ? [{ name: "Maintenance", value: maintenance, color: "var(--primary-mid)" }] : []),
         ].map((item) => (
-          <div key={item.name} className="flex items-center justify-between gap-3 text-[11.5px]">
+          <div key={item.name} className="flex items-center justify-between gap-3 text-xs">
             <span className="flex items-center gap-2 text-muted-foreground">
               <span className="size-2 rounded-full" style={{ backgroundColor: item.color }} />
               {item.name}
@@ -65,7 +65,7 @@ export function OccupancyDonut({
           </div>
         ))}
         <div className="!mt-3 border-t border-border pt-2.5">
-          <div className="flex items-center justify-between text-[11.5px]">
+          <div className="flex items-center justify-between text-xs">
             <span className="text-muted-foreground">Total spaces</span>
             <span className="font-semibold">{occupied + vacant + maintenance}</span>
           </div>
