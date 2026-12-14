@@ -80,7 +80,7 @@ export function OnboardingForm() {
           "Create workspace"
         )}
       </Button>
-      <p className="text-center text-[11px] leading-relaxed text-muted-foreground">
+      <p className="text-center text-xs leading-relaxed text-muted-foreground">
         You will be the administrator of this organization and can invite staff and tenants afterwards.
       </p>
     </form>
