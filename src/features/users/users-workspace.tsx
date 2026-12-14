@@ -174,11 +174,11 @@ export function UsersWorkspace() {
       cell: (user) => (
         <div className="flex items-center gap-2.5">
           <Avatar className="size-8">
-            <AvatarFallback className="text-[10px]">{initials(user.name)}</AvatarFallback>
+            <AvatarFallback className="text-xs">{initials(user.name)}</AvatarFallback>
           </Avatar>
           <div className="min-w-0">
-            <p className="truncate text-[11.5px] font-medium">{user.name}</p>
-            <p className="truncate text-[10px] text-muted-foreground">{user.email}</p>
+            <p className="truncate text-xs font-medium">{user.name}</p>
+            <p className="truncate text-xs text-muted-foreground">{user.email}</p>
           </div>
         </div>
       ),
@@ -200,14 +200,14 @@ export function UsersWorkspace() {
     {
       id: "phone",
       header: "Phone",
-      cell: (user) => <span className="text-[10.5px] text-muted-foreground">{user.phone}</span>,
+      cell: (user) => <span className="text-xs text-muted-foreground">{user.phone}</span>,
     },
     {
       id: "lastActive",
       header: "Last active",
       sortValue: (user) => user.lastActive,
       cell: (user) => (
-        <span className="text-[10.5px] text-muted-foreground">
+        <span className="text-xs text-muted-foreground">
           {user.lastActive === "—" ? "Never" : formatDateTime(user.lastActive)}
         </span>
       ),
@@ -291,13 +291,13 @@ export function UsersWorkspace() {
       />
 
       {usersError ? (
-        <div className="mb-4 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-[11px] text-destructive">
+        <div className="mb-4 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive">
           Could not load users: {usersError}
         </div>
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
+        <StatCard emphasis
           label="Total accounts"
           value={users.length}
           hint={`${staff.length} internal · ${users.length - staff.length} tenant`}
@@ -329,8 +329,8 @@ export function UsersWorkspace() {
 
       <div className="mt-5">
         <div className="mb-2.5">
-          <h2 className="text-[13px] font-semibold">Team directory</h2>
-          <p className="text-[10.5px] text-muted-foreground">
+          <h2 className="text-sm font-semibold">Team directory</h2>
+          <p className="text-xs text-muted-foreground">
             Manage roles, invitations, and access for administrators, accountants, and staff.
           </p>
         </div>
@@ -351,7 +351,7 @@ export function UsersWorkspace() {
           toolbar={
             <>
               <Select value={roleFilter} onValueChange={setRoleFilter}>
-                <SelectTrigger size="sm" className="h-8.5 w-[150px] bg-background text-xs">
+                <SelectTrigger size="sm" className="h-9 w-[150px] bg-background text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -364,7 +364,7 @@ export function UsersWorkspace() {
                 </SelectContent>
               </Select>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger size="sm" className="h-8.5 w-[130px] bg-background text-xs">
+                <SelectTrigger size="sm" className="h-9 w-[130px] bg-background text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -378,7 +378,7 @@ export function UsersWorkspace() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-8.5 text-[11px]"
+                  className="h-9 text-xs"
                   onClick={() => {
                     setRoleFilter("all");
                     setStatusFilter("all");
@@ -392,14 +392,14 @@ export function UsersWorkspace() {
         />
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-muted-foreground">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5">
           <Shield className="size-3.5" /> User access and roles are managed by administrators.
         </span>
         <span>{users.length} accounts in this workspace</span>
       </div>
       {usersError ? (
-        <div className="mt-3 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-[11px] text-destructive">
+        <div className="mt-3 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive">
           Could not load users: {usersError}
         </div>
       ) : null}
@@ -461,7 +461,7 @@ export function UsersWorkspace() {
 
             <div className="space-y-4 p-5">
               <div className="space-y-1.5">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Role & access
                 </p>
                 <Select
@@ -488,18 +488,18 @@ export function UsersWorkspace() {
                     ))}
                   </SelectContent>
                 </Select>
-                <p className="text-[10px] leading-relaxed text-muted-foreground">
+                <p className="text-xs leading-relaxed text-muted-foreground">
                   {ROLE_DESCRIPTION[selected.role]}
                 </p>
               </div>
 
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Permissions
                 </p>
                 <ul className="mt-1.5 space-y-1.5">
                   {selected.permissions.map((permission) => (
-                    <li key={permission} className="flex items-center gap-2 text-[11px]">
+                    <li key={permission} className="flex items-center gap-2 text-xs">
                       <span className="flex size-4 items-center justify-center rounded-full bg-success/10 text-success">
                         <Check className="size-2.5" />
                       </span>
@@ -509,16 +509,16 @@ export function UsersWorkspace() {
                 </ul>
               </div>
 
-              <div className="rounded-lg border border-border bg-muted/30 p-3">
-                <div className="flex items-center justify-between text-[11px]">
+              <div className="rounded-xl bg-background p-3">
+                <div className="flex items-center justify-between text-xs">
                   <span className="text-muted-foreground">Last active</span>
                   <span>
                     {selected.lastActive === "—" ? "Never" : formatDateTime(selected.lastActive)}
                   </span>
                 </div>
-                <div className="mt-2 flex items-center justify-between text-[11px]">
+                <div className="mt-2 flex items-center justify-between text-xs">
                   <span className="text-muted-foreground">Account ID</span>
-                  <span className="font-mono text-[10px]">{selected.id}</span>
+                  <span className="font-mono text-xs">{selected.id}</span>
                 </div>
               </div>
 
@@ -567,7 +567,7 @@ export function UsersWorkspace() {
                 </Button>
               </div>
 
-              <p className="text-[10px] leading-relaxed text-muted-foreground">
+              <p className="text-xs leading-relaxed text-muted-foreground">
                 Removing a member only ends access to this workspace. Their account and other
                 organizations are not changed.
               </p>
