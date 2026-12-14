@@ -40,7 +40,7 @@ export function StatCard({
     >
       <p
         className={cn(
-          "text-[13px] font-medium",
+          "text-sm font-medium",
           emphasis ? "text-white/80" : "text-muted-foreground",
         )}
       >
