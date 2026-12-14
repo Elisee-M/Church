@@ -26,7 +26,7 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("mb-8", className)}>
+    <div className={cn("mb-6 sm:mb-8", className)}>
       {breadcrumbs && breadcrumbs.length > 0 && (
         <nav className="mb-3 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
           {breadcrumbs.map((crumb, index) => (
@@ -58,7 +58,7 @@ export function PageHeader({
           )}
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="font-display text-[32px] font-bold leading-[1.08] tracking-[-0.03em] text-foreground md:text-[36px] lg:text-[40px]">
+              <h1 className="font-display text-[28px] font-bold leading-[1.08] tracking-[-0.03em] text-foreground sm:text-[32px] md:text-[36px] lg:text-[40px]">
                 {title}
               </h1>
               {badge}
