@@ -104,7 +104,7 @@ export function AdminDocuments({ canUpload }: { canUpload: boolean }) {
       />
 
       {tenants.length === 0 ? (
-        <div className="rounded-xl border border-border bg-card shadow-soft">
+        <div className="rounded-card bg-surface">
           <EmptyState
             icon={FolderOpen}
             title="No tenants yet"
@@ -124,7 +124,7 @@ export function AdminDocuments({ canUpload }: { canUpload: boolean }) {
                   setSelectedId(value);
                 }}
               >
-                <SelectTrigger size="sm" className="h-8.5 w-[190px] bg-background text-xs">
+                <SelectTrigger size="sm" className="h-9 w-[190px] bg-background text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -161,7 +161,7 @@ export function AdminDocuments({ canUpload }: { canUpload: boolean }) {
           }
         >
           {loading ? (
-            <div className="flex items-center justify-center gap-2 px-5 py-12 text-[11px] text-muted-foreground">
+            <div className="flex items-center justify-center gap-2 px-5 py-12 text-xs text-muted-foreground">
               <Loader2 className="size-4 animate-spin" /> Loading files…
             </div>
           ) : files.length === 0 ? (
@@ -178,12 +178,12 @@ export function AdminDocuments({ canUpload }: { canUpload: boolean }) {
             <div className="divide-y divide-border/70">
               {files.map((file) => (
                 <div key={file.path} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-primary dark:bg-white/[0.06] dark:text-foreground">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-primary dark:text-foreground">
                     <FolderOpen className="size-4" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[12px] font-medium">{file.name}</p>
-                    <p className="mt-0.5 text-[10px] text-muted-foreground">
+                    <p className="truncate text-sm font-medium">{file.name}</p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
                       {file.createdAt ? `${formatDate(file.createdAt)} · ` : ""}
                       {formatFileSize(file.size)} · {file.mime}
                     </p>
@@ -191,7 +191,7 @@ export function AdminDocuments({ canUpload }: { canUpload: boolean }) {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="h-7 text-[10px]"
+                    className="h-7 text-xs"
                     onClick={async () => {
                       try {
                         await downloadTenantDocumentFile(file.path);
@@ -209,7 +209,7 @@ export function AdminDocuments({ canUpload }: { canUpload: boolean }) {
         </SectionCard>
       )}
 
-      <p className="mt-3 text-[10.5px] text-muted-foreground">
+      <p className="mt-3 text-xs text-muted-foreground">
         Files are private. Downloads use short-lived signed links, and every path is scoped to this
         organization.
       </p>
