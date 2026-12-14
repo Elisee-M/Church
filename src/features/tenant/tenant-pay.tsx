@@ -111,7 +111,7 @@ export function TenantPay() {
           title="Make a payment"
           description="Settle an invoice using mobile money or submit a bank transfer proof."
         />
-        <div className="rounded-xl border border-border bg-card shadow-soft">
+        <div className="rounded-card bg-surface">
           <EmptyState
             icon={CheckCircle2}
             title="You're all caught up"
@@ -169,13 +169,13 @@ export function TenantPay() {
       <PageHeader
         title="Make a payment"
         description="Report a mobile money, bank transfer or cash payment. The finance team verifies it before your balance changes."
-        badge={<Badge variant="navy">Verification required</Badge>}
+        badge={<Badge variant="warning">Verification required</Badge>}
       />
 
       <div className="grid gap-4 xl:grid-cols-12">
         <div className="space-y-4 xl:col-span-7">
           <SectionCard title="1. Choose an invoice" description="Select the invoice and amount to pay">
-            <div className="space-y-4 px-5 pb-5">
+            <div className="space-y-4 px-6 pb-6">
               <Field label="Invoice">
                 <Select
                   value={invoice?.id}
@@ -203,20 +203,20 @@ export function TenantPay() {
               </Field>
 
               {invoice && (
-                <div className="grid grid-cols-3 gap-2 rounded-lg border border-border bg-muted/30 p-3">
+                <div className="grid grid-cols-3 gap-3 rounded-xl bg-background p-4">
                   <div>
-                    <p className="text-[9px] uppercase tracking-wide text-muted-foreground">Invoice</p>
-                    <p className="mt-0.5 text-[11px] font-medium">{formatCurrency(invoice.amount)}</p>
+                    <p className="text-xs uppercase tracking-wide text-muted-foreground">Invoice</p>
+                    <p className="mt-0.5 text-xs font-medium">{formatCurrency(invoice.amount)}</p>
                   </div>
                   <div>
-                    <p className="text-[9px] uppercase tracking-wide text-muted-foreground">Paid</p>
-                    <p className="mt-0.5 text-[11px] font-medium text-success">
+                    <p className="text-xs uppercase tracking-wide text-muted-foreground">Paid</p>
+                    <p className="mt-0.5 text-xs font-medium text-success">
                       {formatCurrency(invoice.amountPaid)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[9px] uppercase tracking-wide text-muted-foreground">Balance</p>
-                    <p className="mt-0.5 text-[11px] font-semibold text-warning">
+                    <p className="text-xs uppercase tracking-wide text-muted-foreground">Balance</p>
+                    <p className="mt-0.5 text-xs font-semibold text-warning">
                       {formatCurrency(balance)}
                     </p>
                   </div>
@@ -229,14 +229,14 @@ export function TenantPay() {
               description={bankMethod === "cash" ? "Submit your cash payment amount and who received it. No proof or other details required." : "Transfers and payments are reviewed by the finance team before they count as paid."}
               action={<Badge variant="warning">Verification required</Badge>}
             >
-              <div className="px-5 pb-5">
+              <div className="px-6 pb-6">
                 {bankSubmitted ? (
-                  <div className="rounded-xl border border-warning/25 bg-warning/[0.05] p-5 text-center">
+                  <div className="rounded-card bg-warning-soft p-6 text-center">
                     <span className="mx-auto flex size-11 items-center justify-center rounded-full bg-warning/10 text-warning">
                       <Landmark className="size-5" />
                     </span>
                     <p className="mt-3 text-[14px] font-semibold">Proof submitted for verification</p>
-                    <p className="mt-1 text-[11px] text-muted-foreground">
+                    <p className="mt-1 text-xs text-muted-foreground">
                       The accountant will match your transfer against the bank statement. You can track
                       the status under My payments.
                     </p>
@@ -250,13 +250,13 @@ export function TenantPay() {
                   </div>
                 ) : (
                   <form onSubmit={submitBank} className="space-y-4" noValidate>
-                    <div className="rounded-lg border border-border bg-muted/30 p-3.5 text-[11px]">
+                    <div className="rounded-xl bg-background p-4 text-sm">
                       <p className="font-medium">Transfer to</p>
-                      <p className="mt-1 font-mono text-[11px]">{db.settings.payments.bankAccountName}</p>
+                      <p className="mt-1 font-mono text-xs">{db.settings.payments.bankAccountName}</p>
                       <p className="text-muted-foreground">
                         {db.settings.payments.bankName} Â· {db.settings.payments.bankAccount}
                       </p>
-                      <p className="mt-1 text-[10px] text-muted-foreground">
+                      <p className="mt-1 text-xs text-muted-foreground">
                         Use your invoice number as the transfer narration where possible.
                       </p>
                     </div>
@@ -325,7 +325,7 @@ export function TenantPay() {
                               id="bank-proof"
                               type="file"
                               accept=".pdf,image/*"
-                              className="pl-8 file:mr-2 file:border-0 file:bg-transparent file:text-[11px]"
+                              className="pl-8 file:mr-2 file:border-0 file:bg-transparent file:text-xs"
                               onChange={(event) => {
                                 const file = event.target.files?.[0] ?? null;
                                 setProofFile(file);
@@ -337,7 +337,7 @@ export function TenantPay() {
                       </>
                     )}
 
-                    <div className="flex items-start gap-2 rounded-lg bg-warning/[0.07] px-3 py-2.5 text-[10.5px] leading-relaxed text-muted-foreground">
+                    <div className="flex items-start gap-2 rounded-xl bg-warning-soft px-4 py-3 text-xs leading-5 text-warning-ink">
                       <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-warning" />
                       {bankMethod === "cash"
                         ? "Cash payments are recorded as pending until a finance team member verifies them."
@@ -355,25 +355,25 @@ export function TenantPay() {
 
         <div className="space-y-4 xl:col-span-5">
           <SectionCard title="Payment summary" description="What you are paying now">
-            <div className="space-y-3 px-5 pb-5">
+            <div className="space-y-3 px-6 pb-6">
               {invoice ? (
                 <>
                   <div className="rounded-lg border border-border p-3.5">
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-[11px] font-medium">{invoice.number}</span>
-                      <StatusBadge status={invoice.status} className="h-4 px-1.5 text-[9px]" />
+                      <span className="font-mono text-xs font-medium">{invoice.number}</span>
+                      <StatusBadge status={invoice.status} className="h-4 px-1.5 text-xs" />
                     </div>
-                    <p className="mt-1 text-[10.5px] text-muted-foreground">
+                    <p className="mt-1 text-xs text-muted-foreground">
                       {monthLabel(invoice.period)} Â· due {formatDate(invoice.dueDate)}
                     </p>
                     <div className="mt-3 space-y-1.5 border-t border-border pt-3">
                       {invoice.lineItems.map((line) => (
-                        <div key={line.id} className="flex justify-between text-[10.5px]">
+                        <div key={line.id} className="flex justify-between text-xs">
                           <span className="text-muted-foreground">{line.description}</span>
                           <span>{formatCurrency(line.amount)}</span>
                         </div>
                       ))}
-                      <div className="flex justify-between border-t border-border pt-1.5 text-[11px] font-semibold">
+                      <div className="flex justify-between border-t border-border pt-1.5 text-xs font-semibold">
                         <span>Balance due</span>
                         <span>{formatCurrency(balance)}</span>
                       </div>
@@ -386,13 +386,13 @@ export function TenantPay() {
                   </Button>
                 </>
               ) : (
-                <p className="text-[11px] text-muted-foreground">Select an invoice to continue.</p>
+                <p className="text-xs text-muted-foreground">Select an invoice to continue.</p>
               )}
             </div>
           </SectionCard>
 
           <SectionCard title="Payment guidance" description="What to expect">
-            <div className="space-y-3 px-5 pb-5 text-[11px] leading-relaxed text-muted-foreground">
+            <div className="space-y-3 px-5 pb-5 text-xs leading-relaxed text-muted-foreground">
               <div className="flex gap-2">
                 <Smartphone className="mt-0.5 size-3.5 shrink-0" />
                 <p>
