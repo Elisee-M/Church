@@ -51,7 +51,7 @@ const DOC_META: Record<DocumentType, { label: string; icon: typeof FileText; ton
   rental_invoice: {
     label: "Rental invoice",
     icon: FileText,
-    tone: "bg-accent text-primary dark:bg-white/[0.06] dark:text-foreground",
+    tone: "bg-accent text-primary dark:text-foreground",
     note: "Issued by Genzura for rent due.",
   },
   payment_receipt: {
@@ -69,7 +69,7 @@ const DOC_META: Record<DocumentType, { label: string; icon: typeof FileText; ton
   agreement: {
     label: "Agreement",
     icon: ScrollText,
-    tone: "bg-accent text-primary dark:bg-white/[0.06] dark:text-foreground",
+    tone: "bg-accent text-primary dark:text-foreground",
     note: "Rental agreement summary.",
   },
 };
@@ -186,14 +186,14 @@ export function TenantDocuments() {
         ].map((item) => {
           const meta = DOC_META[item.type];
           return (
-            <div key={item.type} className="rounded-xl border border-border bg-card p-3.5 shadow-soft">
+            <div key={item.type} className="rounded-card bg-surface p-3.5">
               <div className="flex items-center gap-2.5">
                 <span className={`flex size-8 items-center justify-center rounded-lg ${meta.tone}`}>
                   <meta.icon className="size-3.5" />
                 </span>
                 <div>
-                  <p className="text-[11.5px] font-medium">{meta.label}s</p>
-                  <p className="text-[10px] text-muted-foreground">{item.count} on file</p>
+                  <p className="text-xs font-medium">{meta.label}s</p>
+                  <p className="text-xs text-muted-foreground">{item.count} on file</p>
                 </div>
               </div>
             </div>
@@ -223,17 +223,17 @@ export function TenantDocuments() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="truncate text-[12px] font-medium">{document.name}</p>
-                      <Badge variant="neutral" className="h-4 px-1.5 text-[9px]">
+                      <p className="truncate text-sm font-medium">{document.name}</p>
+                      <Badge variant="neutral" className="h-4 px-1.5 text-xs">
                         {meta.label}
                       </Badge>
                     </div>
-                    <p className="mt-0.5 text-[10px] text-muted-foreground">
+                    <p className="mt-0.5 text-xs text-muted-foreground">
                       {formatDate(document.date)} · {document.fileSize} · {document.mime} · {meta.note}
                     </p>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <Button variant="outline" size="sm" className="h-7 text-[10px]" onClick={() => openDocument(document)}>
+                    <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => openDocument(document)}>
                       View
                     </Button>
                     <Button
@@ -301,7 +301,7 @@ export function TenantDocuments() {
         }
       >
         {uploadsLoading ? (
-          <div className="flex items-center justify-center gap-2 px-5 py-10 text-[11px] text-muted-foreground">
+          <div className="flex items-center justify-center gap-2 px-5 py-10 text-xs text-muted-foreground">
             <Loader2 className="size-4 animate-spin" /> Loading uploaded files…
           </div>
         ) : uploads.length === 0 ? (
@@ -314,12 +314,12 @@ export function TenantDocuments() {
           <div className="divide-y divide-border/70">
             {uploads.map((file) => (
               <div key={file.path} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-primary dark:bg-white/[0.06] dark:text-foreground">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-primary dark:text-foreground">
                   <FolderOpen className="size-4" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[12px] font-medium">{file.name}</p>
-                  <p className="mt-0.5 text-[10px] text-muted-foreground">
+                  <p className="truncate text-sm font-medium">{file.name}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
                     {file.createdAt ? `${formatDate(file.createdAt)} · ` : ""}
                     {formatFileSize(file.size)} · {file.mime}
                   </p>
@@ -327,7 +327,7 @@ export function TenantDocuments() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-7 text-[10px]"
+                  className="h-7 text-xs"
                   onClick={async () => {
                     try {
                       await downloadTenantDocumentFile(file.path);
@@ -344,14 +344,14 @@ export function TenantDocuments() {
         )}
       </SectionCard>
 
-      <div className="mt-4 rounded-xl border border-border bg-card px-4 py-3 shadow-soft">
+      <div className="mt-4 rounded-card bg-surface px-4 py-3">
         <div className="flex items-start gap-2.5">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent text-primary dark:bg-white/[0.06] dark:text-foreground">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent text-primary dark:text-foreground">
             <ShieldCheck className="size-4" />
           </span>
           <div>
-            <p className="text-[11.5px] font-semibold">Document types are kept distinct</p>
-            <p className="mt-0.5 text-[10.5px] leading-relaxed text-muted-foreground">
+            <p className="text-xs font-semibold">Document types are kept distinct</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
               Rental invoices show what you owe. Payment receipts confirm money received. EBM fiscal
               references are issued externally and are never generated inside Genzura.
             </p>
