@@ -87,7 +87,7 @@ export function CommandSearch() {
       >
         <Search className="size-4" />
         <span className="hidden flex-1 text-left sm:block">Search anything…</span>
-        <kbd className="hidden rounded-pill bg-background px-2 py-1 text-[10px] font-medium text-muted-foreground md:block">
+        <kbd className="hidden rounded-pill bg-background px-2 py-1 text-xs font-medium text-muted-foreground md:block">
           ⌘K
         </kbd>
       </button>
@@ -106,7 +106,7 @@ export function CommandSearch() {
               placeholder="Search pages, tenants, invoices…"
               className="h-10 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
             />
-            <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
+            <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
               ESC
             </kbd>
           </div>
@@ -122,11 +122,11 @@ export function CommandSearch() {
                   <button
                     key={item.href}
                     onClick={() => go(item.href)}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] transition hover:bg-accent"
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition hover:bg-accent"
                   >
                     <item.icon className="size-4 text-muted-foreground" />
                     <span className="flex-1">{t(item.titleKey)}</span>
-                    <span className="text-[10px] text-muted-foreground">{item.href}</span>
+                    <span className="text-xs text-muted-foreground">{item.href}</span>
                   </button>
                 ))}
               </ResultGroup>
@@ -137,7 +137,7 @@ export function CommandSearch() {
                   <button
                     key={tenant.id}
                     onClick={() => go(`/admin/tenants/${tenant.id}`)}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] transition hover:bg-accent"
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition hover:bg-accent"
                   >
                     <Users className="size-4 text-muted-foreground" />
                     <span className="flex-1">{tenant.name}</span>
@@ -160,7 +160,7 @@ export function CommandSearch() {
                             : `/admin/invoices/${invoice.id}`,
                       )
                     }
-                    className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] transition hover:bg-accent"
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition hover:bg-accent"
                   >
                     <FileText className="size-4 text-muted-foreground" />
                     <span className="flex-1">{invoice.number}</span>
@@ -172,7 +172,7 @@ export function CommandSearch() {
               </ResultGroup>
             )}
             {!query && (
-              <div className="mt-1 flex items-center gap-2 border-t border-border px-2.5 pt-3 text-[11px] text-muted-foreground">
+              <div className="mt-1 flex items-center gap-2 border-t border-border px-2.5 pt-3 text-xs text-muted-foreground">
                 <Building2 className="size-3.5" />
                 {db.spaces.length} spaces · {db.tenants.length} tenants · {db.invoices.length} invoices
               </div>
@@ -187,7 +187,7 @@ export function CommandSearch() {
 function ResultGroup({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="py-1">
-      <p className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">
+      <p className="px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.09em] text-muted-foreground">
         {label}
       </p>
       {children}
