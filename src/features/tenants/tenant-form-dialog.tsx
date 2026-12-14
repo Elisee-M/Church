@@ -301,7 +301,7 @@ export function TenantFormDialog({ tenant, onClose }: { tenant?: Tenant; onClose
              </div>
            ))}
 
-           <div className="flex items-center justify-between rounded-lg bg-accent/70 px-3 py-2.5 text-[11.5px] dark:bg-white/[0.04]">
+           <div className="flex items-center justify-between rounded-lg bg-primary-soft/60 px-3 py-2.5 text-xs">
              <span className="font-medium">Total monthly rent</span>
              <span className="font-display text-base font-semibold">
                {formatCurrency(
@@ -314,8 +314,8 @@ export function TenantFormDialog({ tenant, onClose }: { tenant?: Tenant; onClose
             <div className="space-y-3 rounded-lg border border-border p-3">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-[11px] font-medium">Create tenant login account</p>
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="text-xs font-medium">Create tenant login account</p>
+                  <p className="text-xs text-muted-foreground">
                     Tenant can sign in to view invoices and submit payment proof.
                   </p>
                 </div>
