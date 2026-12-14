@@ -134,7 +134,7 @@ export function TenantDashboard() {
           )}
         </div>
 
-        <StatCard emphasis
+        <StatCard
           label="Monthly rent"
           value={formatCurrency(summary.monthlyRent)}
           hint={`${summary.spaces.length} space${summary.spaces.length === 1 ? "" : "s"} on your agreement`}
