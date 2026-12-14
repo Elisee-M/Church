@@ -76,7 +76,7 @@ export function OrganizationSwitcher() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
         <DropdownMenuLabel className="normal-case tracking-normal">
-          <p className="text-[11px] font-medium text-muted-foreground">Organizations</p>
+          <p className="text-xs font-medium text-muted-foreground">Organizations</p>
         </DropdownMenuLabel>
         {memberships.length === 0 && (
           <p className="px-3 py-2 text-xs text-muted-foreground">No organizations yet.</p>
@@ -97,7 +97,7 @@ export function OrganizationSwitcher() {
               <span className="flex-1 truncate">
                 {membership.organizationName ?? membership.organizationId}
               </span>
-              <span className="rounded-pill bg-muted px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+              <span className="rounded-pill bg-muted px-2 py-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 {ROLE_LABEL[membership.role]}
               </span>
             </span>
