@@ -85,8 +85,8 @@ export function InvoicesWorkspace({
         const tenant = db.tenants.find((item) => item.id === invoice.tenantId);
         return (
           <div>
-            <p className="font-mono text-[11.5px] font-medium">{invoice.number}</p>
-            <p className="truncate text-[10px] text-muted-foreground">{tenant?.name}</p>
+            <p className="font-mono text-xs font-medium">{invoice.number}</p>
+            <p className="truncate text-xs text-muted-foreground">{tenant?.name}</p>
           </div>
         );
       },
@@ -97,8 +97,8 @@ export function InvoicesWorkspace({
       sortValue: (invoice) => invoice.period,
       cell: (invoice) => (
         <div>
-          <p className="text-[11.5px]">{monthLabel(invoice.period)}</p>
-          <p className={`text-[10px] ${invoiceIsPastDue(invoice) ? "text-destructive" : "text-muted-foreground"}`}>
+          <p className="text-xs">{monthLabel(invoice.period)}</p>
+          <p className={`text-xs ${invoiceIsPastDue(invoice) ? "text-destructive" : "text-muted-foreground"}`}>
             Due {invoice.dueDate}
           </p>
         </div>
@@ -110,7 +110,7 @@ export function InvoicesWorkspace({
       align: "right",
       sortValue: (invoice) => invoice.amount,
       cell: (invoice) => (
-        <span className="text-[11.5px] font-medium">{formatCurrency(invoice.amount)}</span>
+        <span className="text-xs font-medium">{formatCurrency(invoice.amount)}</span>
       ),
     },
     {
@@ -120,10 +120,10 @@ export function InvoicesWorkspace({
       sortValue: (invoice) => invoiceBalance(invoice),
       cell: (invoice) => (
         <div>
-          <p className={`text-[12px] font-semibold ${invoiceBalance(invoice) > 0 ? "text-warning" : "text-success"}`}>
+          <p className={`text-sm font-semibold ${invoiceBalance(invoice) > 0 ? "text-warning" : "text-success"}`}>
             {formatCurrency(invoiceBalance(invoice))}
           </p>
-          <p className="text-[9.5px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {formatPercent(invoice.amount ? (invoice.amountPaid / invoice.amount) * 100 : 0)} paid
           </p>
         </div>
@@ -136,8 +136,8 @@ export function InvoicesWorkspace({
         <span
           className={
             invoice.ebmStatus === "not_issued"
-              ? "flex items-center gap-1 text-[10px] text-muted-foreground"
-              : "flex items-center gap-1 text-[10px] text-amber-700 dark:text-amber-300"
+              ? "flex items-center gap-1 text-xs text-muted-foreground"
+              : "flex items-center gap-1 text-xs text-amber-700 dark:text-amber-300"
           }
         >
           <FileBadge className="size-3" />
@@ -227,7 +227,7 @@ export function InvoicesWorkspace({
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
+        <StatCard emphasis
           label="Billed this month"
           value={formatCurrency(billedThisMonth, true)}
           hint={`${monthlyInvoices.length} invoices for ${monthLabel(month)}`}
@@ -259,8 +259,8 @@ export function InvoicesWorkspace({
 
       <div className="mt-5">
         <div className="mb-2.5">
-          <h2 className="text-[13px] font-semibold">Invoice register</h2>
-          <p className="text-[10.5px] text-muted-foreground">
+          <h2 className="text-sm font-semibold">Invoice register</h2>
+          <p className="text-xs text-muted-foreground">
             Review each invoice, record payments, and keep EBM references separate from rental documents.
           </p>
         </div>
@@ -284,7 +284,7 @@ export function InvoicesWorkspace({
           toolbar={
             <>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger size="sm" className="h-8.5 w-[140px] bg-background text-xs">
+                <SelectTrigger size="sm" className="h-9 w-[140px] bg-background text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -297,7 +297,7 @@ export function InvoicesWorkspace({
                 </SelectContent>
               </Select>
               <Select value={periodFilter} onValueChange={setPeriodFilter}>
-                <SelectTrigger size="sm" className="h-8.5 w-[130px] bg-background text-xs">
+                <SelectTrigger size="sm" className="h-9 w-[130px] bg-background text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -310,7 +310,7 @@ export function InvoicesWorkspace({
                 </SelectContent>
               </Select>
               <Select value={tenantFilter} onValueChange={setTenantFilter}>
-                <SelectTrigger size="sm" className="h-8.5 w-[150px] bg-background text-xs">
+                <SelectTrigger size="sm" className="h-9 w-[150px] bg-background text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -326,7 +326,7 @@ export function InvoicesWorkspace({
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-8.5 text-[11px]"
+                  className="h-9 text-xs"
                   onClick={() => {
                     setStatusFilter("all");
                     setPeriodFilter("all");
@@ -341,7 +341,7 @@ export function InvoicesWorkspace({
         />
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-muted-foreground">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5">
           <Send className="size-3.5" />
           Rental invoices, payment receipts and EBM fiscal invoices are separate documents.
