@@ -172,8 +172,8 @@ export function ReconciliationWorkspace() {
       sortValue: (row) => row.date,
       cell: (row) => (
         <div>
-          <p className="text-[11px]">{formatDate(row.date)}</p>
-          <p className="text-[9.5px] text-muted-foreground">{row.method}</p>
+          <p className="text-xs">{formatDate(row.date)}</p>
+          <p className="text-xs text-muted-foreground">{row.method}</p>
         </div>
       ),
     },
@@ -183,8 +183,8 @@ export function ReconciliationWorkspace() {
       sortValue: (row) => row.reference,
       cell: (row) => (
         <div>
-          <p className="font-mono text-[10.5px] font-medium">{row.reference}</p>
-          <p className="truncate text-[10px] text-muted-foreground">{row.tenantName}</p>
+          <p className="font-mono text-xs font-medium">{row.reference}</p>
+          <p className="truncate text-xs text-muted-foreground">{row.tenantName}</p>
         </div>
       ),
     },
@@ -192,7 +192,7 @@ export function ReconciliationWorkspace() {
       id: "statement",
       header: "Statement line",
       cell: (row) => (
-        <span className="font-mono text-[10px] text-muted-foreground">
+        <span className="font-mono text-xs text-muted-foreground">
           {row.state === "missing" ? "—" : row.reference.slice(-12)}
         </span>
       ),
@@ -204,7 +204,7 @@ export function ReconciliationWorkspace() {
       sortValue: (row) => row.amount,
       cell: (row) => (
         <span
-          className={`text-[11.5px] font-semibold ${row.amount < 0 ? "text-destructive" : ""}`}
+          className={`text-xs font-semibold ${row.amount < 0 ? "text-destructive" : ""}`}
         >
           {formatCurrency(row.amount)}
         </span>
@@ -218,7 +218,7 @@ export function ReconciliationWorkspace() {
         <StatusBadge
           status={STATE_BADGE[row.state]}
           label={STATE_LABEL[row.state]}
-          className="h-5 px-1.5 text-[9.5px]"
+          className="h-5 px-1.5 text-xs"
         />
       ),
     },
@@ -232,13 +232,13 @@ export function ReconciliationWorkspace() {
             <Button
               size="sm"
               variant="outline"
-              className="h-7 text-[10px]"
+              className="h-7 text-xs"
               onClick={() => setMatchTarget(row)}
             >
               <Check className="size-3" /> Match
             </Button>
           )}
-          <Button variant="ghost" size="sm" className="h-7 text-[10px]" asChild>
+          <Button variant="ghost" size="sm" className="h-7 text-xs" asChild>
             <Link href={`/accountant/invoices/${row.invoiceId}`}>
               Invoice <ArrowUpRight className="size-3" />
             </Link>
@@ -315,7 +315,7 @@ export function ReconciliationWorkspace() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
+        <StatCard emphasis
           label="Matched statement lines"
           value={formatCurrency(matchedAmount, true)}
           hint={`${matched.length} confirmed transactions`}
@@ -346,17 +346,17 @@ export function ReconciliationWorkspace() {
       </div>
 
       <div className="mt-5">
-        <h2 className="text-[13px] font-semibold">Channel overview</h2>
-        <p className="text-[10.5px] text-muted-foreground">
+        <h2 className="text-sm font-semibold">Channel overview</h2>
+        <p className="text-xs text-muted-foreground">
           Compare confirmed collections and pending amounts for each payment channel.
         </p>
       </div>
 
       <div className="mt-2.5 grid gap-4 md:grid-cols-3">
         {channels.map((item) => (
-          <div key={item.id} className="rounded-xl border border-border bg-card p-4 shadow-soft">
+          <div key={item.id} className="rounded-card bg-surface p-4">
             <div className="flex items-start justify-between gap-2">
-              <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-primary dark:bg-white/[0.06] dark:text-foreground">
+              <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-primary dark:text-foreground">
                 <item.icon className="size-4" />
               </span>
               {item.pending > 0 ? (
@@ -365,12 +365,12 @@ export function ReconciliationWorkspace() {
                 <Badge variant="success">Balanced</Badge>
               )}
             </div>
-            <p className="mt-3 text-[12px] font-semibold">{item.name}</p>
-            <p className="truncate text-[10px] text-muted-foreground">{item.detail}</p>
+            <p className="mt-3 text-sm font-semibold">{item.name}</p>
+            <p className="truncate text-xs text-muted-foreground">{item.detail}</p>
             <p className="mt-2.5 font-display text-[22px] font-semibold">
               {formatCurrency(item.confirmed, true)}
             </p>
-            <p className="text-[9.5px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Confirmed this month · {item.count} statement lines
             </p>
             <Progress
@@ -383,8 +383,8 @@ export function ReconciliationWorkspace() {
 
       <div className="mt-5">
         <div className="mb-2.5">
-          <h2 className="text-[13px] font-semibold">Statement lines</h2>
-          <p className="text-[10.5px] text-muted-foreground">
+          <h2 className="text-sm font-semibold">Statement lines</h2>
+          <p className="text-xs text-muted-foreground">
             Match pending proofs to statement references and review unmatched or adjusted items.
           </p>
         </div>
@@ -399,7 +399,7 @@ export function ReconciliationWorkspace() {
           toolbar={
             <>
               <Select value={channel} onValueChange={setChannel}>
-                <SelectTrigger size="sm" className="h-8.5 w-[140px] bg-background text-xs">
+                <SelectTrigger size="sm" className="h-9 w-[140px] bg-background text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -410,7 +410,7 @@ export function ReconciliationWorkspace() {
                 </SelectContent>
               </Select>
               <Select value={stateFilter} onValueChange={setStateFilter}>
-                <SelectTrigger size="sm" className="h-8.5 w-[150px] bg-background text-xs">
+                <SelectTrigger size="sm" className="h-9 w-[150px] bg-background text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -425,7 +425,7 @@ export function ReconciliationWorkspace() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-8.5 text-[11px]"
+                  className="h-9 text-xs"
                   onClick={() => {
                     setChannel("all");
                     setStateFilter("all");
@@ -474,8 +474,8 @@ export function ReconciliationWorkspace() {
                   {item.enabled ? <ShieldCheck className="size-3.5" /> : <Banknote className="size-3.5" />}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[11px] font-medium">{item.label}</p>
-                  <p className="truncate text-[10px] text-muted-foreground">{item.value}</p>
+                  <p className="text-xs font-medium">{item.label}</p>
+                  <p className="truncate text-xs text-muted-foreground">{item.value}</p>
                 </div>
                 <Badge variant={item.enabled ? "success" : "neutral"}>
                   {item.enabled ? "On" : "Off"}
@@ -500,19 +500,19 @@ export function ReconciliationWorkspace() {
                     <Check className="size-3.5" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-mono text-[10.5px] font-medium">
+                    <p className="truncate font-mono text-xs font-medium">
                       {payment.reference}
                     </p>
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       {payment.verifiedBy ?? "Accountant"} ·{" "}
                       {payment.verifiedAt ? formatDateTime(payment.verifiedAt) : "—"}
                     </p>
                   </div>
-                  <span className="text-[11px] font-semibold">{formatCurrency(payment.amount, true)}</span>
+                  <span className="text-xs font-semibold">{formatCurrency(payment.amount, true)}</span>
                 </div>
               ))}
             {db.payments.filter((payment) => payment.verifiedAt).length === 0 && (
-              <p className="px-5 py-8 text-center text-[11px] text-muted-foreground">
+              <p className="px-5 py-8 text-center text-xs text-muted-foreground">
                 No verified payments yet.
               </p>
             )}
@@ -520,7 +520,7 @@ export function ReconciliationWorkspace() {
         </SectionCard>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-muted-foreground">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5">
           <TriangleAlert className="size-3.5" />
           Approving a match applies the payment to the invoice and adds it to collected rent.
