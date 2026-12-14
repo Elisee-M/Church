@@ -82,11 +82,11 @@ export function TenantRentals() {
       />
 
       {activeAgreement ? (
-        <div className="overflow-hidden rounded-xl border border-border bg-card shadow-soft">
-          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border bg-accent/45 px-5 py-4 dark:bg-white/[0.03]">
+        <div className="overflow-hidden rounded-card bg-surface">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border bg-primary-soft/50 px-5 py-4">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                   Active agreement
                 </p>
                 <StatusBadge status={activeAgreement.status} />
@@ -94,14 +94,14 @@ export function TenantRentals() {
               <p className="mt-1 font-display text-[20px] font-semibold">
                 {activeAgreement.reference}
               </p>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 {formatDate(activeAgreement.startDate, "long")} –{" "}
                 {formatDate(activeAgreement.endDate, "long")}
               </p>
             </div>
             <div className="flex items-center gap-6">
               <div>
-                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Monthly rent</p>
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">Monthly rent</p>
                 <p className="mt-0.5 font-display text-[22px] font-semibold">
                   {formatCurrency(summary.monthlyRent)}
                 </p>
@@ -127,15 +127,15 @@ export function TenantRentals() {
               },
             ].map((item) => (
               <div key={item.label} className="px-4 py-3">
-                <p className="text-[9.5px] uppercase tracking-wide text-muted-foreground">
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">
                   {item.label}
                 </p>
-                <p className={`mt-1 text-[12.5px] font-semibold ${item.tone ?? ""}`}>{item.value}</p>
+                <p className={`mt-1 text-sm font-semibold ${item.tone ?? ""}`}>{item.value}</p>
               </div>
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3 text-[10.5px] text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3 text-xs text-muted-foreground">
             <span className="flex items-center gap-1.5">
               <CalendarClock className="size-3.5" /> Next payment due{" "}
               {summary.nextDueDate ? formatDate(summary.nextDueDate, "long") : "—"}
@@ -147,7 +147,7 @@ export function TenantRentals() {
           </div>
         </div>
       ) : (
-        <div className="rounded-xl border border-border bg-card shadow-soft">
+        <div className="rounded-card bg-surface">
           <EmptyState
             icon={Home}
             title="No active agreement"
@@ -171,17 +171,17 @@ export function TenantRentals() {
                 return (
                   <div key={space.id} className="bg-card p-4">
                     <div className="flex items-start justify-between gap-2">
-                      <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-primary dark:bg-white/[0.06] dark:text-foreground">
+                      <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-primary dark:text-foreground">
                         <Home className="size-4" />
                       </span>
                       <Badge variant="neutral">{SPACE_CATEGORY_LABELS[space.category]}</Badge>
                     </div>
-                    <p className="mt-2.5 font-mono text-[10.5px] text-muted-foreground">{space.code}</p>
-                    <p className="text-[12.5px] font-semibold">{space.name}</p>
-                    <p className="mt-0.5 flex items-center gap-1 text-[10px] text-muted-foreground">
+                    <p className="mt-2.5 font-mono text-xs text-muted-foreground">{space.code}</p>
+                    <p className="text-sm font-semibold">{space.name}</p>
+                    <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
                       <Building2 className="size-3" /> {building?.name} · {floor?.name}
                     </p>
-                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-muted-foreground">
+                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
                       <span className="flex items-center gap-1">
                         <MapPin className="size-3" /> {building?.district}
                       </span>
@@ -191,8 +191,8 @@ export function TenantRentals() {
                     </div>
                     <Separator className="my-3" />
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] text-muted-foreground">Monthly rent</span>
-                      <span className="text-[13px] font-semibold">
+                      <span className="text-xs text-muted-foreground">Monthly rent</span>
+                      <span className="text-sm font-semibold">
                         {formatCurrency(line?.monthlyRent ?? space.monthlyRent)}
                       </span>
                     </div>
@@ -201,7 +201,7 @@ export function TenantRentals() {
                         {space.features.slice(0, 3).map((feature) => (
                           <span
                             key={feature}
-                            className="rounded-md bg-muted/60 px-1.5 py-0.5 text-[9px] text-muted-foreground"
+                            className="rounded-md bg-muted/60 px-1.5 py-0.5 text-xs text-muted-foreground"
                           >
                             {feature}
                           </span>
@@ -213,7 +213,7 @@ export function TenantRentals() {
               })}
             </div>
             {summary.spaces.length === 0 && (
-              <p className="px-5 py-8 text-center text-[11px] text-muted-foreground">
+              <p className="px-5 py-8 text-center text-xs text-muted-foreground">
                 No spaces are linked to your agreement.
               </p>
             )}
@@ -232,25 +232,25 @@ export function TenantRentals() {
                       <FileText className="size-3.5" />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="font-mono text-[10.5px] font-medium">{agreement.reference}</p>
-                      <p className="text-[10px] text-muted-foreground">
+                      <p className="font-mono text-xs font-medium">{agreement.reference}</p>
+                      <p className="text-xs text-muted-foreground">
                         {formatDate(agreement.startDate)} – {formatDate(agreement.endDate)} ·{" "}
                         {agreement.lineItems.length} space
                         {agreement.lineItems.length === 1 ? "" : "s"}
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="text-[11.5px] font-semibold">{formatCurrency(rent, true)}</p>
+                      <p className="text-xs font-semibold">{formatCurrency(rent, true)}</p>
                       <StatusBadge
                         status={agreement.status}
-                        className="mt-0.5 h-4 px-1.5 text-[9px]"
+                        className="mt-0.5 h-4 px-1.5 text-xs"
                       />
                     </div>
                   </div>
                 );
               })}
               {allAgreements.length === 0 && (
-                <p className="px-5 py-8 text-center text-[11px] text-muted-foreground">
+                <p className="px-5 py-8 text-center text-xs text-muted-foreground">
                   No agreement records yet.
                 </p>
               )}
@@ -260,7 +260,7 @@ export function TenantRentals() {
 
         <div className="space-y-4 xl:col-span-4">
           <SectionCard title="How your rent works" description="Plain-language terms">
-            <div className="space-y-3 px-5 pb-5 text-[11px] leading-relaxed text-muted-foreground">
+            <div className="space-y-3 px-5 pb-5 text-xs leading-relaxed text-muted-foreground">
               <div className="flex gap-2">
                 <Sparkles className="mt-0.5 size-3.5 shrink-0 text-primary dark:text-foreground" />
                 <p>
@@ -295,7 +295,7 @@ export function TenantRentals() {
           </SectionCard>
 
           <SectionCard title="Property contact" description="Questions about your rental">
-            <div className="space-y-2.5 px-5 pb-5 text-[11px]">
+            <div className="space-y-2.5 px-5 pb-5 text-xs">
               <p className="flex items-center gap-2">
                 <Building2 className="size-3.5 text-muted-foreground" />
                 {db.settings.organization.churchName}
