@@ -99,7 +99,7 @@ export function GenerateInvoicesDialog({ onClose }: { onClose: () => void }) {
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <div className="flex items-center gap-2">
-            <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-primary dark:bg-white/[0.06] dark:text-foreground">
+            <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-primary dark:text-foreground">
               <CalendarPlus className="size-4" />
             </span>
             <div>
@@ -130,7 +130,7 @@ export function GenerateInvoicesDialog({ onClose }: { onClose: () => void }) {
                   ))}
               </SelectContent>
             </Select>
-            <p className="text-[10.5px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Choose a single tenant to generate only their invoice, or keep bulk mode for every
               active agreement.
             </p>
@@ -172,14 +172,14 @@ export function GenerateInvoicesDialog({ onClose }: { onClose: () => void }) {
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-lg border border-border bg-muted/30 p-3">
-              <p className="text-[9.5px] uppercase tracking-wide text-muted-foreground">
+            <div className="rounded-xl bg-background p-3">
+              <p className="text-xs uppercase tracking-wide text-muted-foreground">
                 Active agreements
               </p>
               <p className="mt-1 font-display text-xl font-semibold">{activeAgreements.length}</p>
             </div>
-            <div className="rounded-lg border border-border bg-muted/30 p-3">
-              <p className="text-[9.5px] uppercase tracking-wide text-muted-foreground">
+            <div className="rounded-xl bg-background p-3">
+              <p className="text-xs uppercase tracking-wide text-muted-foreground">
                 Invoices to create
               </p>
               <p className="mt-1 font-display text-xl font-semibold">{pending}</p>
@@ -188,17 +188,17 @@ export function GenerateInvoicesDialog({ onClose }: { onClose: () => void }) {
 
           <div className="rounded-lg border border-border p-3.5">
             <div className="flex items-center justify-between">
-              <p className="text-[11px] font-medium">Projected rent</p>
+              <p className="text-xs font-medium">Projected rent</p>
               <Badge variant="navy">{monthLabel(period)}</Badge>
             </div>
             <p className="mt-1 font-display text-[22px] font-semibold">{formatCurrency(projected)}</p>
-            <p className="mt-1 text-[10.5px] text-muted-foreground">
+            <p className="mt-1 text-xs text-muted-foreground">
               {alreadyInvoiced} agreement{alreadyInvoiced === 1 ? "" : "s"} already invoiced for this
               month · {openBalances} invoices currently carry a balance.
             </p>
           </div>
 
-          <div className="rounded-lg bg-accent/70 px-3 py-2.5 text-[10.5px] leading-relaxed text-muted-foreground dark:bg-white/[0.04]">
+          <div className="rounded-lg bg-primary-soft/60 px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
             Invoices are generated for each active agreement. Generating an invoice does
             not create an EBM fiscal document — the accountant records that reference separately.
           </div>
