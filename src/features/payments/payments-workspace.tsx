@@ -296,7 +296,7 @@ export function PaymentsWorkspace({
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
+        <StatCard emphasis
           label="Confirmed collections"
           value={formatCurrency(collected, true)}
           hint={`${confirmed.length} completed transactions`}
@@ -565,7 +565,7 @@ export function PaymentsWorkspace({
               <SheetHeader>
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+                    <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                       Payment
                     </p>
                     <SheetTitle className="mt-1 font-mono text-[15px]">{selected.reference}</SheetTitle>
