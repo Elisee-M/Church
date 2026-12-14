@@ -61,14 +61,14 @@ export function NotificationsMenu() {
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <div>
             <p className="text-sm font-semibold">Notifications</p>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {unread > 0 ? `${unread} unread` : "You're up to date"}
             </p>
           </div>
           {unread > 0 && (
             <button
               onClick={async () => { try { await markNotificationsRead(isTenant ? currentTenantId : undefined); } catch {} }}
-              className="flex items-center gap-1 text-[11px] font-medium text-primary hover:underline dark:text-foreground"
+              className="flex items-center gap-1 text-xs font-medium text-primary hover:underline dark:text-foreground"
             >
               <CheckCheck className="size-3.5" /> Mark all read
             </button>
@@ -111,13 +111,13 @@ export function NotificationsMenu() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
-                      <span className="truncate text-[13px] font-semibold">{notification.title}</span>
+                      <span className="truncate text-sm font-semibold">{notification.title}</span>
                       {!notification.read && <span className="size-1.5 shrink-0 rounded-full bg-primary dark:bg-foreground" />}
                     </span>
                     <span className="mt-0.5 line-clamp-2 block text-xs leading-relaxed text-muted-foreground">
                       {notification.body}
                     </span>
-                    <span className="mt-1 block text-[10px] uppercase tracking-wide text-muted-foreground/70">
+                    <span className="mt-1 block text-xs uppercase tracking-wide text-muted-foreground/70">
                       {formatDateTime(notification.date)}
                     </span>
                   </span>
