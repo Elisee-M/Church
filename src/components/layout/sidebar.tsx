@@ -75,7 +75,7 @@ export function Sidebar({
         {groups.map((group, groupIndex) => (
           <div key={group.labelKey} className={cn(groupIndex > 0 && "mt-6")}>
             {!collapsed || mobile ? (
-              <p className="mb-2 px-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-sidebar-muted">
+              <p className="mb-2 px-4 text-xs font-semibold uppercase tracking-[0.08em] text-sidebar-muted">
                 {t(group.labelKey)}
               </p>
             ) : (
@@ -112,7 +112,7 @@ export function Sidebar({
                         {badge > 0 && (
                           <span
                             className={cn(
-                              "flex h-5 min-w-5 items-center justify-center rounded-pill px-2 text-[11px] font-semibold",
+                              "flex h-5 min-w-5 items-center justify-center rounded-pill px-2 text-xs font-semibold",
                               active
                                 ? "bg-primary text-primary-foreground"
                                 : "bg-primary-soft text-accent-foreground",
