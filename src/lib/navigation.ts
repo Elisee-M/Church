@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   TrendingDown,
   UserCog,
+  UserPlus,
   UserRound,
   Users,
   Wallet,
@@ -131,6 +132,12 @@ export function navForRole(role: Role) {
   return NAVIGATION[role];
 }
 
+const REGISTRATIONS_ITEM: NavItem = {
+  titleKey: "nav.registrations",
+  href: "/admin/registrations",
+  icon: UserPlus,
+};
+
 const ADMIN_ONLY_PATHS = new Set([
   "/admin/users",
   "/admin/settings",
@@ -147,7 +154,14 @@ const FINANCE_ONLY_PATHS = new Set(["/admin/expenses"]);
 export function navForMembership(role: AppRole): NavGroup[] {
   if (role === "tenant") return NAVIGATION.tenant;
   if (role === "accountant") return NAVIGATION.accountant;
-  if (role === "admin" || role === "superadmin") return NAVIGATION.admin;
+  if (role === "superadmin") {
+    return NAVIGATION.admin.map((group) =>
+      group.labelKey === "nav.system"
+        ? { ...group, items: [...group.items, REGISTRATIONS_ITEM] }
+        : group,
+    );
+  }
+  if (role === "admin") return NAVIGATION.admin;
 
   return NAVIGATION.admin
     .map((group) => ({
