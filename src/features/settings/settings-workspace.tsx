@@ -137,8 +137,8 @@ function SettingsForm({
                   />
                 </div>
                 <div className="flex-1">
-                  <p className="text-[11.5px] font-medium">Workspace logo</p>
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="text-xs font-medium">Workspace logo</p>
+                  <p className="text-xs text-muted-foreground">
                     The workspace logo used across the application.
                   </p>
                 </div>
@@ -234,14 +234,14 @@ function SettingsForm({
             </div>
           </SectionCard>
 
-          <div className="rounded-xl border border-border bg-card p-4 shadow-soft">
+          <div className="rounded-card bg-surface p-4">
             <div className="flex items-start gap-2.5">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent text-primary dark:bg-white/[0.06] dark:text-foreground">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent text-primary dark:text-foreground">
                 <Info className="size-4" />
               </span>
               <div>
-                <p className="text-[11.5px] font-semibold">Workspace settings</p>
-                <p className="mt-0.5 text-[10.5px] leading-relaxed text-muted-foreground">
+                <p className="text-xs font-semibold">Workspace settings</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                   Changes are saved to this organization only. Other organizations keep their own
                   profile, invoice rules, payment details and fiscal references. No email, SMS or
                   live payment rail is contacted from this app.
@@ -285,8 +285,8 @@ function SettingsForm({
 
               <div className="flex items-center justify-between gap-4 rounded-lg border border-border p-3.5">
                 <div>
-                  <p className="text-[11.5px] font-medium">Auto-generate monthly invoices</p>
-                  <p className="mt-0.5 text-[10px] text-muted-foreground">
+                  <p className="text-xs font-medium">Auto-generate monthly invoices</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
                     When enabled, the admin dashboard shows a reminder at the start of each month.
                     Generation is always confirmed manually in this demo.
                   </p>
@@ -319,8 +319,8 @@ function SettingsForm({
             <div className="space-y-4 px-5 pb-5">
               <div className="flex items-center justify-between gap-4 rounded-lg border border-border p-3.5">
                 <div>
-                  <p className="text-[11.5px] font-medium">Enable penalties</p>
-                  <p className="mt-0.5 text-[10px] text-muted-foreground">
+                  <p className="text-xs font-medium">Enable penalties</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
                     Penalties are shown as a separate line on overdue invoices, not baked into rent.
                   </p>
                 </div>
@@ -363,7 +363,7 @@ function SettingsForm({
                 </Field>
               </div>
 
-              <div className="rounded-lg bg-accent/70 p-3.5 text-[10.5px] leading-relaxed text-muted-foreground dark:bg-white/[0.04]">
+              <div className="rounded-lg bg-primary-soft/60 p-3.5 text-xs leading-relaxed text-muted-foreground">
                 Example: a {formatCurrency(500_000)} invoice that remains unpaid after the grace
                 period incurs a penalty of{" "}
                 <span className="font-semibold text-foreground">
@@ -417,8 +417,8 @@ function SettingsForm({
                   className="flex items-center justify-between gap-4 rounded-lg border border-border p-3.5"
                 >
                   <div>
-                    <p className="text-[11.5px] font-medium">{channel.label}</p>
-                    <p className="mt-0.5 text-[10px] leading-relaxed text-muted-foreground">
+                    <p className="text-xs font-medium">{channel.label}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                       {channel.description}
                     </p>
                   </div>
@@ -474,8 +474,8 @@ function SettingsForm({
 
               <div className="flex items-center justify-between gap-4 rounded-lg border border-border p-3.5">
                 <div>
-                  <p className="text-[11.5px] font-medium">Require bank transfer verification</p>
-                  <p className="mt-0.5 text-[10px] text-muted-foreground">
+                  <p className="text-xs font-medium">Require bank transfer verification</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
                     Pending bank transfers are excluded from collected rent until approved by the
                     accountant.
                   </p>
@@ -488,7 +488,7 @@ function SettingsForm({
                 />
               </div>
 
-              <div className="flex items-start gap-2 rounded-lg bg-accent/70 px-3 py-2.5 text-[10.5px] leading-relaxed text-muted-foreground dark:bg-white/[0.04]">
+              <div className="flex items-start gap-2 rounded-lg bg-primary-soft/60 px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
                 <Landmark className="mt-0.5 size-3.5 shrink-0" />
                 No live payment rail is connected. Mobile money flows and bank proofs are simulated
                 for demonstration, and Genzura never requests a mobile money PIN.
@@ -510,7 +510,7 @@ function SettingsForm({
             action={<FileBadge className="size-4 text-amber-600 dark:text-amber-400" />}
           >
             <div className="space-y-4 px-5 pb-5">
-              <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-[10.5px] leading-relaxed text-amber-800 dark:border-amber-500/25 dark:bg-amber-500/[0.07] dark:text-amber-200">
+              <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs leading-relaxed text-amber-800 dark:border-amber-500/25 dark:bg-amber-500/[0.07] dark:text-amber-200">
                 <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
                 Genzura does not issue EBM fiscal invoices. Rental invoices and payment receipts are
                 separate documents. The fields below only configure how external references are
@@ -519,8 +519,8 @@ function SettingsForm({
 
               <div className="flex items-center justify-between gap-4 rounded-lg border border-border p-3.5">
                 <div>
-                  <p className="text-[11.5px] font-medium">Enable EBM reference tracking</p>
-                  <p className="mt-0.5 text-[10px] text-muted-foreground">
+                  <p className="text-xs font-medium">Enable EBM reference tracking</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
                     Show the EBM panel on invoices so accountants can record references.
                   </p>
                 </div>
@@ -553,8 +553,8 @@ function SettingsForm({
 
               <div className="flex items-center justify-between gap-4 rounded-lg border border-border p-3.5">
                 <div>
-                  <p className="text-[11.5px] font-medium">Auto-attach reference to receipts</p>
-                  <p className="mt-0.5 text-[10px] text-muted-foreground">
+                  <p className="text-xs font-medium">Auto-attach reference to receipts</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
                     When an EBM reference is recorded, show it on the related payment receipts.
                   </p>
                 </div>
@@ -572,11 +572,11 @@ function SettingsForm({
                 />
               </Field>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/30 px-3 py-2.5">
-                <span className="flex items-center gap-1.5 text-[10.5px]">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-background px-3 py-2.5">
+                <span className="flex items-center gap-1.5 text-xs">
                   <Check className="size-3.5 text-success" /> Fiscal documents remain external
                 </span>
-                <span className="text-[10px] text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   {ebmReferenceCount} references on record
                 </span>
               </div>
