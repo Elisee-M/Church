@@ -32,7 +32,6 @@ import { EmptyState, LoadingPanel } from "@/components/shared/states";
 import { DataTable, type DataTableColumn } from "@/components/tables/data-table";
 import { BuildingFormDialog } from "./building-form-dialog";
 import { SpaceFormDialog } from "./space-form-dialog";
-import { DEMO_SPACES, SHOW_DEMO_SPACES } from "./demo-spaces";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -63,7 +62,6 @@ import { Separator } from "@/components/ui/separator";
 
 type SpaceDialogState = { space?: Space; buildingId?: string } | null;
 type BuildingDialogState = { building?: Building } | null;
-type DisplaySpace = Space & { demo?: boolean; demoTenantName?: string };
 
 export function PropertiesWorkspace() {
   const db = useDatabase();
@@ -96,60 +94,11 @@ export function PropertiesWorkspace() {
     });
   }, [buildingFilter, categoryFilter, db.spaces, db.tenants, query, statusFilter]);
 
-  // Temporary preview cards: they live only in this workspace and are never
-  // written to Supabase. Filter them with the same controls as real spaces.
-  const demoSpaces = React.useMemo<DisplaySpace[]>(() => {
-    if (!SHOW_DEMO_SPACES) return [];
-    const buildingId = db.buildings[0]?.id ?? "";
-    const floorId = db.floors[0]?.id ?? "";
-    return DEMO_SPACES.map((seed) => ({
-      id: seed.id,
-      code: seed.code,
-      name: seed.name,
-      buildingId,
-      floorId,
-      category: seed.category,
-      status: seed.status,
-      sizeSqm: seed.sizeSqm,
-      monthlyRent: seed.monthlyRent,
-      tenantId:
-        seed.tenantIndex === undefined
-          ? undefined
-          : db.tenants[seed.tenantIndex]?.id,
-      description: seed.description,
-      features: [],
-      history: [],
-      demo: true,
-      demoTenantName:
-        seed.tenantIndex === undefined
-          ? undefined
-          : db.tenants[seed.tenantIndex]?.name,
-    }));
-  }, [db.buildings, db.floors, db.tenants]);
-
-  const demoFiltered = React.useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    return demoSpaces.filter((space) => {
-      const matchesQuery =
-        !needle ||
-        `${space.code} ${space.name} ${space.description} ${space.demoTenantName ?? ""}`
-          .toLowerCase()
-          .includes(needle);
-      return (
-        matchesQuery &&
-        (buildingFilter === "all" || space.buildingId === buildingFilter) &&
-        (statusFilter === "all" || space.status === statusFilter) &&
-        (categoryFilter === "all" || space.category === categoryFilter)
-      );
-    });
-  }, [buildingFilter, categoryFilter, demoSpaces, query, statusFilter]);
-
-  const displaySpaces = SHOW_DEMO_SPACES ? [...db.spaces, ...demoSpaces] : db.spaces;
   const metrics = {
-    total: displaySpaces.length,
-    occupied: displaySpaces.filter((space) => space.status === "occupied").length,
-    vacant: displaySpaces.filter((space) => space.status === "vacant").length,
-    potential: displaySpaces.reduce((sum, space) => sum + space.monthlyRent, 0),
+    total: db.spaces.length,
+    occupied: db.spaces.filter((space) => space.status === "occupied").length,
+    vacant: db.spaces.filter((space) => space.status === "vacant").length,
+    potential: db.spaces.reduce((sum, space) => sum + space.monthlyRent, 0),
   };
 
   const columns: DataTableColumn<Space>[] = [
@@ -349,7 +298,6 @@ export function PropertiesWorkspace() {
             assigned tenant.
           </p>
         </div>
-        {SHOW_DEMO_SPACES && <Badge variant="warning">Demo preview</Badge>}
       </div>
 
       <div className="mt-2.5 flex flex-col gap-2.5 rounded-card bg-surface p-3 lg:flex-row lg:items-center">
@@ -429,9 +377,8 @@ export function PropertiesWorkspace() {
 
       <div className="mt-2.5 flex items-center justify-between">
         <p className="text-sm text-muted-foreground">
-          {filtered.length + demoFiltered.length} space
-          {filtered.length + demoFiltered.length === 1 ? "" : "s"}
-          {SHOW_DEMO_SPACES && demoFiltered.length > 0 && ` (${demoFiltered.length} demo)`}
+          {filtered.length} space
+          {filtered.length === 1 ? "" : "s"}
           {buildingFilter !== "all" &&
             ` in ${db.buildings.find((building) => building.id === buildingFilter)?.name}`}
         </p>
@@ -453,7 +400,7 @@ export function PropertiesWorkspace() {
       </div>
 
       {view === "grid" ? (
-        filtered.length === 0 && demoFiltered.length === 0 ? (
+        filtered.length === 0 ? (
           <div className="mt-3 rounded-card bg-surface">
             <EmptyState
               icon={DoorOpen}
@@ -473,12 +420,10 @@ export function PropertiesWorkspace() {
           </div>
         ) : (
           <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-            {([...filtered, ...demoFiltered] as DisplaySpace[]).map((space) => {
-              const isDemo = Boolean(space.demo);
+            {filtered.map((space) => {
               const building = db.buildings.find((item) => item.id === space.buildingId);
               const floor = db.floors.find((item) => item.id === space.floorId);
               const tenant = db.tenants.find((item) => item.id === space.tenantId);
-              const tenantName = isDemo ? space.demoTenantName : tenant?.name;
               return (
                 <Card key={space.id} className="group flex flex-col p-4 transition hover:border-primary/20">
                   <div className="flex items-start justify-between gap-2">
@@ -502,35 +447,32 @@ export function PropertiesWorkspace() {
                         <h3 className="max-w-[170px] truncate text-sm font-semibold">{space.name}</h3>
                       </div>
                     </div>
-                    {!isDemo && (
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon-sm">
-                            <MoreHorizontal className="size-4" />
-                            <span className="sr-only">Space actions</span>
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => setSelectedSpaceId(space.id)}>
-                            <ArrowRight /> View details
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => setSpaceDialog({ space })}>
-                            <Pencil /> Edit space
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    )}
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon-sm">
+                          <MoreHorizontal className="size-4" />
+                          <span className="sr-only">Space actions</span>
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => setSelectedSpaceId(space.id)}>
+                          <ArrowRight /> View details
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setSpaceDialog({ space })}>
+                          <Pencil /> Edit space
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
 
                   <p className="mt-3 text-sm text-muted-foreground">
-                    {building?.name ?? (isDemo ? "SUKISA Center" : "No building")} ·{" "}
-                    {floor?.name ?? (isDemo ? "Ground floor" : "No floor")}
+                    {building?.name ?? "No building"} ·{" "}
+                    {floor?.name ?? "No floor"}
                   </p>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <StatusBadge status={space.status} label={SPACE_STATUS_LABELS[space.status]} />
                     <Badge variant="neutral">{SPACE_CATEGORY_LABELS[space.category]}</Badge>
                     <Badge variant="neutral">{space.sizeSqm} m²</Badge>
-                    {isDemo && <Badge variant="warning">Demo</Badge>}
                   </div>
 
                   <div className="mt-3 flex items-center justify-between border-t border-border/70 pt-3">
@@ -538,48 +480,31 @@ export function PropertiesWorkspace() {
                       <p className="text-xs uppercase tracking-wide text-muted-foreground">Monthly rent</p>
                       <p className="text-sm font-semibold">{formatCurrency(space.monthlyRent)}</p>
                     </div>
-                    {tenantName ? (
-                      isDemo ? (
-                        <span className="flex items-center gap-2 text-xs text-muted-foreground">
-                          <Avatar className="size-6">
-                            <AvatarFallback className="text-xs">
-                              {initials(tenantName)}
-                            </AvatarFallback>
-                          </Avatar>
-                          <span className="max-w-[90px] truncate">{tenantName}</span>
-                        </span>
-                      ) : (
-                        <Link
-                          href={`/admin/tenants/${tenant!.id}`}
-                          className="flex items-center gap-2 text-xs text-muted-foreground transition hover:text-foreground"
-                        >
-                          <Avatar className="size-6">
-                            <AvatarFallback className="text-xs">
-                              {initials(tenant!.name)}
-                            </AvatarFallback>
-                          </Avatar>
-                          <span className="max-w-[90px] truncate">{tenant!.name}</span>
-                        </Link>
-                      )
+                    {tenant ? (
+                      <Link
+                        href={`/admin/tenants/${tenant.id}`}
+                        className="flex items-center gap-2 text-xs text-muted-foreground transition hover:text-foreground"
+                      >
+                        <Avatar className="size-6">
+                          <AvatarFallback className="text-xs">
+                            {initials(tenant.name)}
+                          </AvatarFallback>
+                        </Avatar>
+                        <span className="max-w-[90px] truncate">{tenant.name}</span>
+                      </Link>
                     ) : (
                       <span className="text-xs italic text-muted-foreground">No tenant</span>
                     )}
                   </div>
 
-                  {isDemo ? (
-                    <Button variant="outline" size="sm" className="mt-3 w-full" disabled>
-                      Demo space
-                    </Button>
-                  ) : (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="mt-3 w-full"
-                      onClick={() => setSelectedSpaceId(space.id)}
-                    >
-                      Open space <ArrowRight className="size-4" />
-                    </Button>
-                  )}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="mt-3 w-full"
+                    onClick={() => setSelectedSpaceId(space.id)}
+                  >
+                    Open space <ArrowRight className="size-4" />
+                  </Button>
                 </Card>
               );
             })}
