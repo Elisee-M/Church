@@ -44,6 +44,7 @@ export const INVOICE_STATUS_LABELS: Record<InvoiceStatus, string> = {
   pending: "Pending",
   overdue: "Overdue",
   draft: "Draft",
+  cancelled: "Cancelled",
 };
 
 export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
@@ -107,6 +108,7 @@ export const STATUS_TONE: Record<
   expiring: "warning",
   reserved: "info",
   draft: "neutral",
+  cancelled: "neutral",
   inactive: "neutral",
   terminated: "neutral",
   vacant: "neutral",
