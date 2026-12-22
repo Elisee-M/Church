@@ -39,7 +39,12 @@ export function RecordPaymentDialog({
 }) {
   const db = useDatabase();
   const openInvoices = db.invoices
-    .filter((invoice) => invoice.status !== "draft" && invoiceBalance(invoice) > 0)
+    .filter(
+      (invoice) =>
+        invoice.status !== "draft" &&
+        invoice.status !== "cancelled" &&
+        invoiceBalance(invoice) > 0,
+    )
     .sort((a, b) => b.issueDate.localeCompare(a.issueDate));
   const initialInvoice =
     openInvoices.find((invoice) => invoice.id === defaultInvoiceId) ?? openInvoices[0];
