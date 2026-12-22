@@ -49,7 +49,12 @@ export function AdminDashboard() {
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, 5);
   const outstanding = db.invoices
-    .filter((invoice) => invoice.status !== "draft" && invoiceBalance(invoice) > 0)
+    .filter(
+      (invoice) =>
+        invoice.status !== "draft" &&
+        invoice.status !== "cancelled" &&
+        invoiceBalance(invoice) > 0,
+    )
     .sort((a, b) => b.dueDate.localeCompare(a.dueDate))
     .slice(0, 5);
   const pendingVerification = db.payments.filter((payment) => payment.verification === "pending");
@@ -87,7 +92,7 @@ export function AdminDashboard() {
     <div className="animate-fade-in">
       <PageHeader
         title={greeting}
-        description={`Here is what is happening across the church's property portfolio on ${formatDate(new Date(), "long")}.`}
+        description={`Here is what is happening across your property portfolio on ${formatDate(new Date(), "long")}.`}
         actions={
           <>
             <Button variant="outline" size="sm" asChild>
