@@ -51,6 +51,7 @@ export function ReceiptsWorkspace() {
   const missingEbm = db.invoices.filter(
     (invoice) =>
       invoice.status !== "draft" &&
+      invoice.status !== "cancelled" &&
       invoice.ebmStatus === "not_issued" &&
       (invoice.status === "paid" || invoice.amountPaid > 0),
   );
