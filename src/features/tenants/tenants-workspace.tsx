@@ -213,7 +213,7 @@ export function TenantsWorkspace() {
     <div className="animate-fade-in">
       <PageHeader
         title="Tenants"
-        description="People and companies renting church property. Each tenant can hold multiple spaces."
+        description="People and companies renting your property. Each tenant can hold multiple spaces."
         actions={
           <Button size="sm" onClick={() => setDialog({})}>
             <Plus className="size-3.5" /> Add tenant
