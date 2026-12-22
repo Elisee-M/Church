@@ -58,7 +58,10 @@ export function GenerateInvoicesDialog({ onClose }: { onClose: () => void }) {
     return sum + agreement.lineItems.reduce((lineSum, line) => lineSum + line.monthlyRent, 0);
   }, 0);
   const openBalances = db.invoices.filter(
-    (invoice) => invoice.status !== "draft" && invoiceBalance(invoice) > 0,
+    (invoice) =>
+      invoice.status !== "draft" &&
+      invoice.status !== "cancelled" &&
+      invoiceBalance(invoice) > 0,
   ).length;
 
   const submit = async () => {
