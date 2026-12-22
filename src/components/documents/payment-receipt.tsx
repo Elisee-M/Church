@@ -78,10 +78,19 @@ export function PaymentReceiptDocument({
       <div className="p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <Logo className="h-9" />
+            {org.logoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={org.logoUrl}
+                alt={org.name || "Organization"}
+                className="h-9 w-auto max-w-40 object-contain"
+              />
+            ) : (
+              <Logo className="h-9" />
+            )}
             <p className="mt-3 font-display text-lg font-semibold">{orgName}</p>
             <p className="mt-1 max-w-sm text-xs leading-5 text-muted-foreground">
-              {orgContact || "Church property and rental office"}
+              {orgContact || "Property and rental office"}
             </p>
             {org.tin && <p className="mt-1 text-xs text-muted-foreground">TIN: {org.tin}</p>}
           </div>
