@@ -2,6 +2,7 @@
 
 import type { Database, Invoice, Payment } from "@/types";
 import {
+  INVOICE_STATUS_LABELS,
   PAYMENT_METHOD_LABELS,
   PAYMENT_STATUS_LABELS,
   VERIFICATION_LABELS,
@@ -50,7 +51,7 @@ export async function downloadReceiptPdf(payment: Payment, db: Database) {
   doc.setTextColor(107, 114, 128);
   y += 16;
   const orgLine = [org.address, org.city, org.phone, org.email].filter(Boolean).join(" · ");
-  doc.text(orgLine || "Church property and rental office", margin, y);
+  doc.text(orgLine || "Property and rental office", margin, y);
   if (org.tin) {
     y += 13;
     doc.text(`TIN: ${org.tin}`, margin, y);
@@ -239,120 +240,211 @@ export async function downloadInvoicePdf(invoice: Invoice, db: Database) {
   const jsPDF = await getJsPdf();
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   const pageW = doc.internal.pageSize.getWidth();
-  const margin = 40;
-  let y = 46;
+  const pageH = doc.internal.pageSize.getHeight();
+  const margin = 48;
+  const contentW = pageW - margin * 2;
 
   const tenant = db.tenants.find((t) => t.id === invoice.tenantId);
   const org = db.settings.organization;
+  const orgName = org.name || org.legalName || "Organization";
+  const preparedBy = db.users.find((user) => user.id === invoice.createdBy)?.name ?? "Staff";
   const balance = Math.max(invoice.amount - invoice.amountPaid, 0);
+  const penalty = invoice.penaltyAmount ?? 0;
 
-  doc.setFillColor(20, 43, 74);
-  doc.rect(0, 0, pageW, 8, "F");
+  const quantity = (value?: number) => (value && value > 0 ? value : 1);
+  const unitPrice = (line: Invoice["lineItems"][number]) => line.unitPrice ?? line.amount;
+  const lineTotal = (line: Invoice["lineItems"][number]) => quantity(line.quantity) * unitPrice(line);
+  const linesTotal = invoice.lineItems.reduce((sum, line) => sum + lineTotal(line), 0);
+  const grandTotal = invoice.lineItems.length ? linesTotal + penalty : invoice.amount;
+  const statusLabel = INVOICE_STATUS_LABELS[invoice.status] ?? invoice.status;
 
+  const dayMonthYear = (value: string) => {
+    const date = new Date(`${value}T00:00:00`);
+    if (Number.isNaN(date.getTime())) return "—";
+    return `${String(date.getDate()).padStart(2, "0")}/${String(date.getMonth() + 1).padStart(2, "0")}/${date.getFullYear()}`;
+  };
+  const formatQuantity = (value: number) =>
+    Number.isInteger(value) ? String(value) : value.toFixed(2).replace(/0$/, "");
+
+  const black: [number, number, number] = [17, 17, 17];
+  const grey: [number, number, number] = [107, 114, 128];
+  const lightGrey: [number, number, number] = [229, 231, 235];
+
+  // Header: organization details from settings on the left, document title on the right.
   doc.setFont("helvetica", "bold");
   doc.setFontSize(18);
-  doc.setTextColor(20, 43, 74);
-  doc.text(org.name || "Genzura", margin, y);
+  doc.setTextColor(...black);
+  doc.text(orgName, margin, 52);
+
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(10);
-  doc.setTextColor(100);
-  y += 18;
-  doc.text("Rental Invoice (not an EBM fiscal invoice)", margin, y);
+  doc.setFontSize(8.5);
+  doc.setTextColor(...grey);
+  let orgY = 67;
+  if (org.tin) {
+    doc.text(`TIN: ${org.tin}`, margin, orgY);
+    orgY += 11;
+  }
+  const orgAddress = [org.address, org.city].filter(Boolean).join(", ");
+  if (orgAddress) {
+    const lines = doc.splitTextToSize(orgAddress, contentW / 2 - 20);
+    doc.text(lines, margin, orgY);
+    orgY += lines.length * 11;
+  }
+  if (org.phone) {
+    doc.text(`Tel: ${org.phone}`, margin, orgY);
+    orgY += 11;
+  }
 
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(10);
-  doc.setTextColor(100);
-  doc.text("Invoice", pageW - margin, 40, { align: "right" });
-  doc.setFontSize(13);
-  doc.setTextColor(15, 23, 42);
-  doc.text(invoice.number, pageW - margin, 58, { align: "right" });
+  doc.setFontSize(16);
+  doc.setTextColor(...black);
+  doc.text("RENTAL INVOICE", pageW - margin, 46, { align: "right" });
+  doc.setFontSize(11);
+  doc.text(invoice.number, pageW - margin, 64, { align: "right" });
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
-  doc.setTextColor(100);
-  doc.text(`Issued: ${formatDate(invoice.issueDate)}`, pageW - margin, 74, { align: "right" });
-  doc.text(`Due: ${formatDate(invoice.dueDate)}`, pageW - margin, 88, { align: "right" });
+  doc.setTextColor(...grey);
+  doc.text(formatDate(invoice.issueDate), pageW - margin, 80, { align: "right" });
+  doc.setFontSize(8);
+  doc.text(String(statusLabel).toUpperCase(), pageW - margin, 94, { align: "right" });
 
-  y = 110;
-  doc.setDrawColor(226);
-  doc.line(margin, y, pageW - margin, y);
-  y += 18;
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(9);
-  doc.setTextColor(100);
-  doc.text("FROM", margin, y);
-  doc.text("BILLED TO", pageW / 2 + 10, y);
-  y += 14;
-  doc.setFont("helvetica", "bold");
-  doc.setTextColor(15, 23, 42);
-  doc.text(org.legalName || org.name || "Genzura", margin, y);
-  doc.text(tenant?.name ?? "Tenant", pageW / 2 + 10, y);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(9);
-  doc.setTextColor(90);
-  y += 14;
-  const fromLines = [org.address, org.tin ? `TIN: ${org.tin}` : ""].filter(Boolean).join("\n");
-  const toLines = [tenant?.email, tenant?.phone, tenant?.tin ? `TIN: ${tenant.tin}` : ""].filter(Boolean).join("\n");
-  doc.text(doc.splitTextToSize(fromLines || "—", pageW / 2 - margin - 10), margin, y);
-  doc.text(doc.splitTextToSize(toLines || "—", pageW / 2 - margin - 10), pageW / 2 + 10, y);
-  y += 46;
+  let y = Math.max(orgY, 104) + 6;
+  doc.setDrawColor(...lightGrey);
   doc.line(margin, y, pageW - margin, y);
   y += 20;
 
-  // Table header
-  doc.setFont("helvetica", "bold");
-  doc.setTextColor(100);
-  doc.text("Description", margin, y);
-  doc.text("Amount", pageW - margin, y, { align: "right" });
-  y += 8;
-  doc.line(margin, y, pageW - margin, y);
-  y += 16;
+  // Customer block
   doc.setFont("helvetica", "normal");
-  doc.setTextColor(15, 23, 42);
-  for (const line of invoice.lineItems ?? []) {
-    if (y > 720) { doc.addPage(); y = 50; }
-    const desc = doc.splitTextToSize(line.description || "Item", pageW - margin * 2 - 120);
-    doc.text(desc, margin, y);
-    doc.setFont("helvetica", "bold");
-    doc.text(formatCurrency(line.amount), pageW - margin, y, { align: "right" });
+  doc.setFontSize(8);
+  doc.setTextColor(...grey);
+  doc.text("PREPARED FOR", margin, y);
+  doc.text("VALID UNTIL", pageW - margin, y, { align: "right" });
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(9.5);
+  doc.setTextColor(...black);
+  doc.text(tenant?.name ?? "Customer", margin, y + 13);
+  doc.text(dayMonthYear(invoice.dueDate), pageW - margin, y + 13, { align: "right" });
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8.5);
+  doc.setTextColor(...grey);
+  const customerLines = [tenant?.phone, tenant?.email].filter(Boolean) as string[];
+  customerLines.forEach((line, index) => {
+    doc.text(line, margin, y + 25 + index * 11);
+  });
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  doc.text("PREPARED BY", pageW - margin, y + 29, { align: "right" });
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(9.5);
+  doc.setTextColor(...black);
+  doc.text(preparedBy, pageW - margin, y + 42, { align: "right" });
+
+  y += Math.max(42, 25 + customerLines.length * 11) + 14;
+  doc.setDrawColor(...lightGrey);
+  doc.line(margin, y, pageW - margin, y);
+  y += 20;
+
+  // Items table
+  const colQty = margin + 250;
+  const colUnit = margin + 262;
+  const colPrice = margin + 400;
+  const colTotal = pageW - margin;
+
+  const tableHeader = () => {
     doc.setFont("helvetica", "normal");
-    y += Math.max(16, desc.length * 12);
+    doc.setFontSize(8);
+    doc.setTextColor(...grey);
+    doc.text("ITEM", margin, y);
+    doc.text("QTY", colQty, y, { align: "right" });
+    doc.text("UNIT", colUnit, y);
+    doc.text("PRICE", colPrice, y, { align: "right" });
+    doc.text("TOTAL", colTotal, y, { align: "right" });
+    y += 7;
+    doc.setDrawColor(...lightGrey);
+    doc.line(margin, y, pageW - margin, y);
+    y += 14;
+  };
+  tableHeader();
+
+  for (const line of invoice.lineItems) {
+    const description = doc.splitTextToSize(line.description || "Item", 225);
+    const rowHeight = Math.max(description.length * 10, 11) + 10;
+    if (y + rowHeight > pageH - 130) {
+      doc.addPage();
+      y = 56;
+      tableHeader();
+    }
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.setTextColor(...black);
+    doc.text(description, margin, y);
+    doc.text(formatQuantity(quantity(line.quantity)), colQty, y, { align: "right" });
+    doc.setTextColor(...grey);
+    doc.text(line.unit ?? "month", colUnit, y);
+    doc.setTextColor(...black);
+    doc.text(formatCurrency(unitPrice(line)), colPrice, y, { align: "right" });
+    doc.setFont("helvetica", "bold");
+    doc.text(formatCurrency(lineTotal(line)), colTotal, y, { align: "right" });
+
+    y += rowHeight;
+    doc.setDrawColor(...lightGrey);
+    doc.line(margin, y - 5, pageW - margin, y - 5);
   }
 
-  y += 8;
-  doc.line(margin, y, pageW - margin, y);
-  y += 18;
-  const totalsX = pageW - margin - 180;
-  const row = (label: string, value: string, bold = false) => {
-    doc.setFont("helvetica", bold ? "bold" : "normal");
-    doc.setTextColor(bold ? 15 : 100, bold ? 23 : 100, bold ? 42 : 100);
+  if (!invoice.lineItems.length) {
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.setTextColor(...grey);
+    doc.text("No line items on this invoice.", margin, y);
+    y += 18;
+  }
+
+  // Totals, right aligned under the table
+  y += 14;
+  const totalsX = pageW - margin - 190;
+  doc.setDrawColor(...lightGrey);
+  doc.line(totalsX, y - 8, pageW - margin, y - 8);
+  y += 6;
+
+  const totalRow = (label: string, value: string, strong = false) => {
+    doc.setFont("helvetica", strong ? "bold" : "normal");
+    doc.setFontSize(strong ? 11 : 9);
+    doc.setTextColor(...(strong ? black : grey));
     doc.text(label, totalsX, y);
     doc.text(value, pageW - margin, y, { align: "right" });
-    y += 16;
+    y += strong ? 17 : 14;
   };
-  row("Subtotal", formatCurrency(invoice.amount));
-  row("Paid to date", formatCurrency(invoice.amountPaid));
-  row("Balance due", formatCurrency(balance), true);
 
-  y += 10;
-  doc.setDrawColor(226);
-  doc.line(margin, y, pageW - margin, y);
-  y += 16;
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(8.5);
-  doc.setTextColor(120);
-  const footer = db.settings.invoices.footerNote || "";
-  if (footer) {
-    doc.text(doc.splitTextToSize(footer, pageW - margin * 2), margin, y);
-    y += 14;
+  if (penalty > 0) totalRow("Penalty", formatCurrency(penalty));
+  totalRow("TOTAL", formatCurrency(grandTotal), true);
+  totalRow("Paid to date", formatCurrency(invoice.amountPaid));
+  doc.setDrawColor(...lightGrey);
+  doc.line(totalsX, y - 8, pageW - margin, y - 8);
+  totalRow("Balance due", formatCurrency(balance), true);
+
+  // Footer on every page
+  const pages = doc.getNumberOfPages();
+  for (let page = 1; page <= pages; page += 1) {
+    doc.setPage(page);
+    const footerY = pageH - 44;
+    doc.setDrawColor(...lightGrey);
+    doc.line(margin, footerY - 14, pageW - margin, footerY - 14);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7.5);
+    doc.setTextColor(...grey);
+    const footerNote = db.settings.invoices.footerNote
+      ? `${db.settings.invoices.footerNote} `
+      : "";
+    const footerLines = doc.splitTextToSize(
+      `${footerNote}Generated with Genzura · Provided by ${orgName}. This rental invoice is not an EBM fiscal invoice.`,
+      contentW - 70,
+    );
+    doc.text(footerLines, margin, footerY);
+    doc.text(`Page ${page} of ${pages}`, pageW - margin, footerY, { align: "right" });
   }
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(8.5);
-  doc.setTextColor(120);
-  doc.text(
-    `Generated with Genzura · Provided by ${org.name || "the organization"}`,
-    margin,
-    y,
-  );
 
   doc.save(`invoice-${safeName(invoice.number)}.pdf`);
 }
