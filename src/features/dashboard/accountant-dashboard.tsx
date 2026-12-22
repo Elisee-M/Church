@@ -63,7 +63,12 @@ export function AccountantDashboard() {
     .reduce((sum, payment) => sum + payment.amount, 0);
   const awaitingAmount = pending.reduce((sum, payment) => sum + payment.amount, 0);
   const outstanding = db.invoices
-    .filter((invoice) => invoiceBalance(invoice) > 0 && invoice.status !== "draft")
+    .filter(
+      (invoice) =>
+        invoiceBalance(invoice) > 0 &&
+        invoice.status !== "draft" &&
+        invoice.status !== "cancelled",
+    )
     .sort((a, b) => invoiceBalance(b) - invoiceBalance(a))
     .slice(0, 4);
   const overdue = getOverdueSummary(db.invoices);
