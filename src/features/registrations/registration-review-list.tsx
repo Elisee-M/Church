@@ -28,7 +28,11 @@ export function RegistrationReviewList({
 
   const review = async (request: RegistrationRequestRow, decision: "approved" | "rejected") => {
     try {
-      await reviewRegistrationAction(request.id, decision);
+      const result = await reviewRegistrationAction(request.id, decision);
+      if (!result.ok) {
+        toast.error("Could not review this request", { description: result.message });
+        return;
+      }
       toast.success(decision === "approved" ? "Registration confirmed" : "Registration rejected", {
         description:
           decision === "approved"
@@ -37,7 +41,10 @@ export function RegistrationReviewList({
       });
       router.refresh();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not review this request.");
+      toast.error(
+        "Could not review this request",
+        { description: error instanceof Error ? error.message : undefined },
+      );
     }
   };
 
