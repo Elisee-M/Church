@@ -304,6 +304,8 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
     history: [],
   }));
 
+  const spaceCodeById = new Map(spaces.map((space) => [space.id, space.code]));
+
   const tenants: Tenant[] = asArray<any>(tenantsRes.data).map((t) => ({
     id: t.id,
     type: t.tenant_type ?? "individual",
@@ -364,6 +366,9 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
       spaceId: it.space_id ?? "",
       description: it.description ?? "",
       amount: Number(it.total ?? it.unit_price ?? 0),
+      quantity: Number(it.quantity ?? 1),
+      unitPrice: Number(it.unit_price ?? it.total ?? 0),
+      unit: it.space_id ? (spaceCodeById.get(it.space_id) ?? "month") : "month",
     });
     itemsByInvoice.set(it.invoice_id, list);
   }
@@ -380,7 +385,6 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
     const ebm = ebms[0];
     let status = inv.status as string;
     if (status === "issued") status = "pending";
-    if (status === "cancelled") status = "draft";
     if (status === "partially_paid") status = "partial";
     return {
       id: inv.id,
@@ -398,6 +402,7 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
       ebmReference: ebm?.ebm_reference ?? undefined,
       ebmStatus: ebm ? (ebm.document_path ? "document_attached" : "reference_recorded") : "not_issued",
       notes: inv.notes ?? undefined,
+      createdBy: inv.created_by ?? undefined,
       createdAt: inv.created_at,
     };
   });
