@@ -20,7 +20,11 @@ export function RegisterForm() {
     setPending(true);
     setError(null);
     try {
-      await submitRegistrationAction({ fullName, phone });
+      const result = await submitRegistrationAction({ fullName, phone });
+      if (!result.ok) {
+        setError(result.message);
+        return;
+      }
       setSubmitted(true);
     } catch (submitError) {
       setError(
