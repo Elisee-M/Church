@@ -6,7 +6,6 @@ import {
   Building2,
   Check,
   FileBadge,
-  ImagePlus,
   Info,
   Landmark,
   Percent,
@@ -127,33 +126,31 @@ function SettingsForm({
           >
             <div className="space-y-4 px-5 pb-5">
               <div className="flex flex-wrap items-center gap-4 rounded-lg border border-border bg-muted/25 p-3.5">
-                <div className="flex h-12 items-center rounded-md bg-[#142B4A] px-3">
-                  <Image
-                    src="/assets/genzura-logo.png"
-                    alt="Genzura"
-                    width={160}
-                    height={44}
-                    className="h-8 w-auto object-contain"
-                  />
+                <div className="flex h-12 min-w-24 items-center justify-center rounded-md bg-[#142B4A] px-3">
+                  {organization.logoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={organization.logoUrl}
+                      alt={organization.name || "Organization"}
+                      className="max-h-8 w-auto max-w-40 object-contain"
+                    />
+                  ) : (
+                    <Image
+                      src="/assets/genzura-logo.png"
+                      alt="Genzura"
+                      width={160}
+                      height={44}
+                      className="h-8 w-auto object-contain"
+                    />
+                  )}
                 </div>
                 <div className="flex-1">
-                  <p className="text-xs font-medium">Workspace logo</p>
+                  <p className="text-xs font-medium">Organization logo</p>
                   <p className="text-xs text-muted-foreground">
-                    The workspace logo used across the application.
+                    Shown on invoices, receipts and tenant-facing documents. Set the image URL
+                    below.
                   </p>
                 </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() =>
-                    toast.message("Logo replacement unavailable", {
-                      description:
-                        "Uploading a new logo is not available yet. The current brand asset is preserved.",
-                    })
-                  }
-                >
-                  <ImagePlus className="size-3.5" /> Replace logo
-                </Button>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
@@ -173,12 +170,17 @@ function SettingsForm({
                     }
                   />
                 </Field>
-                <Field label="Church name" htmlFor="org-church">
+                <Field
+                  label="Logo URL"
+                  htmlFor="org-logo"
+                  hint="Leave empty to use the Genzura logo."
+                >
                   <Input
-                    id="org-church"
-                    value={organization.churchName}
+                    id="org-logo"
+                    placeholder="https://… or /assets/logo.png"
+                    value={organization.logoUrl}
                     onChange={(event) =>
-                      setOrganization({ ...organization, churchName: event.target.value })
+                      setOrganization({ ...organization, logoUrl: event.target.value })
                     }
                   />
                 </Field>
