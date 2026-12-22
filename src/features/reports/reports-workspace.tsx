@@ -98,7 +98,12 @@ export function ReportsWorkspace({ mode = "admin" }: { mode?: "admin" | "account
       : "—";
 
   const outstanding = db.invoices
-    .filter((invoice) => invoice.status !== "draft" && invoiceBalance(invoice) > 0)
+    .filter(
+      (invoice) =>
+        invoice.status !== "draft" &&
+        invoice.status !== "cancelled" &&
+        invoiceBalance(invoice) > 0,
+    )
     .sort((a, b) => invoiceBalance(b) - invoiceBalance(a));
   const maxChannel = Math.max(...channels.map((item) => item.total), 1);
   const paidThisMonth = db.payments
