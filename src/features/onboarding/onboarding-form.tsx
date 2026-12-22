@@ -24,13 +24,17 @@ export function OnboardingForm() {
 
     setPending(true);
     try {
-      await createOrganizationAction({
+      const result = await createOrganizationAction({
         name,
         legalName: String(form.get("legalName") ?? "").trim() || undefined,
         email: String(form.get("email") ?? "").trim() || undefined,
         phone: String(form.get("phone") ?? "").trim() || undefined,
         address: String(form.get("address") ?? "").trim() || undefined,
       });
+      if (!result.ok) {
+        toast.error("Could not create workspace", { description: result.message });
+        return;
+      }
       toast.success("Workspace created");
       router.replace("/admin/dashboard");
       router.refresh();
