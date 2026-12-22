@@ -54,7 +54,7 @@ export function EbmReferencePanel({
       ) : (
         <p className="mt-3 rounded-lg border border-dashed border-amber-300 px-3 py-3 text-xs leading-relaxed text-muted-foreground dark:border-amber-500/25">
           No EBM reference has been recorded for this rental invoice. The fiscal invoice is issued in the
-          church&apos;s EBM solution — Genzura only stores the reference and optional PDF.
+          organization&apos;s EBM solution — Genzura only stores the reference and optional PDF.
         </p>
       )}
 
