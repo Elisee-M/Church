@@ -10,7 +10,7 @@
 endobj
 4 0 obj
 <<
-/Length 8951
+/Length 8944
 >>
 stream
 0.200025 w
@@ -46,21 +46,21 @@ BT
 11.2699999999999996 TL
 0.157 g
 48. 693.8899999999999864 Td
-(Genzura is a church property and rental management web application. It provides portals for Administrators,) Tj
+(Genzura is a property and rental management web application. It provides portals for Administrators, Accountants,) Tj
 ET
 BT
 /F1 9.8 Tf
 11.2699999999999996 TL
 0.157 g
 48. 680.8899999999999864 Td
-(Accountants, and Tenants to manage properties/spaces, tenants, rental agreements, invoices, payments,) Tj
+(and Tenants to manage properties/spaces, tenants, rental agreements, invoices, payments, receipts/EBM) Tj
 ET
 BT
 /F1 9.8 Tf
 11.2699999999999996 TL
 0.157 g
 48. 667.8899999999999864 Td
-(receipts/EBM references, expenses, reports, and settings.) Tj
+(references, expenses, reports, and settings.) Tj
 ET
 BT
 /F2 10.5 Tf
@@ -1542,7 +1542,7 @@ endobj
 23 0 obj
 <<
 /Producer (jsPDF 4.2.1)
-/CreationDate (D:20261115082258+02'00')
+/CreationDate (D:20261222041756-05'00')
 >>
 endobj
 24 0 obj
@@ -1556,37 +1556,37 @@ endobj
 xref
 0 25
 0000000000 65535 f 
-0000026536 00000 n 
-0000028369 00000 n 
+0000026529 00000 n 
+0000028362 00000 n 
 0000000015 00000 n 
 0000000152 00000 n 
-0000009155 00000 n 
-0000009292 00000 n 
-0000018759 00000 n 
-0000018896 00000 n 
-0000026605 00000 n 
-0000026730 00000 n 
-0000026861 00000 n 
-0000026995 00000 n 
-0000027133 00000 n 
-0000027257 00000 n 
-0000027386 00000 n 
-0000027518 00000 n 
-0000027654 00000 n 
-0000027782 00000 n 
-0000027909 00000 n 
-0000028038 00000 n 
-0000028171 00000 n 
-0000028273 00000 n 
-0000028621 00000 n 
-0000028707 00000 n 
+0000009148 00000 n 
+0000009285 00000 n 
+0000018752 00000 n 
+0000018889 00000 n 
+0000026598 00000 n 
+0000026723 00000 n 
+0000026854 00000 n 
+0000026988 00000 n 
+0000027126 00000 n 
+0000027250 00000 n 
+0000027379 00000 n 
+0000027511 00000 n 
+0000027647 00000 n 
+0000027775 00000 n 
+0000027902 00000 n 
+0000028031 00000 n 
+0000028164 00000 n 
+0000028266 00000 n 
+0000028614 00000 n 
+0000028700 00000 n 
 trailer
 <<
 /Size 25
 /Root 24 0 R
 /Info 23 0 R
-/ID [ <69FDA1430AB441D6FB670616DD35AF79> <69FDA1430AB441D6FB670616DD35AF79> ]
+/ID [ <CE5C62367198E4C4BA7CE01C4AE0807E> <CE5C62367198E4C4BA7CE01C4AE0807E> ]
 >>
 startxref
-28811
+28804
 %%EOF
