@@ -2,7 +2,7 @@
 --
 -- Apply supabase/migrations/20261211000000_platform_superadmin.sql first.
 -- The new account must exist before this runs. Organization memberships are
--- not touched: eliseemugiraneza4@gmail.com stays an admin of EAR Shyira diocese.
+-- not touched: eliseemugiraneza4@gmail.com stays an admin of their existing organization.
 
 insert into public.platform_admins (user_id)
 select id
