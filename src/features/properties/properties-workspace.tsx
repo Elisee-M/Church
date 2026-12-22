@@ -185,7 +185,7 @@ export function PropertiesWorkspace() {
     <div className="animate-fade-in">
       <PageHeader
         title="Properties"
-        description="Manage buildings, floors, and rentable spaces across the church's portfolio."
+        description="Manage buildings, floors, and rentable spaces across your portfolio."
         actions={
           <>
             <Button variant="outline" size="sm" onClick={() => setBuildingDialog({})}>
