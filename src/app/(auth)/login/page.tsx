@@ -5,7 +5,7 @@ import { LoadingPanel } from "@/components/shared/states";
 
 export const metadata: Metadata = {
   title: "Sign in",
-  description: "Sign in to Genzura church property and rental management.",
+  description: "Sign in to Genzura property and rental management.",
 };
 
 export default function LoginPage() {
