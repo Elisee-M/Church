@@ -97,13 +97,19 @@ export type Agreement = {
   createdAt: string;
 };
 
-export type InvoiceStatus = "paid" | "partial" | "pending" | "overdue" | "draft";
+export type InvoiceStatus = "paid" | "partial" | "pending" | "overdue" | "draft" | "cancelled";
 
 export type InvoiceLine = {
   id: string;
   spaceId: string;
   description: string;
   amount: number;
+  /** Quantity on the invoice line (invoice_items.quantity). */
+  quantity?: number;
+  /** Price per unit (invoice_items.unit_price). */
+  unitPrice?: number;
+  /** Short unit label, e.g. the space code or "month". */
+  unit?: string;
 };
 
 export type EbmStatus = "not_issued" | "reference_recorded" | "document_attached";
@@ -124,6 +130,7 @@ export type Invoice = {
   ebmReference?: string;
   ebmStatus: EbmStatus;
   notes?: string;
+  createdBy?: string;
   createdAt: string;
 };
 
