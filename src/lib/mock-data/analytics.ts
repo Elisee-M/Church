@@ -24,7 +24,10 @@ export function invoiceIsPastDue(invoice: Invoice) {
 export function getOverdueSummary(invoices: Invoice[]) {
   const overdue = invoices
     .filter(
-      (invoice) => invoice.status !== "draft" && invoiceIsPastDue(invoice),
+      (invoice) =>
+        invoice.status !== "draft" &&
+        invoice.status !== "cancelled" &&
+        invoiceIsPastDue(invoice),
     )
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
 
@@ -54,7 +57,10 @@ export function getDashboardMetrics(db: Database) {
     .filter((payment) => payment.status === "completed" && payment.date.startsWith(month))
     .reduce((sum, payment) => sum + payment.amount, 0);
   const unpaidInvoices = db.invoices.filter(
-    (invoice) => invoice.status !== "draft" && invoiceBalance(invoice) > 0,
+    (invoice) =>
+      invoice.status !== "draft" &&
+      invoice.status !== "cancelled" &&
+      invoiceBalance(invoice) > 0,
   );
   const overdueInvoices = unpaidInvoices.filter(
     (invoice) => invoice.status === "overdue" || invoiceIsPastDue(invoice),
