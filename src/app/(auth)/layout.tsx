@@ -9,7 +9,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div>
           <p className="font-display text-2xl font-semibold tracking-[-0.03em]">Genzura</p>
           <p className="mt-3 max-w-sm text-sm leading-6 text-primary-foreground/80">
-            Church property and rental management for organizations that need one clear record of
+            Property and rental management for organizations that need one clear record of
             buildings, people and money.
           </p>
         </div>
@@ -19,8 +19,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             Every building, tenant and rent payment in one place.
           </p>
           <p className="mt-6 text-sm leading-6 text-primary-foreground/80">
-            Built for EAR Shyira diocese and every organization that manages property with
-            Genzura.
+            Built for every organization that manages property with Genzura.
           </p>
         </div>
       </aside>
