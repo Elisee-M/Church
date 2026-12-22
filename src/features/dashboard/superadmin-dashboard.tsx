@@ -24,7 +24,6 @@ type OrganizationRow = {
   id: string;
   name: string | null;
   city: string | null;
-  church_name: string | null;
 };
 
 type OrganizationIdRow = { organization_id: string };
@@ -84,7 +83,7 @@ export async function SuperadminDashboard({
     collectedResult,
     pendingResult,
   ] = await Promise.all([
-    supabase.from("organizations").select("id, name, city, church_name").order("name"),
+    supabase.from("organizations").select("id, name, city").order("name"),
     supabase.from("buildings").select("organization_id"),
     supabase.from("spaces").select("organization_id, occupancy_status"),
     supabase.from("tenants").select("organization_id, status"),
@@ -144,7 +143,7 @@ export async function SuperadminDashboard({
       id: organization.id,
       name: organization.name ?? "Untitled organization",
       location:
-        [organization.city, organization.church_name].filter(Boolean).join(" · ") ||
+        organization.city ||
         "No location recorded",
       buildings: 0,
       spaces: 0,
