@@ -79,3 +79,27 @@ export async function updateInvoiceNotes(invoiceId: string, notes: string) {
   if (error) throw new Error(error.message);
   await refreshDatabase();
 }
+
+/** Edit the fields that are safe to change on an existing invoice. */
+export async function updateInvoiceDetails(
+  invoiceId: string,
+  input: { dueDate?: string; notes?: string },
+) {
+  const supabase = createClient();
+  const patch: Record<string, unknown> = {};
+  if (input.dueDate) patch.due_date = input.dueDate;
+  if (input.notes !== undefined) patch.notes = input.notes.trim() || null;
+  if (!Object.keys(patch).length) return;
+
+  const { error } = await supabase.from("invoices").update(patch).eq("id", invoiceId);
+  if (error) throw new Error(error.message);
+  await refreshDatabase();
+}
+
+/** Move an unpaid invoice through its lifecycle using the existing status enum. */
+export async function setInvoiceStatus(invoiceId: string, status: "issued" | "cancelled") {
+  const supabase = createClient();
+  const { error } = await supabase.from("invoices").update({ status }).eq("id", invoiceId);
+  if (error) throw new Error(error.message);
+  await refreshDatabase();
+}
