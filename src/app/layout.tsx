@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     template: "%s · Genzura",
   },
   description:
-    "Genzura is a modern church property and rental management system for buildings, tenants, agreements, invoices and payments.",
+    "Genzura is a modern property and rental management system for buildings, tenants, agreements, invoices and payments.",
   applicationName: "Genzura",
   icons: {
     icon: "/assets/genzura-logo.png",
