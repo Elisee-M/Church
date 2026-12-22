@@ -4,12 +4,16 @@ import * as React from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  Ban,
   BellRing,
   CalendarClock,
   Download,
   FileBadge,
   FileText,
+  MessageCircle,
+  Pencil,
   ReceiptText,
+  Send,
   ShieldCheck,
   Wallet,
 } from "lucide-react";
@@ -31,14 +35,22 @@ import { EbmReferencePanel } from "@/components/documents/ebm-panel";
 import { downloadInvoicePdf, downloadReceiptPdf } from "@/lib/pdf/download";
 import { RecordPaymentDialog } from "@/features/payments/record-payment-dialog";
 import { EbmReferenceDialog } from "./ebm-reference-dialog";
+import {
+  setInvoiceStatus,
+  updateInvoiceDetails,
+} from "@/lib/services/invoices";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input, Textarea } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -55,6 +67,10 @@ export function InvoiceDetail({
   const db = useDatabase();
   const [payOpen, setPayOpen] = React.useState(false);
   const [ebmOpen, setEbmOpen] = React.useState(false);
+  const [editOpen, setEditOpen] = React.useState(false);
+  const [cancelOpen, setCancelOpen] = React.useState(false);
+  const [dueDate, setDueDate] = React.useState("");
+  const [notes, setNotes] = React.useState("");
   const [receipt, setReceipt] = React.useState<Payment | null>(null);
   const invoice = db.invoices.find((item) => item.id === invoiceId);
   const tenant = invoice ? db.tenants.find((item) => item.id === invoice.tenantId) : undefined;
@@ -88,6 +104,68 @@ export function InvoiceDetail({
   const paidPercent = invoice.amount ? (invoice.amountPaid / invoice.amount) * 100 : 0;
   const canRecord = mode !== "tenant" && balance > 0;
 
+  const downloadPdf = async () => {
+    try {
+      await downloadInvoicePdf(invoice, db);
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Could not download invoice PDF.",
+      );
+    }
+  };
+
+  const shareOnWhatsApp = () => {
+    const phone = (tenant?.phone ?? "").replace(/[^\d]/g, "");
+    const organizationName = db.settings.organization.name || "our office";
+    const message = [
+      tenant?.name ? `Hello ${tenant.name},` : "Hello,",
+      `Invoice ${invoice.number} from ${organizationName}.`,
+      `Amount: ${formatCurrency(invoice.amount)}`,
+      `Balance due: ${formatCurrency(balance)}`,
+      `Due date: ${formatDate(invoice.dueDate)}`,
+    ].join("\n");
+    window.open(
+      `https://wa.me/${phone}?text=${encodeURIComponent(message)}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
+  };
+
+  const openEdit = () => {
+    setDueDate(invoice.dueDate);
+    setNotes(invoice.notes ?? "");
+    setEditOpen(true);
+  };
+
+  const saveEdit = async () => {
+    try {
+      await updateInvoiceDetails(invoice.id, { dueDate, notes });
+      toast.success("Invoice updated");
+      setEditOpen(false);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not update invoice.");
+    }
+  };
+
+  const markSent = async () => {
+    try {
+      await setInvoiceStatus(invoice.id, "issued");
+      toast.success("Invoice marked as sent");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not update invoice.");
+    }
+  };
+
+  const cancelInvoice = async () => {
+    try {
+      await setInvoiceStatus(invoice.id, "cancelled");
+      toast.success("Invoice cancelled");
+      setCancelOpen(false);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not cancel invoice.");
+    }
+  };
+
   return (
     <div className="animate-fade-in">
       <PageHeader
@@ -102,6 +180,12 @@ export function InvoiceDetail({
         actions={
           <>
             <PrintButton />
+            <Button variant="outline" size="sm" onClick={() => void downloadPdf()}>
+              <Download className="size-3.5" /> PDF
+            </Button>
+            <Button variant="outline" size="sm" onClick={shareOnWhatsApp}>
+              <MessageCircle className="size-3.5" /> Share
+            </Button>
             {mode === "tenant" && balance > 0 && (
               <Button size="sm" asChild>
                 <Link href={`/tenant/pay?invoice=${invoice.id}`}>
@@ -257,6 +341,36 @@ export function InvoiceDetail({
                     <Wallet className="size-3.5" /> Record payment
                   </Button>
                 )}
+                {invoice.status !== "cancelled" && (
+                  <Button
+                    variant="outline"
+                    className="w-full justify-start"
+                    size="sm"
+                    onClick={openEdit}
+                  >
+                    <Pencil className="size-3.5" /> Edit invoice
+                  </Button>
+                )}
+                {invoice.status === "draft" && (
+                  <Button
+                    variant="outline"
+                    className="w-full justify-start"
+                    size="sm"
+                    onClick={() => void markSent()}
+                  >
+                    <Send className="size-3.5" /> Mark sent
+                  </Button>
+                )}
+                {invoice.status !== "cancelled" && invoice.amountPaid === 0 && (
+                  <Button
+                    variant="outline"
+                    className="w-full justify-start text-danger-ink"
+                    size="sm"
+                    onClick={() => setCancelOpen(true)}
+                  >
+                    <Ban className="size-3.5" /> Cancel invoice
+                  </Button>
+                )}
                 <Button
                   variant="outline"
                   className="w-full justify-start"
@@ -362,6 +476,54 @@ export function InvoiceDetail({
         />
       )}
       {ebmOpen && <EbmReferenceDialog invoice={invoice} onClose={() => setEbmOpen(false)} />}
+
+      <Dialog open={editOpen} onOpenChange={setEditOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit invoice</DialogTitle>
+            <DialogDescription>
+              Update the due date or internal notes. Line items and amounts are unchanged.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="invoice-due-date">Due date</Label>
+              <Input
+                id="invoice-due-date"
+                type="date"
+                value={dueDate}
+                onChange={(event) => setDueDate(event.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="invoice-notes">Internal notes</Label>
+              <Textarea
+                id="invoice-notes"
+                value={notes}
+                onChange={(event) => setNotes(event.target.value)}
+                placeholder="Visible to administrators and accountants."
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={() => void saveEdit()}>Save changes</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <ConfirmDialog
+        open={cancelOpen}
+        onOpenChange={setCancelOpen}
+        title="Cancel this invoice?"
+        description={`${invoice.number} will be marked as cancelled. It stays in history and no payment is changed.`}
+        confirmLabel="Cancel invoice"
+        cancelLabel="Keep invoice"
+        variant="destructive"
+        onConfirm={() => void cancelInvoice()}
+      />
 
       {receipt && (
         <Dialog open onOpenChange={(open) => !open && setReceipt(null)}>
