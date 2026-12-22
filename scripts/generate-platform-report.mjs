@@ -103,7 +103,7 @@ title("Genzura Platform – Status & How It Works");
 subtitle("Report generated: 2026-11-15. This document summarizes the features currently implemented in the Genzura workspace and explains how they work (based on the current application, Supabase integration, and migrations in this repository).");
 
 heading("1. Overview");
-para("Genzura is a church property and rental management web application. It provides portals for Administrators, Accountants, and Tenants to manage properties/spaces, tenants, rental agreements, invoices, payments, receipts/EBM references, expenses, reports, and settings.");
+para("Genzura is a property and rental management web application. It provides portals for Administrators, Accountants, and Tenants to manage properties/spaces, tenants, rental agreements, invoices, payments, receipts/EBM references, expenses, reports, and settings.");
 subheading("Technology & architecture");
 bullet("Frontend: Next.js App Router, TypeScript, Tailwind CSS, shadcn-style UI, Lucide icons, Recharts, React Hook Form + Zod, next-themes. Currency formatted as RWF.");
 bullet("Backend/data: Supabase (PostgreSQL, Auth, Storage, RLS). The app uses @supabase/supabase-js and @supabase/ssr. SQL migrations are versioned in supabase/migrations with a consolidated script in supabase/all migration.sql.");
