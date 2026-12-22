@@ -298,7 +298,7 @@ export function TenantRentals() {
             <div className="space-y-2.5 px-5 pb-5 text-xs">
               <p className="flex items-center gap-2">
                 <Building2 className="size-3.5 text-muted-foreground" />
-                {db.settings.organization.churchName}
+                {db.settings.organization.name}
               </p>
               <p className="flex items-center gap-2">
                 <Mail className="size-3.5 text-muted-foreground" />
