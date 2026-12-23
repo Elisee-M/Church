@@ -7,8 +7,9 @@ export type Building = {
   district: string;
   city: string;
   floorsCount: number;
+  /** Physical room capacity entered when the building is created. */
+  roomsCount: number;
   description: string;
-  yearBuilt: number;
 };
 
 export type Floor = {
