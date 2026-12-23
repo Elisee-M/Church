@@ -23,14 +23,14 @@ export default async function AdminRegistrationsPage() {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("registration_requests")
-    .select("id, full_name, phone, status, created_at, reviewed_at")
+    .select("*")
     .order("created_at", { ascending: false });
 
   return (
     <div className="animate-fade-in">
       <PageHeader
         title="Registration requests"
-        description="People who asked to register with a name and phone number. Confirm only after checking who they are."
+        description="People who asked to register with a name, email and phone number. Confirm only after checking who they are."
         badge={<Badge variant="navy">Superadmin</Badge>}
       />
 
