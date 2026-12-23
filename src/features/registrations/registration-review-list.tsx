@@ -36,6 +36,7 @@ export function RegistrationReviewList({
 }) {
   const router = useRouter();
   const [approval, setApproval] = React.useState<RegistrationRequestRow | null>(null);
+  const [approvalEmail, setApprovalEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [submitting, setSubmitting] = React.useState(false);
   const pending = requests.filter((request) => request.status === "pending");
@@ -45,9 +46,10 @@ export function RegistrationReviewList({
     request: RegistrationRequestRow,
     decision: "approved" | "rejected",
     defaultPassword?: string,
+    email?: string,
   ) => {
     try {
-      const result = await reviewRegistrationAction(request.id, decision, defaultPassword);
+      const result = await reviewRegistrationAction(request.id, decision, defaultPassword, email);
       if (!result.ok) {
         toast.error("Could not review this request", { description: result.message });
         return false;
@@ -70,11 +72,18 @@ export function RegistrationReviewList({
 
   const closeApproval = () => {
     setApproval(null);
+    setApprovalEmail("");
     setPassword("");
   };
 
   const confirmApproval = async () => {
     if (!approval) return;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(approvalEmail.trim())) {
+      toast.error("Email required", {
+        description: "Enter a valid email address for the new account.",
+      });
+      return;
+    }
     if (password.length < 8) {
       toast.error("Password too short", {
         description: "Set a default password with at least 8 characters.",
@@ -83,7 +92,7 @@ export function RegistrationReviewList({
     }
     setSubmitting(true);
     try {
-      const done = await review(approval, "approved", password);
+      const done = await review(approval, "approved", password, approvalEmail.trim());
       if (done) closeApproval();
     } finally {
       setSubmitting(false);
@@ -137,8 +146,10 @@ export function RegistrationReviewList({
                   <Button
                     variant="secondary"
                     size="sm"
-                    onClick={() => setApproval(request)}
-                    disabled={!request.email}
+                    onClick={() => {
+                      setApproval(request);
+                      setApprovalEmail(request.email ?? "");
+                    }}
                   >
                     <Check className="size-4" /> Confirm
                   </Button>
@@ -153,7 +164,7 @@ export function RegistrationReviewList({
                 </div>
                 {!request.email && (
                   <p className="mt-2 text-xs text-muted-foreground">
-                    Ask this person to register again with an email address before confirming.
+                    No email was saved with this request; enter one when confirming.
                   </p>
                 )}
               </article>
@@ -221,6 +232,20 @@ export function RegistrationReviewList({
               signing in. Assign a workspace role from Users if they need one.
             </DialogDescription>
           </DialogHeader>
+          <Field
+            label="Account email"
+            htmlFor="approval-email"
+            hint="Used for the new login. Prefilled when the request has one."
+          >
+            <Input
+              id="approval-email"
+              type="email"
+              autoComplete="email"
+              placeholder="user@example.com"
+              value={approvalEmail}
+              onChange={(event) => setApprovalEmail(event.target.value)}
+            />
+          </Field>
           <Field
             label="Default password"
             htmlFor="approval-password"
