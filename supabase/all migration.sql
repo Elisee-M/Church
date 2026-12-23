@@ -3379,3 +3379,16 @@ with check (public.is_superadmin());
 -- Inserts come from the server action with the service role. There is no
 -- anonymous insert policy, so the public form cannot write directly.
 
+
+-- ===========================================================================
+-- Building rooms (20261223000000_building_rooms.sql)
+-- ===========================================================================
+-- Total rooms per building, used by the property dashboard capacity count.
+
+alter table public.buildings
+  add column if not exists number_of_rooms integer not null default 0
+  check (number_of_rooms >= 0);
+
+create index if not exists buildings_number_of_rooms_idx
+  on public.buildings(organization_id, number_of_rooms);
+
