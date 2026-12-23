@@ -3392,3 +3392,15 @@ alter table public.buildings
 create index if not exists buildings_number_of_rooms_idx
   on public.buildings(organization_id, number_of_rooms);
 
+
+-- ===========================================================================
+-- Registration email (20261224000000_registration_email.sql)
+-- ===========================================================================
+-- Email collected with a registration request so an account can be created.
+
+alter table public.registration_requests
+  add column if not exists email text;
+
+create index if not exists registration_requests_email_idx
+  on public.registration_requests (lower(email));
+
