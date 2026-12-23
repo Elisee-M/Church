@@ -4,13 +4,26 @@ import { createClient } from "@/lib/supabase/client";
 import { requireActiveOrganizationId } from "@/lib/organizations/client";
 import { refreshDatabase } from "./store";
 
+function buildingError(error: { code?: string; message: string }) {
+  if (
+    error.code === "PGRST204" ||
+    error.code === "42703" ||
+    error.message.includes("number_of_rooms")
+  ) {
+    return new Error(
+      "The database is missing the building rooms column. Apply supabase/migrations/20261223000000_building_rooms.sql, then try again.",
+    );
+  }
+  return new Error(error.message);
+}
+
 export async function createBuilding(input: {
   name: string;
   address: string;
   district?: string;
   city?: string;
   floorsCount: number;
-  yearBuilt?: number;
+  roomsCount: number;
   description?: string;
 }) {
   const supabase = createClient();
@@ -23,10 +36,11 @@ export async function createBuilding(input: {
       address: input.address || null,
       description: input.description || null,
       number_of_floors: input.floorsCount ?? 0,
+      number_of_rooms: input.roomsCount ?? 0,
     })
     .select("id")
     .single();
-  if (error) throw new Error(error.message);
+  if (error) throw buildingError(error);
   const buildingId = data.id as string;
 
   const floorsCount = input.floorsCount ?? 0;
@@ -47,7 +61,13 @@ export async function createBuilding(input: {
 
 export async function updateBuilding(
   id: string,
-  input: Partial<{ name: string; address: string; description: string; floorsCount: number }>,
+  input: Partial<{
+    name: string;
+    address: string;
+    description: string;
+    floorsCount: number;
+    roomsCount: number;
+  }>,
 ) {
   const supabase = createClient();
   const patch: Record<string, unknown> = {};
@@ -55,8 +75,9 @@ export async function updateBuilding(
   if (input.address !== undefined) patch.address = input.address;
   if (input.description !== undefined) patch.description = input.description;
   if (input.floorsCount !== undefined) patch.number_of_floors = input.floorsCount;
+  if (input.roomsCount !== undefined) patch.number_of_rooms = input.roomsCount;
   const { error } = await supabase.from("buildings").update(patch).eq("id", id);
-  if (error) throw new Error(error.message);
+  if (error) throw buildingError(error);
 
   if (input.floorsCount !== undefined) {
     const { data: existing } = await supabase
@@ -144,5 +165,19 @@ export async function updateSpaceStatus(id: string, status: "occupied" | "vacant
   const supabase = createClient();
   const { error } = await supabase.from("spaces").update({ occupancy_status: status }).eq("id", id);
   if (error) throw new Error(error.message);
+  await refreshDatabase();
+}
+
+export async function deleteBuilding(id: string) {
+  const supabase = createClient();
+  const { error } = await supabase.from("buildings").delete().eq("id", id);
+  if (error) {
+    if (error.code === "23503") {
+      throw new Error(
+        "This building still has agreements or invoices linked to its spaces. End them first, then delete the building.",
+      );
+    }
+    throw new Error(error.message);
+  }
   await refreshDatabase();
 }
