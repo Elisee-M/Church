@@ -91,13 +91,6 @@ export function VerificationQueue() {
         title="Verification queue"
         description="Review bank transfers and mobile money proofs before they count as collected rent."
         badge={<Badge variant="navy">Accountant</Badge>}
-        actions={
-          <Button variant="outline" size="sm" asChild>
-            <Link href="/accountant/reconciliation">
-              <ShieldCheck className="size-3.5" /> Reconciliation
-            </Link>
-          </Button>
-        }
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
