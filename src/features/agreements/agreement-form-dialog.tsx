@@ -21,7 +21,6 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
 import {
   Select,
   SelectContent,
@@ -76,8 +75,10 @@ export function AgreementFormDialog({
       startDate: agreement?.startDate ?? today.toISOString().slice(0, 10),
       endDate: agreement?.endDate ?? yearFromNow.toISOString().slice(0, 10),
       deposit: agreement?.deposit ?? 0,
-      penaltyEnabled: agreement?.penaltyEnabled ?? db.settings.penalties.enabled,
-      penaltyRate: agreement?.penaltyRate ?? db.settings.penalties.ratePercent,
+      // The penalty controls were removed from the agreement form. Existing
+      // agreements keep their saved values; new ones start with no penalty.
+      penaltyEnabled: agreement?.penaltyEnabled ?? false,
+      penaltyRate: agreement?.penaltyRate ?? 0,
       notes: agreement?.notes ?? "",
     },
   });
@@ -85,7 +86,6 @@ export function AgreementFormDialog({
   const watchedLineItems = useWatch({ control: form.control, name: "lineItems" });
   const lineItems = React.useMemo(() => watchedLineItems ?? [], [watchedLineItems]);
   const tenantId = useWatch({ control: form.control, name: "tenantId" });
-  const penaltyEnabled = useWatch({ control: form.control, name: "penaltyEnabled" });
   const startDate = useWatch({ control: form.control, name: "startDate" });
   const endDate = useWatch({ control: form.control, name: "endDate" });
   const totalRent = linesTotal(lineItems);
@@ -251,44 +251,20 @@ export function AgreementFormDialog({
             </Field>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field
-              label="Deposit"
-              htmlFor="agreement-deposit"
-              error={form.formState.errors.deposit?.message}
-              hint={`Typically ${formatCurrency(totalRent)} (one month)`}
-            >
-              <Input
-                id="agreement-deposit"
-                type="number"
-                min={0}
-                step={1000}
-                {...form.register("deposit", { valueAsNumber: true })}
-              />
-            </Field>
-            <div className="space-y-2 rounded-lg border border-border p-3">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs font-medium">Late payment penalty</p>
-                  <p className="text-xs text-muted-foreground">Applied after the grace period</p>
-                </div>
-                <Switch
-                  checked={penaltyEnabled}
-                  onCheckedChange={(checked) => form.setValue("penaltyEnabled", checked)}
-                />
-              </div>
-              <Input
-                type="number"
-                min={0}
-                max={100}
-                step={0.5}
-                disabled={!penaltyEnabled}
-                className="h-8"
-                {...form.register("penaltyRate", { valueAsNumber: true })}
-              />
-              <p className="text-xs text-muted-foreground">Percent of unpaid rent</p>
-            </div>
-          </div>
+          <Field
+            label="Deposit"
+            htmlFor="agreement-deposit"
+            error={form.formState.errors.deposit?.message}
+            hint={`Typically ${formatCurrency(totalRent)} (one month)`}
+          >
+            <Input
+              id="agreement-deposit"
+              type="number"
+              min={0}
+              step={1000}
+              {...form.register("deposit", { valueAsNumber: true })}
+            />
+          </Field>
 
           <Field label="Notes" htmlFor="agreement-notes" optional>
             <Textarea
