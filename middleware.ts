@@ -29,10 +29,12 @@ export async function middleware(request: NextRequest) {
   const requiredRole = roleFromPath(pathname);
 
   if (!user) {
-    if (requiredRole || pathname === "/" || pathname === ONBOARDING_PATH) {
+    // The bare "/" URL is resolved by the page itself, which checks the
+    // session before sending a returning user to the login screen.
+    if (requiredRole || pathname === ONBOARDING_PATH) {
       const url = request.nextUrl.clone();
       url.pathname = "/login";
-      if (pathname !== "/" && pathname !== ONBOARDING_PATH) url.searchParams.set("next", pathname);
+      if (pathname !== ONBOARDING_PATH) url.searchParams.set("next", pathname);
       return NextResponse.redirect(url);
     }
     return supabaseResponse;
