@@ -7,7 +7,6 @@ import {
   BadgeCheck,
   CalendarClock,
   CircleDollarSign,
-  GitCompareArrows,
   Landmark,
   ReceiptText,
   ShieldCheck,
@@ -91,14 +90,9 @@ export function AccountantDashboard() {
       <PageHeader
         title={`Financial control · ${formatDate(new Date(), "long")}`}
         badge={<Badge variant="navy">Accountant</Badge>}
-        description="Verify collections, reconcile channels, and keep the rent ledger clean."
+        description="Verify collections and keep the rent ledger clean."
         actions={
           <>
-            <Button variant="outline" size="sm" asChild>
-              <Link href="/accountant/reconciliation">
-                <GitCompareArrows className="size-3.5" /> Reconcile
-              </Link>
-            </Button>
             <Button size="sm" asChild>
               <Link href="/accountant/verify">
                 <ShieldCheck className="size-3.5" /> Verification queue
@@ -276,22 +270,6 @@ export function AccountantDashboard() {
                   </div>
                 );
               })}
-            </div>
-            <div className="mt-4 rounded-xl bg-background p-3">
-              <div className="flex items-center gap-2 text-xs font-medium">
-                <GitCompareArrows className="size-3.5 text-muted-foreground" />
-                Reconciliation status
-              </div>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                {pending.length === 0
-                  ? "All channels are reconciled for this month."
-                  : `${pending.length} transactions remain unreconciled. Proof of payment is required for bank transfers.`}
-              </p>
-              <Button variant="link" size="sm" className="mt-1 h-auto p-0 text-xs" asChild>
-                <Link href="/accountant/reconciliation">
-                  Open reconciliation <ArrowUpRight className="size-3.5" />
-                </Link>
-              </Button>
             </div>
           </div>
         </SectionCard>
