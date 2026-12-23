@@ -38,6 +38,12 @@ function isMissingSchema(error: SupabaseErrorLike) {
   );
 }
 
+function isMissingColumn(error: SupabaseErrorLike) {
+  if (!error) return false;
+  if (error.code === "42703" || error.code === "PGRST204") return true;
+  return /could not find the '.*' column|column .* does not exist/i.test(error.message ?? "");
+}
+
 function registrationUnavailable(error?: SupabaseErrorLike): ActionResult {
   if (isMissingSchema(error)) {
     return {
@@ -83,37 +89,47 @@ export async function submitRegistrationAction(
       console.error(
         "[registration] Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in this environment.",
       );
-      return registrationUnavailable();
+      return {
+        ok: false,
+        message:
+          "Registration is not configured on this server. Please contact the administrator.",
+      };
     }
 
     const admin = createAdminClient();
-    const [phoneLookup, emailLookup] = await Promise.all([
-      admin
-        .from("registration_requests")
-        .select("id")
-        .eq("phone", phone)
-        .eq("status", "pending")
-        .limit(1)
-        .maybeSingle(),
-      admin
-        .from("registration_requests")
-        .select("id")
-        .eq("email", email)
-        .eq("status", "pending")
-        .limit(1)
-        .maybeSingle(),
-    ]);
+    const phoneLookup = await admin
+      .from("registration_requests")
+      .select("id")
+      .eq("phone", phone)
+      .eq("status", "pending")
+      .limit(1)
+      .maybeSingle();
 
-    if (phoneLookup.error || emailLookup.error) {
-      const error = phoneLookup.error ?? emailLookup.error;
-      console.error("[registration] Lookup failed:", error?.message);
-      return registrationUnavailable(error);
+    if (phoneLookup.error) {
+      console.error("[registration] Phone lookup failed:", phoneLookup.error.message);
+      return registrationUnavailable(phoneLookup.error);
     }
     if (phoneLookup.data) {
       return {
         ok: false,
         message: "A request with this phone number is already waiting for review.",
       };
+    }
+
+    // The email column was added later. If this database has not run the
+    // migration yet, keep the request instead of failing the whole signup:
+    // the superadmin can still enter the email when confirming it.
+    const emailLookup = await admin
+      .from("registration_requests")
+      .select("id")
+      .eq("email", email)
+      .eq("status", "pending")
+      .limit(1)
+      .maybeSingle();
+
+    if (emailLookup.error && !isMissingColumn(emailLookup.error)) {
+      console.error("[registration] Email lookup failed:", emailLookup.error.message);
+      return registrationUnavailable(emailLookup.error);
     }
     if (emailLookup.data) {
       return {
@@ -122,15 +138,25 @@ export async function submitRegistrationAction(
       };
     }
 
-    const { error } = await admin.from("registration_requests").insert({
+    let inserted = await admin.from("registration_requests").insert({
       full_name: fullName,
       email,
       phone,
     });
 
-    if (error) {
-      console.error("[registration] Insert failed:", error.message);
-      return registrationUnavailable(error);
+    if (inserted.error && isMissingColumn(inserted.error)) {
+      console.warn(
+        "[registration] Email column is missing; saving the request without it. Apply 20261224000000_registration_email.sql.",
+      );
+      inserted = await admin.from("registration_requests").insert({
+        full_name: fullName,
+        phone,
+      });
+    }
+
+    if (inserted.error) {
+      console.error("[registration] Insert failed:", inserted.error.message);
+      return registrationUnavailable(inserted.error);
     }
 
     revalidatePath("/admin/registrations");
@@ -150,6 +176,7 @@ export async function reviewRegistrationAction(
   requestId: string,
   decision: "approved" | "rejected",
   password?: string,
+  email?: string,
 ): Promise<ActionResult> {
   try {
     const defaultPassword = password?.trim() ?? "";
@@ -191,7 +218,7 @@ export async function reviewRegistrationAction(
     const admin = createAdminClient();
     const { data: request, error: requestError } = await admin
       .from("registration_requests")
-      .select("id, full_name, phone, email, status")
+      .select("*")
       .eq("id", requestId)
       .maybeSingle();
 
@@ -207,17 +234,13 @@ export async function reviewRegistrationAction(
     let createdUserId: string | null = null;
 
     if (decision === "approved") {
-      const email = (request.email ?? "").trim().toLowerCase();
-      if (!email) {
-        return {
-          ok: false,
-          message:
-            "This request has no email address. Ask the person to register again with an email.",
-        };
+      const approvalEmail = ((email ?? request.email) ?? "").trim().toLowerCase();
+      if (!EMAIL_PATTERN.test(approvalEmail)) {
+        return { ok: false, message: "Enter a valid email address for the new account." };
       }
 
       const { data: created, error: createError } = await admin.auth.admin.createUser({
-        email,
+        email: approvalEmail,
         password: defaultPassword,
         email_confirm: true,
         user_metadata: { full_name: request.full_name, phone: request.phone },
@@ -238,7 +261,7 @@ export async function reviewRegistrationAction(
       const { error: profileError } = await admin.from("profiles").upsert({
         id: createdUserId,
         full_name: request.full_name,
-        email,
+        email: approvalEmail,
         phone: request.phone,
         is_active: true,
       });
