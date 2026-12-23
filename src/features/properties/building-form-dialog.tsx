@@ -34,7 +34,7 @@ export function BuildingFormDialog({
       district: building?.district ?? "Gasabo",
       city: building?.city ?? "",
       floorsCount: building?.floorsCount ?? 3,
-      yearBuilt: building?.yearBuilt ?? 2018,
+      roomsCount: building?.roomsCount ?? 0,
       description: building?.description ?? "",
     },
   });
@@ -63,7 +63,8 @@ export function BuildingFormDialog({
         <DialogHeader>
           <DialogTitle>{building ? "Edit building" : "Add building"}</DialogTitle>
           <DialogDescription>
-            Buildings group floors and rentable spaces. Floors are created automatically.
+            Buildings group floors and rooms. Floors are created automatically, and the room
+            count drives the free/occupied capacity on the properties dashboard.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} className="space-y-4" noValidate>
@@ -91,13 +92,18 @@ export function BuildingFormDialog({
                 {...form.register("floorsCount", { valueAsNumber: true })}
               />
             </Field>
-            <Field label="Year built" htmlFor="building-year" error={form.formState.errors.yearBuilt?.message}>
+            <Field
+              label="Rooms"
+              htmlFor="building-rooms"
+              error={form.formState.errors.roomsCount?.message}
+              hint="Total rooms in this building."
+            >
               <Input
-                id="building-year"
+                id="building-rooms"
                 type="number"
-                min={1900}
-                max={2100}
-                {...form.register("yearBuilt", { valueAsNumber: true })}
+                min={0}
+                max={10000}
+                {...form.register("roomsCount", { valueAsNumber: true })}
               />
             </Field>
           </div>
