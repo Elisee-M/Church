@@ -30,6 +30,7 @@ import { LoadingPanel } from "@/components/shared/states";
 import { DataTable, type DataTableColumn } from "@/components/tables/data-table";
 import { AgreementFormDialog } from "./agreement-form-dialog";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   Dialog,
@@ -48,13 +49,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -79,6 +73,48 @@ export function AgreementsWorkspace() {
   const [terminateTarget, setTerminateTarget] = React.useState<Agreement | null>(null);
 
   const selected = db.agreements.find((agreement) => agreement.id === selectedId);
+  const selectedTenant = selected
+    ? db.tenants.find((item) => item.id === selected.tenantId)
+    : undefined;
+
+  // One row per rented room, with the floor it belongs to. Space assignments
+  // win over the tenant's saved rooms; both are kept in the agreement lines.
+  const selectedRoomRows: { label: string; floor: string }[] = [];
+  if (selected) {
+    selected.lineItems.forEach((line, index) => {
+      const space = line.spaceId
+        ? db.spaces.find((item) => item.id === line.spaceId)
+        : undefined;
+      const tenantRoom = selectedTenant?.rooms?.[index];
+      const floorId = space?.floorId ?? tenantRoom?.floorId ?? selectedTenant?.floorId;
+      const floor = db.floors.find((item) => item.id === floorId);
+      selectedRoomRows.push({
+        label:
+          line.label ??
+          (tenantRoom?.roomNumber
+            ? `Room ${tenantRoom.roomNumber}`
+            : space
+              ? space.code || space.name
+              : `Room ${index + 1}`),
+        floor: floor?.name ?? "Unassigned floor",
+      });
+    });
+    if (!selected.lineItems.length) {
+      (selectedTenant?.rooms ?? []).forEach((room, index) => {
+        const floor = db.floors.find((item) => item.id === room.floorId);
+        selectedRoomRows.push({
+          label: room.roomNumber ? `Room ${room.roomNumber}` : `Room ${index + 1}`,
+          floor: floor?.name ?? "Unassigned floor",
+        });
+      });
+    }
+  }
+  const selectedFloorGroups = new Map<string, string[]>();
+  for (const room of selectedRoomRows) {
+    const list = selectedFloorGroups.get(room.floor) ?? [];
+    list.push(room.label);
+    selectedFloorGroups.set(room.floor, list);
+  }
 
   const rows = React.useMemo(
     () =>
@@ -290,22 +326,26 @@ export function AgreementsWorkspace() {
       )}
 
       {selected && (
-        <Sheet open onOpenChange={(open) => !open && setSelectedId(null)}>
-          <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
-            <SheetHeader>
-              <div className="flex items-start justify-between gap-3">
+        <Dialog open onOpenChange={(open) => !open && setSelectedId(null)}>
+          <DialogContent
+            overlayClassName="bg-[#0F1115]/50 backdrop-blur-md"
+            className="flex h-dvh max-h-dvh w-screen max-w-none flex-col gap-0 rounded-none border-0 p-0"
+          >
+            <div className="thin-scrollbar mx-auto flex w-full max-w-4xl flex-1 flex-col overflow-y-auto px-5 py-6 sm:px-8">
+            <DialogHeader>
+              <div className="flex items-start justify-between gap-3 pr-8">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                     Rental agreement
                   </p>
-                  <SheetTitle className="mt-1">{selected.reference}</SheetTitle>
-                  <SheetDescription>
+                  <DialogTitle className="mt-1">{selected.reference}</DialogTitle>
+                  <DialogDescription>
                     {db.tenants.find((item) => item.id === selected.tenantId)?.name}
-                  </SheetDescription>
+                  </DialogDescription>
                 </div>
                 <StatusBadge status={selected.status} label={AGREEMENT_STATUS_LABELS[selected.status]} />
               </div>
-            </SheetHeader>
+            </DialogHeader>
 
             <div className="mt-5 space-y-5">
               <div className="grid grid-cols-2 gap-3">
@@ -330,45 +370,49 @@ export function AgreementsWorkspace() {
               </div>
 
               <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-                  Rental details
-                </p>
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2.5">
-                    <div className="min-w-0">
-                      <p className="truncate text-xs font-medium">
-                        {db.tenants.find((tenant) => tenant.id === selected.tenantId)?.name ?? "Tenant"}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {(() => {
-                          const tenant = db.tenants.find((item) => item.id === selected.tenantId);
-                          const building = db.buildings.find((item) => item.id === tenant?.buildingId);
-                          const floor = db.floors.find((item) => item.id === tenant?.floorId);
-                          const rooms = tenant?.rooms?.length
-                            ? tenant.rooms.map((room) => room.roomNumber).filter(Boolean).join(", ")
-                            : tenant?.roomNumbers?.length
-                              ? tenant.roomNumbers.join(", ")
-                              : tenant?.roomNumber;
-                          return [building?.name, floor?.name, rooms ? "Room " + rooms : ""]
-                            .filter(Boolean)
-                            .join(" - ");
-                        })()}
-                      </p>
-                    </div>
-                    <span className="shrink-0 text-xs font-semibold">
-                      {formatCurrency(selected.lineItems.reduce((sum, line) => sum + line.monthlyRent, 0))}
-                    </span>
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                      Rooms & floors
+                    </p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {db.buildings.find((item) => item.id === selectedTenant?.buildingId)?.name ??
+                        "No building selected"}
+                    </p>
                   </div>
+                  <Badge variant="neutral">
+                    {selectedRoomRows.length} room{selectedRoomRows.length === 1 ? "" : "s"} ·{" "}
+                    {selectedFloorGroups.size} floor{selectedFloorGroups.size === 1 ? "" : "s"}
+                  </Badge>
                 </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3 text-xs">
-                <div className="rounded-lg border border-border px-3 py-2.5">
-                  <p className="text-xs uppercase tracking-wide text-muted-foreground">Late penalty</p>
-                  <p className="mt-0.5 font-medium">
-                    {selected.penaltyEnabled ? `${selected.penaltyRate}% after grace period` : "Not enabled"}
+                {selectedFloorGroups.size === 0 ? (
+                  <p className="rounded-lg border border-dashed border-border px-3 py-3 text-xs text-muted-foreground">
+                    No rooms are attached to this agreement.
                   </p>
-                </div>
+                ) : (
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {Array.from(selectedFloorGroups.entries()).map(([floor, rooms]) => (
+                      <div key={floor} className="rounded-lg border border-border px-3 py-2.5">
+                        <div className="flex items-center justify-between gap-3">
+                          <p className="text-xs font-medium">{floor}</p>
+                          <span className="text-xs text-muted-foreground">
+                            {rooms.length} room{rooms.length === 1 ? "" : "s"}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                          {rooms.join(", ")}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
+              {selected.penaltyEnabled && (
+                <div className="rounded-lg border border-border px-3 py-2.5 text-xs">
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">Late penalty</p>
+                  <p className="mt-0.5 font-medium">{selected.penaltyRate}% after grace period</p>
+                </div>
+              )}
 
               {selected.notes && (
                 <div>
@@ -435,8 +479,9 @@ export function AgreementsWorkspace() {
                 renewed.
               </div>
             </div>
-          </SheetContent>
-        </Sheet>
+            </div>
+          </DialogContent>
+        </Dialog>
       )}
 
       <Dialog open={Boolean(renewTarget)} onOpenChange={(open) => !open && setRenewTarget(null)}>
