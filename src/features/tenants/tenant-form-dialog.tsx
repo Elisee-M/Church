@@ -56,7 +56,6 @@ export function TenantFormDialog({ tenant, onClose }: { tenant?: Tenant; onClose
       altPhone: tenant?.altPhone ?? "",
       nationalId: tenant?.nationalId ?? "",
       tin: tenant?.tin ?? "",
-      companyReg: tenant?.companyReg ?? "",
       address: tenant?.address ?? "",
       buildingId: tenant?.buildingId ?? "",
       floorId: tenant?.floorId ?? "",
@@ -116,7 +115,6 @@ export function TenantFormDialog({ tenant, onClose }: { tenant?: Tenant; onClose
             altPhone: values.altPhone,
             nationalId: values.nationalId,
             tin: values.tin,
-            companyReg: values.companyReg,
             address: values.address,
             buildingId: values.buildingId,
             floorId: values.floorId,
@@ -208,15 +206,12 @@ export function TenantFormDialog({ tenant, onClose }: { tenant?: Tenant; onClose
             </Field>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2">
             <Field label="National ID" htmlFor="tenant-nid" optional>
               <Input id="tenant-nid" placeholder="1 1990 8…" {...form.register("nationalId")} />
             </Field>
             <Field label="TIN" htmlFor="tenant-tin" optional>
               <Input id="tenant-tin" placeholder="123456789" {...form.register("tin")} />
-            </Field>
-            <Field label="Company reg." htmlFor="tenant-reg" optional>
-              <Input id="tenant-reg" placeholder="RCCM…" {...form.register("companyReg")} />
             </Field>
           </div>
 
