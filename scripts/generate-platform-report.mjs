@@ -167,7 +167,7 @@ bullet("Receipt/EBM-related records are stored in dedicated tables (e.g. receipt
 heading("9. Documents & PDF Downloads");
 bullet("Download buttons for receipts and rental invoices generate real PDF files in the browser.");
 subheading("How it works");
-bullet("Client-side PDF generation (jsPDF) builds receipt/invoice PDFs from current record data (organization, tenant, invoice/payment details, line items, totals, and verification/status). PDFs are downloaded directly (e.g. receipt-<ref>.pdf, invoice-<number>.pdf). CSV exports exist in relevant areas such as receipt/reconciliation/reporting where provided.");
+bullet("Client-side PDF generation (jsPDF) builds receipt/invoice PDFs from current record data (organization, tenant, invoice/payment details, line items, totals, and verification/status). PDFs are downloaded directly (e.g. receipt-<ref>.pdf, invoice-<number>.pdf). CSV exports exist in relevant areas such as receipts and reporting where provided.");
 
 heading("10. User & Access Management (Admin)");
 bullet("Admins can view and manage user accounts: create users directly (auto-confirmed with initial password) or invite by email, edit user details/roles/status, and delete users (with safeguards such as preventing self-deletion).");
