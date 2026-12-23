@@ -56,7 +56,10 @@ export const buildingSchema = z.object({
   district: z.string().min(2, "Enter the district."),
   city: z.string().min(2, "Enter the city."),
   floorsCount: z.number().min(1, "At least one floor is required.").max(30, "Maximum 30 floors."),
-  yearBuilt: z.number().min(1900, "Enter a valid year.").max(2100, "Enter a valid year."),
+  roomsCount: z
+    .number()
+    .min(0, "Rooms cannot be negative.")
+    .max(10000, "Maximum 10,000 rooms."),
   description: z.string().optional(),
 });
 
