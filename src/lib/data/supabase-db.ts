@@ -256,8 +256,8 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
     district: "",
     city: "",
     floorsCount: b.number_of_floors ?? 0,
+    roomsCount: b.number_of_rooms ?? 0,
     description: b.description ?? "",
-    yearBuilt: 0,
   }));
 
   const floors: Floor[] = asArray<any>(floorsRes.data).map((f) => ({
