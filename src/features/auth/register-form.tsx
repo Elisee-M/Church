@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Loader2, Phone, UserRound } from "lucide-react";
+import { Loader2, Mail, Phone, UserRound } from "lucide-react";
 import { submitRegistrationAction } from "@/lib/actions/registration";
 import { Field } from "@/components/shared/form-field";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 
 export function RegisterForm() {
   const [fullName, setFullName] = React.useState("");
+  const [email, setEmail] = React.useState("");
   const [phone, setPhone] = React.useState("");
   const [pending, setPending] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -20,7 +21,7 @@ export function RegisterForm() {
     setPending(true);
     setError(null);
     try {
-      const result = await submitRegistrationAction({ fullName, phone });
+      const result = await submitRegistrationAction({ fullName, email, phone });
       if (!result.ok) {
         setError(result.message);
         return;
@@ -75,6 +76,26 @@ export function RegisterForm() {
               className="pl-12"
               value={fullName}
               onChange={(event) => setFullName(event.target.value)}
+              required
+            />
+          </div>
+        </Field>
+
+        <Field
+          label="Email address"
+          htmlFor="register-email"
+          hint="The superadmin will create your login with this email."
+        >
+          <div className="relative">
+            <Mail className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              id="register-email"
+              type="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+              className="pl-12"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
               required
             />
           </div>
