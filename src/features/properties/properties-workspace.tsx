@@ -14,20 +14,22 @@ import {
   Search,
   SlidersHorizontal,
   Store,
+  Trash2,
   Wrench,
 } from "lucide-react";
 import { toast } from "sonner";
-import type { Building, Space, SpaceStatus } from "@/types";
+import type { Building, Database, Space, SpaceStatus, Tenant } from "@/types";
 import {
   SPACE_CATEGORY_LABELS,
   SPACE_STATUS_LABELS,
 } from "@/lib/constants";
 import { formatCurrency, formatPercent, initials, cn } from "@/lib/utils";
-import { updateSpaceStatus } from "@/lib/services";
+import { deleteBuilding, updateSpaceStatus } from "@/lib/services";
 import { useDatabase, usePageReady } from "@/hooks/use-database";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatCard } from "@/components/shared/stat-card";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState, LoadingPanel } from "@/components/shared/states";
 import { DataTable, type DataTableColumn } from "@/components/tables/data-table";
 import { BuildingFormDialog } from "./building-form-dialog";
@@ -63,6 +65,24 @@ import { Separator } from "@/components/ui/separator";
 type SpaceDialogState = { space?: Space; buildingId?: string } | null;
 type BuildingDialogState = { building?: Building } | null;
 
+/** How many rooms a registered tenant occupies. */
+function roomsForTenant(tenant: Tenant) {
+  return Math.max(tenant.rooms?.length ?? 0, tenant.roomsNeeded ?? 0, 1);
+}
+
+/** Active tenants attached to a building directly or through one of its floors. */
+function tenantsForBuilding(db: Database, buildingId: string) {
+  const floorIds = new Set(
+    db.floors.filter((floor) => floor.buildingId === buildingId).map((floor) => floor.id),
+  );
+  return db.tenants.filter(
+    (tenant) =>
+      tenant.status === "active" &&
+      (tenant.buildingId === buildingId ||
+        (tenant.rooms ?? []).some((room) => room.floorId && floorIds.has(room.floorId))),
+  );
+}
+
 export function PropertiesWorkspace() {
   const db = useDatabase();
   const ready = usePageReady();
@@ -74,6 +94,7 @@ export function PropertiesWorkspace() {
   const [spaceDialog, setSpaceDialog] = React.useState<SpaceDialogState>(null);
   const [buildingDialog, setBuildingDialog] = React.useState<BuildingDialogState>(null);
   const [selectedSpaceId, setSelectedSpaceId] = React.useState<string | null>(null);
+  const [buildingToDelete, setBuildingToDelete] = React.useState<Building | null>(null);
   const selectedSpace = db.spaces.find((space) => space.id === selectedSpaceId);
 
   const filtered = React.useMemo(() => {
@@ -94,11 +115,57 @@ export function PropertiesWorkspace() {
     });
   }, [buildingFilter, categoryFilter, db.spaces, db.tenants, query, statusFilter]);
 
-  const metrics = {
-    total: db.spaces.length,
-    occupied: db.spaces.filter((space) => space.status === "occupied").length,
-    vacant: db.spaces.filter((space) => space.status === "vacant").length,
-    potential: db.spaces.reduce((sum, space) => sum + space.monthlyRent, 0),
+  const buildingStats = React.useMemo(() => {
+    const stats = new Map<
+      string,
+      { tenants: number; occupiedRooms: number; freeRooms: number; totalRooms: number; rate: number; rent: number }
+    >();
+    for (const building of db.buildings) {
+      const tenants = tenantsForBuilding(db, building.id);
+      const occupiedRooms = tenants.reduce((sum, tenant) => sum + roomsForTenant(tenant), 0);
+      const totalRooms = Math.max(building.roomsCount, 0);
+      const freeRooms = Math.max(totalRooms - occupiedRooms, 0);
+      const rate = totalRooms ? Math.min((occupiedRooms / totalRooms) * 100, 100) : 0;
+      const rent = tenants.reduce((sum, tenant) => sum + (tenant.monthlyRent ?? 0), 0);
+      stats.set(building.id, {
+        tenants: tenants.length,
+        occupiedRooms,
+        freeRooms,
+        totalRooms,
+        rate,
+        rent,
+      });
+    }
+    return stats;
+  }, [db]);
+
+  const capacity = React.useMemo(() => {
+    let rooms = 0;
+    let taken = 0;
+    let free = 0;
+    for (const value of buildingStats.values()) {
+      rooms += value.totalRooms;
+      taken += value.occupiedRooms;
+      free += value.freeRooms;
+    }
+    return { rooms, taken, free };
+  }, [buildingStats]);
+  const activeTenantCount = db.tenants.filter((tenant) => tenant.status === "active").length;
+  const spaceRentPotential = db.spaces.reduce((sum, space) => sum + space.monthlyRent, 0);
+
+  const confirmDeleteBuilding = async () => {
+    if (!buildingToDelete) return;
+    const { id, name } = buildingToDelete;
+    try {
+      await deleteBuilding(id);
+      if (buildingFilter === id) setBuildingFilter("all");
+      setBuildingToDelete(null);
+      toast.success("Building deleted", {
+        description: `${name} and its floors and spaces were removed.`,
+      });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not delete the building.");
+    }
   };
 
   const columns: DataTableColumn<Space>[] = [
@@ -196,10 +263,29 @@ export function PropertiesWorkspace() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard emphasis label="Total spaces" value={metrics.total} hint={`${db.buildings.length} buildings`} icon={DoorOpen} tone="navy" />
-        <StatCard label="Occupied" value={metrics.occupied} hint={formatPercent((metrics.occupied / Math.max(metrics.total, 1)) * 100) + " occupancy"} icon={Store} tone="success" />
-        <StatCard label="Vacant" value={metrics.vacant} hint="Ready to lease" icon={Building2} tone="info" />
-        <StatCard label="Monthly rent potential" value={formatCurrency(metrics.potential, true)} hint="Across all spaces" icon={SlidersHorizontal} tone="default" />
+        <StatCard
+          emphasis
+          label="Total rooms"
+          value={capacity.rooms}
+          hint={`${db.buildings.length} buildings · ${db.spaces.length} spaces`}
+          icon={DoorOpen}
+          tone="navy"
+        />
+        <StatCard
+          label="Rooms taken"
+          value={capacity.taken}
+          hint={`${activeTenantCount} registered tenants`}
+          icon={Store}
+          tone="success"
+        />
+        <StatCard label="Rooms free" value={capacity.free} hint="Ready for new tenants" icon={Building2} tone="info" />
+        <StatCard
+          label="Monthly rent potential"
+          value={formatCurrency(spaceRentPotential, true)}
+          hint="Across all spaces"
+          icon={SlidersHorizontal}
+          tone="default"
+        />
       </div>
 
       <div className="mt-5 flex flex-wrap items-end justify-between gap-2">
@@ -219,9 +305,16 @@ export function PropertiesWorkspace() {
       <div className="mt-2.5 grid gap-4 lg:grid-cols-3">
         {db.buildings.map((building) => {
           const spaces = db.spaces.filter((space) => space.buildingId === building.id);
-          const occupied = spaces.filter((space) => space.status === "occupied").length;
-          const rent = spaces.reduce((sum, space) => sum + space.monthlyRent, 0);
-          const rate = spaces.length ? (occupied / spaces.length) * 100 : 0;
+          const spaceRent = spaces.reduce((sum, space) => sum + space.monthlyRent, 0);
+          const stats = buildingStats.get(building.id) ?? {
+            tenants: 0,
+            occupiedRooms: 0,
+            freeRooms: building.roomsCount,
+            totalRooms: building.roomsCount,
+            rate: 0,
+            rent: 0,
+          };
+          const displayedRent = stats.rent || spaceRent;
           return (
             <Card
               key={building.id}
@@ -257,24 +350,35 @@ export function PropertiesWorkspace() {
                     <DropdownMenuItem onClick={() => setBuildingFilter(building.id)}>
                       <Search /> View spaces
                     </DropdownMenuItem>
+                    <DropdownMenuItem
+                      className="text-destructive focus:text-destructive"
+                      onClick={() => setBuildingToDelete(building)}
+                    >
+                      <Trash2 /> Delete building
+                    </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
               <div className="relative mt-4 flex items-end justify-between">
                 <div>
                   <p className="text-xs uppercase tracking-wide text-muted-foreground">Expected rent</p>
-                  <p className="font-display text-lg font-semibold">{formatCurrency(rent, true)}</p>
+                  <p className="font-display text-lg font-semibold">{formatCurrency(displayedRent, true)}</p>
                 </div>
-                <Badge variant="neutral">{building.floorsCount} floors</Badge>
+                <Badge variant="neutral">
+                  {building.floorsCount} floors · {stats.totalRooms} rooms
+                </Badge>
               </div>
               <div className="relative mt-3">
                 <div className="mb-1.5 flex items-center justify-between text-xs">
                   <span className="text-muted-foreground">
-                    {occupied}/{spaces.length} spaces occupied
+                    {stats.occupiedRooms}/{stats.totalRooms} rooms taken · {stats.freeRooms} free
                   </span>
-                  <span className="font-medium">{formatPercent(rate)}</span>
+                  <span className="font-medium">{formatPercent(stats.rate)}</span>
                 </div>
-                <Progress value={rate} className="h-1.5" />
+                <Progress value={stats.rate} className="h-1.5" />
+                <p className="mt-1.5 text-xs text-muted-foreground">
+                  {stats.tenants} registered tenant{stats.tenants === 1 ? "" : "s"}
+                </p>
               </div>
             </Card>
           );
@@ -703,6 +807,18 @@ export function PropertiesWorkspace() {
       )}
       {buildingDialog && (
         <BuildingFormDialog building={buildingDialog.building} onClose={() => setBuildingDialog(null)} />
+      )}
+
+      {buildingToDelete && (
+        <ConfirmDialog
+          open
+          onOpenChange={(open) => !open && setBuildingToDelete(null)}
+          title={`Delete ${buildingToDelete.name}?`}
+          description="This removes the building, its floors and its spaces. Tenants and expenses linked to it are detached, and this cannot be undone."
+          confirmLabel="Delete building"
+          variant="destructive"
+          onConfirm={() => void confirmDeleteBuilding()}
+        />
       )}
     </div>
   );
