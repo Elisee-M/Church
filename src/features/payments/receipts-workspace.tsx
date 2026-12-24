@@ -24,6 +24,7 @@ import { SectionCard } from "@/components/shared/section-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { PrintButton } from "@/components/shared/print-button";
 import { LoadingPanel } from "@/components/shared/states";
+import { ListSearchInput } from "@/components/shared/list-search-input";
 import { DataTable, type DataTableColumn } from "@/components/tables/data-table";
 import { PaymentReceiptDocument } from "@/components/documents/payment-receipt";
 import { EbmReferenceDialog } from "@/features/invoices/ebm-reference-dialog";
@@ -43,6 +44,9 @@ export function ReceiptsWorkspace() {
   const ready = usePageReady();
   const [receipt, setReceipt] = React.useState<Payment | null>(null);
   const [ebmInvoice, setEbmInvoice] = React.useState<Invoice | null>(null);
+  const [recentEbmQuery, setRecentEbmQuery] = React.useState("");
+  const [missingEbmQuery, setMissingEbmQuery] = React.useState("");
+  const [auditQuery, setAuditQuery] = React.useState("");
 
   const receipts = db.payments
     .filter((payment) => payment.status === "completed" && payment.amount > 0)
@@ -57,6 +61,50 @@ export function ReceiptsWorkspace() {
   );
   const recentEbm = [...invoicesWithEbm].sort((a, b) => b.issueDate.localeCompare(a.issueDate));
   const receiptTotal = receipts.reduce((sum, payment) => sum + payment.amount, 0);
+
+  const recentEbmNeedle = recentEbmQuery.trim().toLowerCase();
+  const visibleRecentEbm = recentEbmNeedle
+    ? recentEbm.filter((invoice) => {
+        const tenant = db.tenants.find((item) => item.id === invoice.tenantId);
+        return [invoice.number, invoice.ebmReference ?? "", tenant?.name ?? "", invoice.ebmStatus]
+          .join(" ")
+          .toLowerCase()
+          .includes(recentEbmNeedle);
+      })
+    : recentEbm;
+  const recentEbmDisplayList = recentEbmNeedle ? visibleRecentEbm : visibleRecentEbm.slice(0, 5);
+
+  const missingEbmNeedle = missingEbmQuery.trim().toLowerCase();
+  const visibleMissingEbm = missingEbmNeedle
+    ? missingEbm.filter((invoice) => {
+        const tenant = db.tenants.find((item) => item.id === invoice.tenantId);
+        return [invoice.number, tenant?.name ?? "", String(invoice.amount)]
+          .join(" ")
+          .toLowerCase()
+          .includes(missingEbmNeedle);
+      })
+    : missingEbm;
+  const missingEbmDisplayList = missingEbmNeedle
+    ? visibleMissingEbm
+    : visibleMissingEbm.slice(0, 4);
+
+  const auditNeedle = auditQuery.trim().toLowerCase();
+  const allInvoices = [...db.invoices].sort((a, b) => b.issueDate.localeCompare(a.issueDate));
+  const visibleAuditInvoices = auditNeedle
+    ? allInvoices.filter((invoice) => {
+        const tenant = db.tenants.find((item) => item.id === invoice.tenantId);
+        return [
+          invoice.number,
+          tenant?.name ?? "",
+          INVOICE_STATUS_LABELS[invoice.status],
+          invoice.ebmReference ?? "",
+        ]
+          .join(" ")
+          .toLowerCase()
+          .includes(auditNeedle);
+      })
+    : allInvoices;
+  const auditDisplayList = auditNeedle ? visibleAuditInvoices : visibleAuditInvoices.slice(0, 6);
 
   const columns: DataTableColumn<Payment>[] = [
     {
@@ -253,10 +301,20 @@ export function ReceiptsWorkspace() {
           <SectionCard
             title="Recent EBM references"
             description="External fiscal references linked to invoices"
-            action={<Badge variant="warning">{invoicesWithEbm.length}</Badge>}
+            action={
+              <div className="flex items-center gap-2">
+                <ListSearchInput
+                  value={recentEbmQuery}
+                  onChange={setRecentEbmQuery}
+                  placeholder="Search EBM references…"
+                  className="relative w-full sm:max-w-[180px]"
+                />
+                <Badge variant="warning">{invoicesWithEbm.length}</Badge>
+              </div>
+            }
           >
             <div className="divide-y divide-border/70">
-              {recentEbm.slice(0, 5).map((invoice) => {
+              {recentEbmDisplayList.map((invoice) => {
                 const tenant = db.tenants.find((item) => item.id === invoice.tenantId);
                 return (
                   <div key={invoice.id} className="px-5 py-3">
@@ -277,9 +335,11 @@ export function ReceiptsWorkspace() {
                   </div>
                 );
               })}
-              {recentEbm.length === 0 && (
+              {visibleRecentEbm.length === 0 && (
                 <p className="px-5 py-8 text-center text-xs text-muted-foreground">
-                  No EBM references recorded yet.
+                  {recentEbmNeedle
+                    ? "No EBM references match this search."
+                    : "No EBM references recorded yet."}
                 </p>
               )}
             </div>
@@ -288,10 +348,22 @@ export function ReceiptsWorkspace() {
           <SectionCard
             title="Missing references"
             description="Paid invoices still awaiting an EBM reference"
-            action={<Badge variant={missingEbm.length > 0 ? "warning" : "success"}>{missingEbm.length}</Badge>}
+            action={
+              <div className="flex items-center gap-2">
+                <ListSearchInput
+                  value={missingEbmQuery}
+                  onChange={setMissingEbmQuery}
+                  placeholder="Search invoices…"
+                  className="relative w-full sm:max-w-[160px]"
+                />
+                <Badge variant={missingEbm.length > 0 ? "warning" : "success"}>
+                  {missingEbm.length}
+                </Badge>
+              </div>
+            }
           >
             <div className="divide-y divide-border/70">
-              {missingEbm.slice(0, 4).map((invoice) => {
+              {missingEbmDisplayList.map((invoice) => {
                 const tenant = db.tenants.find((item) => item.id === invoice.tenantId);
                 return (
                   <div key={invoice.id} className="flex items-center gap-2 px-5 py-3">
@@ -312,11 +384,13 @@ export function ReceiptsWorkspace() {
                   </div>
                 );
               })}
-              {missingEbm.length === 0 && (
+              {visibleMissingEbm.length === 0 && (
                 <div className="flex items-center gap-2 px-5 py-8">
                   <BadgeCheck className="size-4 text-success" />
                   <p className="text-xs text-muted-foreground">
-                    Every paid invoice has an EBM reference.
+                    {missingEbmNeedle
+                      ? "No missing references match this search."
+                      : "Every paid invoice has an EBM reference."}
                   </p>
                 </div>
               )}
@@ -342,12 +416,16 @@ export function ReceiptsWorkspace() {
         <SectionCard
           title="Invoice document audit"
           description="Rental invoices issued, with fiscal reference status"
+          action={
+            <ListSearchInput
+              value={auditQuery}
+              onChange={setAuditQuery}
+              placeholder="Search invoices…"
+            />
+          }
         >
           <div className="divide-y divide-border/70">
-            {[...db.invoices]
-              .sort((a, b) => b.issueDate.localeCompare(a.issueDate))
-              .slice(0, 6)
-              .map((invoice) => {
+            {auditDisplayList.map((invoice) => {
                 const tenant = db.tenants.find((item) => item.id === invoice.tenantId);
                 return (
                   <div
@@ -381,6 +459,11 @@ export function ReceiptsWorkspace() {
                   </div>
                 );
               })}
+            {auditDisplayList.length === 0 && (
+              <p className="px-5 py-8 text-center text-xs text-muted-foreground">
+                No invoices match this search.
+              </p>
+            )}
           </div>
         </SectionCard>
       </div>
