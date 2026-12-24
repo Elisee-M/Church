@@ -27,8 +27,14 @@ export function formatNumber(value: number) {
   return rwfFormatter.format(value);
 }
 
+function parseDate(value: string | Date): Date {
+  if (typeof value !== "string") return value;
+  // Date-only strings are read in local time; full ISO timestamps are parsed as-is.
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00`) : new Date(value);
+}
+
 export function formatDate(value: string | Date, style: "short" | "long" | "month" = "short") {
-  const date = typeof value === "string" ? new Date(`${value}T00:00:00`) : value;
+  const date = parseDate(value);
   if (Number.isNaN(date.getTime())) return "—";
   if (style === "long") {
     return new Intl.DateTimeFormat("en-GB", {
@@ -73,13 +79,13 @@ export function initials(name: string) {
 }
 
 export function daysBetween(from: string | Date, to: string | Date) {
-  const a = typeof from === "string" ? new Date(`${from}T00:00:00`) : from;
-  const b = typeof to === "string" ? new Date(`${to}T00:00:00`) : to;
+  const a = parseDate(from);
+  const b = parseDate(to);
   return Math.ceil((b.getTime() - a.getTime()) / 86_400_000);
 }
 
 export function monthKey(date: string | Date) {
-  const d = typeof date === "string" ? new Date(`${date}T00:00:00`) : date;
+  const d = parseDate(date);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
