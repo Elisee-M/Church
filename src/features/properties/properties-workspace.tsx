@@ -620,7 +620,11 @@ export function PropertiesWorkspace() {
             data={filtered}
             columns={columns}
             getRowId={(space) => space.id}
-            searchable={false}
+            getSearchText={(space) => {
+              const tenant = db.tenants.find((item) => item.id === space.tenantId);
+              return `${space.code} ${space.name} ${space.description} ${tenant?.name ?? ""}`.toLowerCase();
+            }}
+            searchPlaceholder="Search spaces by code, name or tenant…"
             onRowClick={(space) => setSelectedSpaceId(space.id)}
             initialPageSize={10}
             emptyTitle="No spaces match these filters"
