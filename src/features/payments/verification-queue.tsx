@@ -11,6 +11,7 @@ import {
   Download,
   FileCheck2,
   Landmark,
+  Search,
   ShieldCheck,
   Smartphone,
   X,
@@ -31,6 +32,7 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { ConfirmDialog, ReasonDialog } from "@/components/shared/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   Select,
@@ -44,19 +46,41 @@ export function VerificationQueue() {
   const db = useDatabase();
   const ready = usePageReady();
   const [methodFilter, setMethodFilter] = React.useState("all");
+  const [searchQuery, setSearchQuery] = React.useState("");
   const [approveTarget, setApproveTarget] = React.useState<Payment | null>(null);
   const [rejectTarget, setRejectTarget] = React.useState<Payment | null>(null);
 
   const pending = db.payments
     .filter((payment) => payment.verification === "pending")
     .sort((a, b) => a.date.localeCompare(b.date));
-  const filtered = pending.filter(
-    (payment) =>
-      methodFilter === "all" ||
-      (methodFilter === "bank" && payment.method === "bank_transfer") ||
-      (methodFilter === "momo" &&
-        (payment.method === "mtn_momo" || payment.method === "airtel_money")),
-  );
+  const needle = searchQuery.trim().toLowerCase();
+  const paymentMatchesSearch = (payment: Payment): boolean => {
+    if (!needle) return true;
+    const tenant = db.tenants.find((item) => item.id === payment.tenantId);
+    const invoice = db.invoices.find((item) => item.id === payment.invoiceId);
+    return [
+      tenant?.name ?? "",
+      payment.reference,
+      invoice?.number ?? "",
+      payment.method,
+      payment.date,
+      payment.phone ?? "",
+      payment.bankName ?? "",
+      payment.proofName ?? "",
+    ]
+      .join(" ")
+      .toLowerCase()
+      .includes(needle);
+  };
+  const filtered = pending
+    .filter(
+      (payment) =>
+        methodFilter === "all" ||
+        (methodFilter === "bank" && payment.method === "bank_transfer") ||
+        (methodFilter === "momo" &&
+          (payment.method === "mtn_momo" || payment.method === "airtel_money")),
+    )
+    .filter(paymentMatchesSearch);
   const month = currentMonthKey();
   const verifiedThisMonth = db.payments.filter(
     (payment) =>
@@ -71,10 +95,17 @@ export function VerificationQueue() {
   const awaiting = pending.reduce((sum, payment) => sum + payment.amount, 0);
   const verifiedAmount = verifiedThisMonth.reduce((sum, payment) => sum + payment.amount, 0);
   const rejectedAmount = rejectedTransfers.reduce((sum, payment) => sum + payment.amount, 0);
-  const bankPending = pending.filter((payment) => payment.method === "bank_transfer");
-  const momoPending = pending.filter(
-    (payment) => payment.method === "mtn_momo" || payment.method === "airtel_money",
-  );
+  const bankPending = pending
+    .filter((payment) => payment.method === "bank_transfer")
+    .filter(paymentMatchesSearch);
+  const momoPending = pending
+    .filter(
+      (payment) => payment.method === "mtn_momo" || payment.method === "airtel_money",
+    )
+    .filter(paymentMatchesSearch);
+  // When a search is active, preview lists show all matches instead of a fixed slice.
+  const bankDisplayList = needle ? bankPending : bankPending.slice(0, 4);
+  const momoDisplayList = needle ? momoPending : momoPending.slice(0, 4);
 
   if (!ready) {
     return (
@@ -196,22 +227,42 @@ export function VerificationQueue() {
               Approve or reject pending proofs. Approved payments are applied to invoices immediately.
             </p>
           </div>
-          <span className="text-xs text-muted-foreground">{filtered.length} shown</span>
+          <div className="flex items-center gap-2">
+            <div className="relative w-full sm:max-w-[240px]">
+              <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder="Search tenant, reference, invoice, method…"
+                className="h-9 rounded-input bg-background pl-12 text-sm"
+              />
+            </div>
+            <span className="text-xs text-muted-foreground">{filtered.length} shown</span>
+          </div>
         </div>
         {filtered.length === 0 ? (
           <div className="rounded-card bg-surface">
             <EmptyState
               icon={BadgeCheck}
-              title="Queue is clear"
+              title={needle ? "No matches" : "Queue is clear"}
               description={
                 pending.length === 0
                   ? "Every submitted payment has been reviewed. New bank proofs will appear here."
-                  : "No pending payments match this channel filter."
+                  : needle
+                    ? "No pending payments match this search."
+                    : "No pending payments match this channel filter."
               }
               action={
-                methodFilter !== "all" ? (
-                  <Button variant="outline" size="sm" onClick={() => setMethodFilter("all")}>
-                    Show all channels
+                methodFilter !== "all" || needle ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setMethodFilter("all");
+                      setSearchQuery("");
+                    }}
+                  >
+                    Show all
                   </Button>
                 ) : undefined
               }
@@ -333,7 +384,7 @@ export function VerificationQueue() {
       <div className="mt-5 grid gap-4 lg:grid-cols-2">
         <SectionCard title="Bank transfers" description="Require statement matching before approval">
           <div className="divide-y divide-border/70">
-            {bankPending.slice(0, 4).map((payment) => {
+            {bankDisplayList.map((payment) => {
               const tenant = db.tenants.find((item) => item.id === payment.tenantId);
               return (
                 <div key={payment.id} className="flex items-center gap-3 px-5 py-3">
@@ -352,7 +403,9 @@ export function VerificationQueue() {
             })}
             {bankPending.length === 0 && (
               <p className="px-5 py-8 text-center text-xs text-muted-foreground">
-                No bank transfers awaiting review.
+                {needle
+                  ? "No bank transfers match this search."
+                  : "No bank transfers awaiting review."}
               </p>
             )}
           </div>
@@ -360,7 +413,7 @@ export function VerificationQueue() {
 
         <SectionCard title="Mobile money" description="Verify against merchant transaction history">
           <div className="divide-y divide-border/70">
-            {momoPending.slice(0, 4).map((payment) => {
+            {momoDisplayList.map((payment) => {
               const tenant = db.tenants.find((item) => item.id === payment.tenantId);
               return (
                 <div key={payment.id} className="flex items-center gap-3 px-5 py-3">
@@ -379,7 +432,9 @@ export function VerificationQueue() {
             })}
             {momoPending.length === 0 && (
               <p className="px-5 py-8 text-center text-xs text-muted-foreground">
-                No mobile money payments awaiting review.
+                {needle
+                  ? "No mobile money payments match this search."
+                  : "No mobile money payments awaiting review."}
               </p>
             )}
           </div>
