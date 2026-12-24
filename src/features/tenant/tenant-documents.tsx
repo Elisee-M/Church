@@ -12,6 +12,7 @@ import {
   Loader2,
   ReceiptText,
   ScrollText,
+  Search,
   ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -39,6 +40,7 @@ import {
 } from "@/lib/storage/tenant-documents";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import {
   Dialog,
   DialogContent,
@@ -93,6 +95,23 @@ export function TenantDocuments() {
   const [uploads, setUploads] = React.useState<StoredTenantDocument[]>([]);
   const [uploadsLoading, setUploadsLoading] = React.useState(true);
   const [uploading, setUploading] = React.useState(false);
+  const [documentQuery, setDocumentQuery] = React.useState("");
+  const [fileQuery, setFileQuery] = React.useState("");
+
+  const documentQueryNormalized = documentQuery.trim().toLowerCase();
+  const visibleDocuments = documentQueryNormalized
+    ? documents.filter((document) => {
+        const meta = DOC_META[document.type];
+        return [document.name, meta?.label ?? document.type, document.type]
+          .join(" ")
+          .toLowerCase()
+          .includes(documentQueryNormalized);
+      })
+    : documents;
+  const fileQueryNormalized = fileQuery.trim().toLowerCase();
+  const visibleUploads = fileQueryNormalized
+    ? uploads.filter((file) => file.name.toLowerCase().includes(fileQueryNormalized))
+    : uploads;
 
   const loadUploads = React.useCallback(async () => {
     if (!tenantId) {
@@ -204,17 +223,34 @@ export function TenantDocuments() {
       <SectionCard
         title="Document library"
         description="Only documents related to your account are shown"
-        action={<Badge variant="neutral">{documents.length} files</Badge>}
+        action={
+          <>
+            <div className="relative w-full sm:max-w-[220px]">
+              <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={documentQuery}
+                onChange={(event) => setDocumentQuery(event.target.value)}
+                placeholder="Search documents…"
+                className="h-9 rounded-input bg-background pl-12 text-sm"
+              />
+            </div>
+            <Badge variant="neutral">{visibleDocuments.length} files</Badge>
+          </>
+        }
       >
-        {documents.length === 0 ? (
+        {visibleDocuments.length === 0 ? (
           <EmptyState
             icon={FolderOpen}
-            title="No documents yet"
-            description="Invoices, receipts and agreement documents will appear here as they are issued."
+            title={documentQueryNormalized ? "No matches" : "No documents yet"}
+            description={
+              documentQueryNormalized
+                ? "Try a different name or type."
+                : "Invoices, receipts and agreement documents will appear here as they are issued."
+            }
           />
         ) : (
           <div className="divide-y divide-border/70">
-            {documents.map((document) => {
+            {visibleDocuments.map((document) => {
               const meta = DOC_META[document.type];
               return (
                 <div key={document.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
@@ -278,6 +314,15 @@ export function TenantDocuments() {
         description="Private files you share with the property team"
         action={
           <>
+            <div className="relative w-full sm:max-w-[200px]">
+              <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={fileQuery}
+                onChange={(event) => setFileQuery(event.target.value)}
+                placeholder="Search files…"
+                className="h-9 rounded-input bg-background pl-12 text-sm"
+              />
+            </div>
             <input
               ref={uploadInput}
               type="file"
@@ -304,15 +349,19 @@ export function TenantDocuments() {
           <div className="flex items-center justify-center gap-2 px-5 py-10 text-xs text-muted-foreground">
             <Loader2 className="size-4 animate-spin" /> Loading uploaded files…
           </div>
-        ) : uploads.length === 0 ? (
+        ) : visibleUploads.length === 0 ? (
           <EmptyState
             icon={FileUp}
-            title="No uploaded files"
-            description="Upload a bank slip, signed agreement or any document the property team should keep on file."
+            title={fileQueryNormalized ? "No matches" : "No uploaded files"}
+            description={
+              fileQueryNormalized
+                ? "Try a different file name."
+                : "Upload a bank slip, signed agreement or any document the property team should keep on file."
+            }
           />
         ) : (
           <div className="divide-y divide-border/70">
-            {uploads.map((file) => (
+            {visibleUploads.map((file) => (
               <div key={file.path} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-primary dark:text-foreground">
                   <FolderOpen className="size-4" />
