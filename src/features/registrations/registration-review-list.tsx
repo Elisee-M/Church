@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Check, Loader2, Mail, Phone, X } from "lucide-react";
+import { Check, Loader2, Mail, Phone, Search, X } from "lucide-react";
 import { toast } from "sonner";
 import { reviewRegistrationAction } from "@/lib/actions/registration";
 import { formatDateTime } from "@/lib/utils";
@@ -39,8 +39,21 @@ export function RegistrationReviewList({
   const [approvalEmail, setApprovalEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [submitting, setSubmitting] = React.useState(false);
-  const pending = requests.filter((request) => request.status === "pending");
-  const reviewed = requests.filter((request) => request.status !== "pending");
+  const [searchQuery, setSearchQuery] = React.useState("");
+  const needle = searchQuery.trim().toLowerCase();
+  const matchesRequest = (request: RegistrationRequestRow) => {
+    if (!needle) return true;
+    return [request.full_name, request.email ?? "", request.phone, request.status]
+      .join(" ")
+      .toLowerCase()
+      .includes(needle);
+  };
+  const pending = requests.filter(
+    (request) => request.status === "pending" && matchesRequest(request),
+  );
+  const reviewed = requests.filter(
+    (request) => request.status !== "pending" && matchesRequest(request),
+  );
 
   const review = async (
     request: RegistrationRequestRow,
@@ -102,7 +115,7 @@ export function RegistrationReviewList({
   return (
     <div className="space-y-8">
       <section>
-        <div className="mb-3 flex items-end justify-between gap-3">
+        <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="font-display text-xl font-semibold tracking-[-0.02em]">
               Waiting for review
@@ -111,14 +124,29 @@ export function RegistrationReviewList({
               Check the name, email and phone number before confirming.
             </p>
           </div>
-          <Badge variant="warning">{pending.length} pending</Badge>
+          <div className="flex items-center gap-2">
+            <div className="relative w-full sm:max-w-[260px]">
+              <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder="Search name, email or phone…"
+                className="h-9 rounded-input bg-background pl-12 text-sm"
+              />
+            </div>
+            <Badge variant="warning">{pending.length} pending</Badge>
+          </div>
         </div>
 
         {pending.length === 0 ? (
           <div className="rounded-card bg-surface px-6 py-12 text-center">
-            <p className="font-display text-lg font-semibold">No requests waiting</p>
+            <p className="font-display text-lg font-semibold">
+              {needle ? "No matches" : "No requests waiting"}
+            </p>
             <p className="mt-2 text-sm text-muted-foreground">
-              New registrations will appear here.
+              {needle
+                ? "Try a different name, email or phone."
+                : "New registrations will appear here."}
             </p>
           </div>
         ) : (
@@ -174,19 +202,30 @@ export function RegistrationReviewList({
       </section>
 
       <section>
-        <div className="mb-3 flex items-end justify-between gap-3">
+        <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="font-display text-xl font-semibold tracking-[-0.02em]">Reviewed</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               A record of requests that were confirmed or rejected.
             </p>
           </div>
-          <Badge variant="neutral">{reviewed.length} reviewed</Badge>
+          <div className="flex items-center gap-2">
+            <div className="relative w-full sm:max-w-[260px]">
+              <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder="Search name, email or phone…"
+                className="h-9 rounded-input bg-background pl-12 text-sm"
+              />
+            </div>
+            <Badge variant="neutral">{reviewed.length} reviewed</Badge>
+          </div>
         </div>
 
         {reviewed.length === 0 ? (
           <div className="rounded-card bg-surface px-6 py-10 text-center text-sm text-muted-foreground">
-            Nothing has been reviewed yet.
+            {needle ? "No reviewed requests match this search." : "Nothing has been reviewed yet."}
           </div>
         ) : (
           <div className="divide-y divide-border/60 rounded-card bg-surface px-6">
