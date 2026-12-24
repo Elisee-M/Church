@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Download, FileUp, FolderOpen, Loader2 } from "lucide-react";
+import { Download, FileUp, FolderOpen, Loader2, Search } from "lucide-react";
 import { toast } from "sonner";
 
 import { formatDate } from "@/lib/utils";
@@ -20,6 +20,7 @@ import { SectionCard } from "@/components/shared/section-card";
 import { EmptyState, LoadingPanel } from "@/components/shared/states";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -38,12 +39,18 @@ export function AdminDocuments({ canUpload }: { canUpload: boolean }) {
   const [selectedId, setSelectedId] = React.useState("");
   const [organizationId, setOrganizationId] = React.useState("");
   const [files, setFiles] = React.useState<StoredTenantDocument[]>([]);
+  const [fileSearch, setFileSearch] = React.useState("");
   const [loading, setLoading] = React.useState(true);
   const [uploading, setUploading] = React.useState(false);
   const uploadInput = React.useRef<HTMLInputElement>(null);
 
   const selectedTenant = tenants.find((tenant) => tenant.id === selectedId) ?? tenants[0];
   const selectedTenantId = selectedTenant?.id ?? "";
+
+  const fileQuery = fileSearch.trim().toLowerCase();
+  const visibleFiles = fileQuery
+    ? files.filter((file) => file.name.toLowerCase().includes(fileQuery))
+    : files;
 
   const loadFiles = React.useCallback(async () => {
     if (!selectedTenantId) {
@@ -117,6 +124,15 @@ export function AdminDocuments({ canUpload }: { canUpload: boolean }) {
           description="Choose a tenant to view or upload documents"
           action={
             <div className="flex items-center gap-2">
+              <div className="relative w-full sm:max-w-[180px]">
+                <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  value={fileSearch}
+                  onChange={(event) => setFileSearch(event.target.value)}
+                  placeholder="Search files…"
+                  className="h-9 rounded-input bg-background pl-12 text-sm"
+                />
+              </div>
               <Select
                 value={selectedTenantId}
                 onValueChange={(value) => {
@@ -174,9 +190,13 @@ export function AdminDocuments({ canUpload }: { canUpload: boolean }) {
                   : "This tenant has not uploaded any files yet."
               }
             />
+          ) : visibleFiles.length === 0 ? (
+            <p className="px-5 py-8 text-center text-xs text-muted-foreground">
+              No files match this search.
+            </p>
           ) : (
             <div className="divide-y divide-border/70">
-              {files.map((file) => (
+              {visibleFiles.map((file) => (
                 <div key={file.path} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-primary dark:text-foreground">
                     <FolderOpen className="size-4" />
