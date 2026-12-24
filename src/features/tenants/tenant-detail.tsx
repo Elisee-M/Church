@@ -36,6 +36,7 @@ import { SectionCard } from "@/components/shared/section-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/states";
+import { ListSearchInput } from "@/components/shared/list-search-input";
 import { TenantFormDialog } from "./tenant-form-dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -47,6 +48,11 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
   const db = useDatabase();
   const [editing, setEditing] = React.useState(false);
   const [confirmStatus, setConfirmStatus] = React.useState(false);
+  const [spaceQuery, setSpaceQuery] = React.useState("");
+  const [agreementQuery, setAgreementQuery] = React.useState("");
+  const [invoiceQuery, setInvoiceQuery] = React.useState("");
+  const [paymentQuery, setPaymentQuery] = React.useState("");
+  const [documentQuery, setDocumentQuery] = React.useState("");
   const tenant = db.tenants.find((item) => item.id === tenantId);
   const summary = getTenantSummary(db, tenantId);
   const statement = getTenantStatement(db, tenantId);
@@ -61,6 +67,58 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
     .sort((a, b) => b.date.localeCompare(a.date));
   const documents = db.documents.filter((document) => document.tenantId === tenantId);
   const activeSpaces = summary.spaces;
+
+  const spaceQueryNormalized = spaceQuery.trim().toLowerCase();
+  const visibleSpaces = spaceQueryNormalized
+    ? activeSpaces.filter((space) => {
+        const haystack = [space.name, space.code, SPACE_CATEGORY_LABELS[space.category], space.status]
+          .join(" ")
+          .toLowerCase();
+        return haystack.includes(spaceQueryNormalized);
+      })
+    : activeSpaces;
+  const agreementQueryNormalized = agreementQuery.trim().toLowerCase();
+  const visibleAgreements = agreementQueryNormalized
+    ? agreements.filter((agreement) => {
+        const haystack = [agreement.reference, agreement.status].join(" ").toLowerCase();
+        return haystack.includes(agreementQueryNormalized);
+      })
+    : agreements;
+  const invoiceQueryNormalized = invoiceQuery.trim().toLowerCase();
+  const visibleInvoices = invoiceQueryNormalized
+    ? invoices.filter((invoice) => {
+        const haystack = [invoice.number, invoice.period, invoice.status].join(" ").toLowerCase();
+        return haystack.includes(invoiceQueryNormalized);
+      })
+    : invoices;
+  const paymentQueryNormalized = paymentQuery.trim().toLowerCase();
+  const visiblePayments = paymentQueryNormalized
+    ? payments.filter((payment) => {
+        const haystack = [PAYMENT_METHOD_SHORT[payment.method], payment.reference, payment.date]
+          .join(" ")
+          .toLowerCase();
+        return haystack.includes(paymentQueryNormalized);
+      })
+    : payments;
+  const documentQueryNormalized = documentQuery.trim().toLowerCase();
+  const visibleDocuments = documentQueryNormalized
+    ? documents.filter((document) => {
+        const haystack = [document.name, document.type].join(" ").toLowerCase();
+        return haystack.includes(documentQueryNormalized);
+      })
+    : documents;
+
+  // Without a search the previews keep their original limits; with a search
+  // every matching record is shown.
+  const invoiceDisplayList = invoiceQueryNormalized
+    ? visibleInvoices
+    : visibleInvoices.slice(0, 6);
+  const paymentDisplayList = paymentQueryNormalized
+    ? visiblePayments
+    : visiblePayments.slice(0, 4);
+  const documentDisplayList = documentQueryNormalized
+    ? visibleDocuments
+    : visibleDocuments.slice(0, 4);
 
   if (!tenant) {
     return (
@@ -216,16 +274,23 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
             title="Rented spaces"
             description={`${activeSpaces.length} spaces on record`}
             action={
-              <Button variant="ghost" size="icon-sm" asChild>
-                <Link href="/admin/properties">
-                  <ArrowRight className="size-4" />
-                  <span className="sr-only">Open properties</span>
-                </Link>
-              </Button>
+              <>
+                <ListSearchInput
+                  value={spaceQuery}
+                  onChange={setSpaceQuery}
+                  placeholder="Search spaces…"
+                />
+                <Button variant="ghost" size="icon-sm" asChild>
+                  <Link href="/admin/properties">
+                    <ArrowRight className="size-4" />
+                    <span className="sr-only">Open properties</span>
+                  </Link>
+                </Button>
+              </>
             }
           >
             <div className="divide-y divide-border/70">
-              {activeSpaces.map((space) => (
+              {visibleSpaces.map((space) => (
                 <div key={space.id} className="flex items-center justify-between gap-3 px-5 py-3">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{space.name}</p>
@@ -236,8 +301,12 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
                   <p className="shrink-0 text-xs font-semibold">{formatCurrency(space.monthlyRent, true)}</p>
                 </div>
               ))}
-              {activeSpaces.length === 0 && (
-                <p className="px-5 py-8 text-center text-xs text-muted-foreground">No spaces assigned.</p>
+              {visibleSpaces.length === 0 && (
+                <p className="px-5 py-8 text-center text-xs text-muted-foreground">
+                  {spaceQueryNormalized
+                    ? "No spaces match this search."
+                    : "No spaces assigned."}
+                </p>
               )}
             </div>
           </SectionCard>
@@ -278,15 +347,22 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
             title="Agreements"
             description="Rental terms, spaces and renewal status"
             action={
-              <Button variant="ghost" size="sm" asChild>
-                <Link href="/admin/agreements">
-                  All agreements <ArrowRight className="size-3.5" />
-                </Link>
-              </Button>
+              <>
+                <ListSearchInput
+                  value={agreementQuery}
+                  onChange={setAgreementQuery}
+                  placeholder="Search agreements…"
+                />
+                <Button variant="ghost" size="sm" asChild>
+                  <Link href="/admin/agreements">
+                    All agreements <ArrowRight className="size-3.5" />
+                  </Link>
+                </Button>
+              </>
             }
           >
             <div className="divide-y divide-border/70">
-              {agreements.map((agreement) => (
+              {visibleAgreements.map((agreement) => (
                 <div key={agreement.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
                   <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
                     <ScrollText className="size-3.5" />
@@ -309,8 +385,12 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
                   </div>
                 </div>
               ))}
-              {agreements.length === 0 && (
-                <p className="px-5 py-8 text-center text-xs text-muted-foreground">No agreements yet.</p>
+              {visibleAgreements.length === 0 && (
+                <p className="px-5 py-8 text-center text-xs text-muted-foreground">
+                  {agreementQueryNormalized
+                    ? "No agreements match this search."
+                    : "No agreements yet."}
+                </p>
               )}
             </div>
           </SectionCard>
@@ -319,15 +399,22 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
             title="Invoice history"
             description="All invoices issued to this tenant"
             action={
-              <Button variant="ghost" size="sm" asChild>
-                <Link href="/admin/invoices">
-                  All invoices <ArrowRight className="size-3.5" />
-                </Link>
-              </Button>
+              <>
+                <ListSearchInput
+                  value={invoiceQuery}
+                  onChange={setInvoiceQuery}
+                  placeholder="Search invoices…"
+                />
+                <Button variant="ghost" size="sm" asChild>
+                  <Link href="/admin/invoices">
+                    All invoices <ArrowRight className="size-3.5" />
+                  </Link>
+                </Button>
+              </>
             }
           >
             <div className="divide-y divide-border/70">
-              {invoices.slice(0, 6).map((invoice) => (
+              {invoiceDisplayList.map((invoice) => (
                 <Link
                   key={invoice.id}
                   href={`/admin/invoices/${invoice.id}`}
@@ -349,16 +436,30 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
                   </div>
                 </Link>
               ))}
-              {invoices.length === 0 && (
-                <p className="px-5 py-8 text-center text-xs text-muted-foreground">No invoices yet.</p>
+              {invoiceDisplayList.length === 0 && (
+                <p className="px-5 py-8 text-center text-xs text-muted-foreground">
+                  {invoiceQueryNormalized
+                    ? "No invoices match this search."
+                    : "No invoices yet."}
+                </p>
               )}
             </div>
           </SectionCard>
 
           <div className="grid gap-4 md:grid-cols-2">
-            <SectionCard title="Recent payments" description="Latest rent payments">
+            <SectionCard
+              title="Recent payments"
+              description="Latest rent payments"
+              action={
+                <ListSearchInput
+                  value={paymentQuery}
+                  onChange={setPaymentQuery}
+                  placeholder="Search payments…"
+                />
+              }
+            >
               <div className="divide-y divide-border/70">
-                {payments.slice(0, 4).map((payment) => (
+                {paymentDisplayList.map((payment) => (
                   <div key={payment.id} className="flex items-center justify-between gap-3 px-5 py-3">
                     <div className="min-w-0">
                       <p className="text-xs font-medium">{PAYMENT_METHOD_SHORT[payment.method]}</p>
@@ -372,15 +473,29 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
                     </div>
                   </div>
                 ))}
-                {payments.length === 0 && (
-                  <p className="px-5 py-8 text-center text-xs text-muted-foreground">No payments yet.</p>
+                {paymentDisplayList.length === 0 && (
+                  <p className="px-5 py-8 text-center text-xs text-muted-foreground">
+                    {paymentQueryNormalized
+                      ? "No payments match this search."
+                      : "No payments yet."}
+                  </p>
                 )}
               </div>
             </SectionCard>
 
-            <SectionCard title="Documents" description={`${documents.length} files on record`}>
+            <SectionCard
+              title="Documents"
+              description={`${documents.length} files on record`}
+              action={
+                <ListSearchInput
+                  value={documentQuery}
+                  onChange={setDocumentQuery}
+                  placeholder="Search documents…"
+                />
+              }
+            >
               <div className="divide-y divide-border/70">
-                {documents.slice(0, 4).map((document) => (
+                {documentDisplayList.map((document) => (
                   <div key={document.id} className="flex items-center gap-3 px-5 py-3">
                     <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
                       <FileText className="size-3.5" />
@@ -396,8 +511,12 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
                     </Button>
                   </div>
                 ))}
-                {documents.length === 0 && (
-                  <p className="px-5 py-8 text-center text-xs text-muted-foreground">No documents yet.</p>
+                {documentDisplayList.length === 0 && (
+                  <p className="px-5 py-8 text-center text-xs text-muted-foreground">
+                    {documentQueryNormalized
+                      ? "No documents match this search."
+                      : "No documents yet."}
+                  </p>
                 )}
               </div>
             </SectionCard>
