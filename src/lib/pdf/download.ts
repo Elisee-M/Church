@@ -43,12 +43,12 @@ export async function downloadReceiptPdf(payment: Payment, db: Database) {
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(18);
-  doc.setTextColor(15, 17, 21);
+  doc.setTextColor(17, 24, 39);
   doc.text(orgName, margin, y);
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
-  doc.setTextColor(107, 114, 128);
+  doc.setTextColor(75, 85, 99);
   y += 16;
   const orgLine = [org.address, org.city, org.phone, org.email].filter(Boolean).join(" · ");
   doc.text(orgLine || "Property and rental office", margin, y);
@@ -59,14 +59,14 @@ export async function downloadReceiptPdf(payment: Payment, db: Database) {
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(10);
-  doc.setTextColor(107, 114, 128);
+  doc.setTextColor(75, 85, 99);
   doc.text("PAYMENT RECEIPT", pageW - margin, 46, { align: "right" });
   doc.setFontSize(12);
-  doc.setTextColor(15, 17, 21);
+  doc.setTextColor(17, 24, 39);
   doc.text(payment.reference || payment.id, pageW - margin, 62, { align: "right" });
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
-  doc.setTextColor(107, 114, 128);
+  doc.setTextColor(75, 85, 99);
   doc.text(formatDate(payment.date), pageW - margin, 78, { align: "right" });
 
   y = 112;
@@ -74,17 +74,17 @@ export async function downloadReceiptPdf(payment: Payment, db: Database) {
   doc.roundedRect(margin, y, contentW, 70, 8, 8, "F");
   doc.setFont("helvetica", "bold");
   doc.setFontSize(9);
-  doc.setTextColor(107, 114, 128);
+  doc.setTextColor(75, 85, 99);
   doc.text(reversed ? "AMOUNT REVERSED" : "AMOUNT RECEIVED", margin + 16, y + 20);
   doc.setFontSize(24);
-  doc.setTextColor(15, 17, 21);
+  doc.setTextColor(17, 24, 39);
   doc.text(formatCurrency(Math.abs(payment.amount)), margin + 16, y + 50);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
-  doc.setTextColor(107, 114, 128);
+  doc.setTextColor(75, 85, 99);
   doc.text("Status", pageW - margin - 16, y + 20, { align: "right" });
   doc.setFont("helvetica", "bold");
-  doc.setTextColor(15, 17, 21);
+  doc.setTextColor(17, 24, 39);
   doc.text(
     PAYMENT_STATUS_LABELS[payment.status] ?? String(payment.status),
     pageW - margin - 16,
@@ -95,18 +95,18 @@ export async function downloadReceiptPdf(payment: Payment, db: Database) {
   y += 96;
   doc.setFont("helvetica", "bold");
   doc.setFontSize(9);
-  doc.setTextColor(107, 114, 128);
+  doc.setTextColor(75, 85, 99);
   doc.text("FROM", margin, y);
   doc.text("TO", margin + colW + 24, y);
   y += 14;
   doc.setFontSize(10);
-  doc.setTextColor(15, 17, 21);
+  doc.setTextColor(17, 24, 39);
   doc.text(orgName, margin, y);
   doc.text(tenant?.name ?? "Tenant", margin + colW + 24, y);
   y += 13;
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.5);
-  doc.setTextColor(107, 114, 128);
+  doc.setTextColor(75, 85, 99);
   const fromLines =
     [org.address, org.city, org.phone || org.email].filter(Boolean).join(" · ") || "Rwanda";
   const toLines =
@@ -146,11 +146,11 @@ export async function downloadReceiptPdf(payment: Payment, db: Database) {
     const yy = y + r * 34;
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8);
-    doc.setTextColor(107, 114, 128);
+    doc.setTextColor(75, 85, 99);
     doc.text(row[0].toUpperCase(), x, yy);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(9.5);
-    doc.setTextColor(15, 17, 21);
+    doc.setTextColor(17, 24, 39);
     doc.text(doc.splitTextToSize(row[1] || "—", colW).slice(0, 2), x, yy + 12);
   });
   y += Math.ceil(details.length / 2) * 34 + 4;
@@ -160,14 +160,14 @@ export async function downloadReceiptPdf(payment: Payment, db: Database) {
   doc.roundedRect(margin, y, contentW, balanceHeight, 8, 8, "F");
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8);
-  doc.setTextColor(107, 114, 128);
+  doc.setTextColor(75, 85, 99);
   doc.text("INVOICE BALANCE", margin + 14, y + 18);
 
   if (invoice) {
     const balanceRow = (label: string, value: string, offset: number, strong = false) => {
       doc.setFont("helvetica", strong ? "bold" : "normal");
       doc.setFontSize(9.5);
-      doc.setTextColor(strong ? 15 : 107, strong ? 17 : 114, strong ? 21 : 128);
+      doc.setTextColor(strong ? 17 : 75, strong ? 24 : 85, strong ? 39 : 99);
       doc.text(label, margin + 14, y + offset);
       doc.text(value, pageW - margin - 14, y + offset, { align: "right" });
     };
@@ -190,7 +190,7 @@ export async function downloadReceiptPdf(payment: Payment, db: Database) {
   } else {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9);
-    doc.setTextColor(107, 114, 128);
+    doc.setTextColor(75, 85, 99);
     doc.text(
       `Related invoice is no longer available. Payment amount: ${formatCurrency(payment.amount)}.`,
       margin + 14,
@@ -205,7 +205,7 @@ export async function downloadReceiptPdf(payment: Payment, db: Database) {
     doc.roundedRect(margin, y, contentW, 38, 8, 8, "F");
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8.5);
-    doc.setTextColor(107, 114, 128);
+    doc.setTextColor(75, 85, 99);
     doc.text(
       doc.splitTextToSize(payment.notes, contentW - 24).slice(0, 2),
       margin + 12,
@@ -220,7 +220,7 @@ export async function downloadReceiptPdf(payment: Payment, db: Database) {
   y += 16;
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.5);
-  doc.setTextColor(107, 114, 128);
+  doc.setTextColor(75, 85, 99);
   doc.text(
     `Generated with Genzura · Provided by ${orgName}. This receipt confirms a payment received by ${orgName} and is not an EBM fiscal invoice.`,
     margin,
