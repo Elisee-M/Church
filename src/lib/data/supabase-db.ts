@@ -427,6 +427,12 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
     return "not_required";
   }
 
+  const profiles = asArray<any>(profilesRes.data);
+  const profileNameById = new Map<string, string>();
+  for (const profile of profiles) {
+    profileNameById.set(profile.id, profile.full_name ?? profile.email ?? "User");
+  }
+
   const payments: Payment[] = asArray<any>(paymentsRes.data).map((p) => ({
     id: p.id,
     reference: p.transaction_reference ?? p.provider_transaction_id ?? p.id.slice(0, 8),
@@ -444,7 +450,8 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
       : undefined,
     cashReceivedBy: p.cash_received_by ?? undefined,
     ebmReference: undefined,
-    verifiedBy: p.verified_by ?? undefined,
+    verifiedBy:
+      (p.verified_by ? profileNameById.get(p.verified_by) : undefined) ?? p.verified_by ?? undefined,
     verifiedAt: p.verified_at ?? undefined,
     notes: p.notes ?? undefined,
     createdAt: p.created_at,
@@ -470,7 +477,6 @@ export async function fetchDatabaseFromSupabase(): Promise<Database> {
     receiptName: e.receipt_document_path ? e.receipt_document_path.split("/").pop() : undefined,
   }));
 
-  const profiles = asArray<any>(profilesRes.data);
   const roles = asArray<any>(userRolesRes.data);
   const rolesByUser = new Map<string, string[]>();
   for (const r of roles) {
