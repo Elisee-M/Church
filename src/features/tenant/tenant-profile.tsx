@@ -114,19 +114,19 @@ export function TenantProfile() {
 
               <dl className="mt-4 space-y-2.5 text-xs">
                 <div className="flex items-center gap-2">
-                  <Mail className="size-3.5 text-muted-foreground" />
-                  <span className="truncate">{tenant.email}</span>
+                  <Mail className="size-3.5 shrink-0 text-muted-foreground" />
+                  <span className="min-w-0 break-all">{tenant.email}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Phone className="size-3.5 text-muted-foreground" />
-                  <span>{tenant.phone}</span>
+                  <Phone className="size-3.5 shrink-0 text-muted-foreground" />
+                  <span className="min-w-0 break-words">{tenant.phone}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <MapPin className="size-3.5 text-muted-foreground" />
-                  <span>{tenant.address}</span>
+                  <MapPin className="size-3.5 shrink-0 text-muted-foreground" />
+                  <span className="min-w-0 break-words">{tenant.address}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Building2 className="size-3.5 text-muted-foreground" />
+                  <Building2 className="size-3.5 shrink-0 text-muted-foreground" />
                   <span>
                     {summary.spaces.length} rented space{summary.spaces.length === 1 ? "" : "s"}
                   </span>
@@ -136,12 +136,14 @@ export function TenantProfile() {
               <div className="mt-4 grid grid-cols-2 gap-2">
                 <div className="rounded-xl bg-background p-2.5">
                   <p className="text-xs uppercase tracking-wide text-muted-foreground">Monthly rent</p>
-                  <p className="mt-0.5 text-sm font-semibold">{formatCurrency(summary.monthlyRent)}</p>
+                  <p className="mt-0.5 break-words text-xs font-semibold sm:text-sm">
+                    {formatCurrency(summary.monthlyRent)}
+                  </p>
                 </div>
                 <div className="rounded-xl bg-background p-2.5">
                   <p className="text-xs uppercase tracking-wide text-muted-foreground">Balance</p>
                   <p
-                    className={`mt-0.5 text-sm font-semibold ${
+                    className={`mt-0.5 break-words text-xs font-semibold sm:text-sm ${
                       summary.balance > 0 ? "text-warning" : "text-success"
                     }`}
                   >
