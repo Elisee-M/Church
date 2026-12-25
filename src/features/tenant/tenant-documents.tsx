@@ -224,8 +224,8 @@ export function TenantDocuments() {
         title="Document library"
         description="Only documents related to your account are shown"
         action={
-          <>
-            <div className="relative w-full sm:max-w-[220px]">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative w-full sm:w-auto sm:max-w-[220px]">
               <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={documentQuery}
@@ -235,7 +235,7 @@ export function TenantDocuments() {
               />
             </div>
             <Badge variant="neutral">{visibleDocuments.length} files</Badge>
-          </>
+          </div>
         }
       >
         {visibleDocuments.length === 0 ? (
@@ -313,8 +313,8 @@ export function TenantDocuments() {
         title="Uploaded files"
         description="Private files you share with the property team"
         action={
-          <>
-            <div className="relative w-full sm:max-w-[200px]">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative w-full sm:w-auto sm:max-w-[200px]">
               <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={fileQuery}
@@ -342,7 +342,7 @@ export function TenantDocuments() {
               )}
               Upload file
             </Button>
-          </>
+          </div>
         }
       >
         {uploadsLoading ? (
