@@ -102,7 +102,7 @@ export function TenantRentals() {
             <div className="flex items-center gap-6">
               <div>
                 <p className="text-xs uppercase tracking-wide text-muted-foreground">Monthly rent</p>
-                <p className="mt-0.5 font-display text-[22px] font-semibold">
+                <p className="mt-0.5 break-words font-display text-[18px] font-semibold sm:text-[22px]">
                   {formatCurrency(summary.monthlyRent)}
                 </p>
               </div>
@@ -130,7 +130,9 @@ export function TenantRentals() {
                 <p className="text-xs uppercase tracking-wide text-muted-foreground">
                   {item.label}
                 </p>
-                <p className={`mt-1 text-sm font-semibold ${item.tone ?? ""}`}>{item.value}</p>
+                <p className={`mt-1 break-words text-xs font-semibold sm:text-sm ${item.tone ?? ""}`}>
+                  {item.value}
+                </p>
               </div>
             ))}
           </div>
@@ -190,9 +192,9 @@ export function TenantRentals() {
                       </span>
                     </div>
                     <Separator className="my-3" />
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <span className="text-xs text-muted-foreground">Monthly rent</span>
-                      <span className="text-sm font-semibold">
+                      <span className="min-w-0 break-words text-right text-sm font-semibold">
                         {formatCurrency(line?.monthlyRent ?? space.monthlyRent)}
                       </span>
                     </div>
