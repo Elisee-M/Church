@@ -77,7 +77,7 @@ export function otpVerificationTemplate({
 export function passwordResetTemplate({
   resetUrl,
   recipientName,
-  expiresInMinutes = 30,
+  expiresInMinutes = 10,
 }: PasswordResetEmailOptions): EmailTemplate {
   const url = safeUrl(resetUrl);
   if (url === "#") {
