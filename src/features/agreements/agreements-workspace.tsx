@@ -351,21 +351,27 @@ export function AgreementsWorkspace() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-xl bg-background p-3">
                   <p className="text-xs uppercase tracking-wide text-muted-foreground">Monthly rent</p>
-                  <p className="mt-0.5 text-[16px] font-semibold">
+                  <p className="mt-0.5 break-words text-[13px] font-semibold sm:text-[16px]">
                     {formatCurrency(selected.lineItems.reduce((sum, line) => sum + line.monthlyRent, 0))}
                   </p>
                 </div>
                 <div className="rounded-xl bg-background p-3">
                   <p className="text-xs uppercase tracking-wide text-muted-foreground">Deposit</p>
-                  <p className="mt-0.5 text-[16px] font-semibold">{formatCurrency(selected.deposit)}</p>
+                  <p className="mt-0.5 break-words text-[13px] font-semibold sm:text-[16px]">
+                    {formatCurrency(selected.deposit)}
+                  </p>
                 </div>
                 <div className="rounded-xl bg-background p-3">
                   <p className="text-xs uppercase tracking-wide text-muted-foreground">Start date</p>
-                  <p className="mt-0.5 text-sm font-medium">{formatDate(selected.startDate, "long")}</p>
+                  <p className="mt-0.5 break-words text-xs font-medium sm:text-sm">
+                    {formatDate(selected.startDate, "long")}
+                  </p>
                 </div>
                 <div className="rounded-xl bg-background p-3">
                   <p className="text-xs uppercase tracking-wide text-muted-foreground">End date</p>
-                  <p className="mt-0.5 text-sm font-medium">{formatDate(selected.endDate, "long")}</p>
+                  <p className="mt-0.5 break-words text-xs font-medium sm:text-sm">
+                    {formatDate(selected.endDate, "long")}
+                  </p>
                 </div>
               </div>
 
