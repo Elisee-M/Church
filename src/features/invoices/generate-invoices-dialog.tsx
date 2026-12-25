@@ -194,7 +194,9 @@ export function GenerateInvoicesDialog({ onClose }: { onClose: () => void }) {
               <p className="text-xs font-medium">Projected rent</p>
               <Badge variant="navy">{monthLabel(period)}</Badge>
             </div>
-            <p className="mt-1 font-display text-[22px] font-semibold">{formatCurrency(projected)}</p>
+            <p className="mt-1 break-words font-display text-[18px] font-semibold sm:text-[22px]">
+              {formatCurrency(projected)}
+            </p>
             <p className="mt-1 text-xs text-muted-foreground">
               {alreadyInvoiced} agreement{alreadyInvoiced === 1 ? "" : "s"} already invoiced for this
               month · {openBalances} invoices currently carry a balance.
