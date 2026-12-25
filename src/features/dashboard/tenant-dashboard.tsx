@@ -114,7 +114,7 @@ export function TenantDashboard() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div className="rounded-card bg-primary-gradient p-6 text-white sm:col-span-2 xl:col-span-1">
           <p className="text-sm font-medium text-white/80">Current balance</p>
-          <p className="mt-3 font-display text-[32px] font-semibold leading-none tracking-[-0.03em]">
+          <p className="mt-3 break-words font-display text-[24px] font-semibold leading-tight tracking-[-0.03em] sm:text-[32px] sm:leading-none">
             {formatCurrency(summary.balance)}
           </p>
           <p className="mt-2 text-xs text-white/80">
@@ -172,7 +172,7 @@ export function TenantDashboard() {
                   <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                     Balance due
                   </p>
-                  <p className="mt-1 font-display text-[30px] font-semibold leading-none tracking-tight">
+                  <p className="mt-1 break-words font-display text-[24px] font-semibold leading-tight tracking-tight sm:text-[30px] sm:leading-none">
                     {formatCurrency(invoiceBalance(invoice))}
                   </p>
                   <p className="mt-1.5 text-xs text-muted-foreground">
