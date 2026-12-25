@@ -7,7 +7,7 @@ export function ListSearchInput({
   value,
   onChange,
   placeholder,
-  className = "relative w-full sm:max-w-[200px]",
+  className = "relative w-full sm:w-auto sm:max-w-[200px]",
 }: {
   value: string;
   onChange: (value: string) => void;
