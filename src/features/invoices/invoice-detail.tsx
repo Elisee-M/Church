@@ -537,7 +537,7 @@ export function InvoiceDetail({
                 </DialogDescription>
               </DialogHeader>
             </div>
-            <div className="p-4">
+            <div className="p-2 sm:p-4">
               <PaymentReceiptDocument payment={receipt} />
             </div>
             <div className="flex justify-end gap-2 border-t border-border p-4">
