@@ -444,7 +444,7 @@ export function TenantDocuments() {
                 <DialogDescription>{preview.payment.reference}</DialogDescription>
               </DialogHeader>
             </div>
-            <div className="print-area p-4">
+            <div className="print-area p-2 sm:p-4">
               <PaymentReceiptDocument payment={preview.payment} />
             </div>
             <div className="flex justify-end gap-2 border-t border-border p-4">
