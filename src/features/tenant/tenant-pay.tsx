@@ -175,7 +175,7 @@ export function TenantPay() {
       <div className="grid gap-4 xl:grid-cols-12">
         <div className="space-y-4 xl:col-span-7">
           <SectionCard title="1. Choose an invoice" description="Select the invoice and amount to pay">
-            <div className="space-y-4 px-6 pb-6">
+            <div className="space-y-4 px-4 pb-4 sm:px-6 sm:pb-6">
               <Field label="Invoice">
                 <Select
                   value={invoice?.id}
@@ -203,20 +203,22 @@ export function TenantPay() {
               </Field>
 
               {invoice && (
-                <div className="grid grid-cols-3 gap-3 rounded-xl bg-background p-4">
-                  <div>
-                    <p className="text-xs uppercase tracking-wide text-muted-foreground">Invoice</p>
-                    <p className="mt-0.5 text-xs font-medium">{formatCurrency(invoice.amount)}</p>
+                <div className="grid grid-cols-3 gap-2 rounded-xl bg-background p-3 sm:gap-3 sm:p-4">
+                  <div className="min-w-0">
+                    <p className="text-[11px] uppercase tracking-wide text-muted-foreground sm:text-xs">Invoice</p>
+                    <p className="mt-0.5 break-words text-[11px] font-medium sm:text-xs">
+                      {formatCurrency(invoice.amount)}
+                    </p>
                   </div>
-                  <div>
-                    <p className="text-xs uppercase tracking-wide text-muted-foreground">Paid</p>
-                    <p className="mt-0.5 text-xs font-medium text-success">
+                  <div className="min-w-0">
+                    <p className="text-[11px] uppercase tracking-wide text-muted-foreground sm:text-xs">Paid</p>
+                    <p className="mt-0.5 break-words text-[11px] font-medium text-success sm:text-xs">
                       {formatCurrency(invoice.amountPaid)}
                     </p>
                   </div>
-                  <div>
-                    <p className="text-xs uppercase tracking-wide text-muted-foreground">Balance</p>
-                    <p className="mt-0.5 text-xs font-semibold text-warning">
+                  <div className="min-w-0">
+                    <p className="text-[11px] uppercase tracking-wide text-muted-foreground sm:text-xs">Balance</p>
+                    <p className="mt-0.5 break-words text-[11px] font-semibold text-warning sm:text-xs">
                       {formatCurrency(balance)}
                     </p>
                   </div>
@@ -229,7 +231,7 @@ export function TenantPay() {
               description={bankMethod === "cash" ? "Submit your cash payment amount and who received it. No proof or other details required." : "Transfers and payments are reviewed by the finance team before they count as paid."}
               action={<Badge variant="warning">Verification required</Badge>}
             >
-              <div className="px-6 pb-6">
+              <div className="px-4 pb-4 sm:px-6 sm:pb-6">
                 {bankSubmitted ? (
                   <div className="rounded-card bg-warning-soft p-6 text-center">
                     <span className="mx-auto flex size-11 items-center justify-center rounded-full bg-warning/10 text-warning">
@@ -355,7 +357,7 @@ export function TenantPay() {
 
         <div className="space-y-4 xl:col-span-5">
           <SectionCard title="Payment summary" description="What you are paying now">
-            <div className="space-y-3 px-6 pb-6">
+            <div className="space-y-3 px-4 pb-4 sm:px-6 sm:pb-6">
               {invoice ? (
                 <>
                   <div className="rounded-lg border border-border p-3.5">
