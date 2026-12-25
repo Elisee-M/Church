@@ -40,7 +40,7 @@ function DialogContent({
       <DialogOverlay className={overlayClassName} />
       <DialogPrimitive.Content
         className={cn(
-          "fixed left-1/2 top-1/2 z-50 grid max-h-[92dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 animate-scale-in gap-4 overflow-y-auto rounded-card border-0 bg-card p-6 shadow-card thin-scrollbar",
+          "fixed left-1/2 top-1/2 z-50 grid max-h-[92dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 animate-scale-in gap-4 overflow-y-auto rounded-card border-0 bg-card p-4 shadow-card thin-scrollbar sm:p-6",
           className,
         )}
         {...props}
