@@ -124,8 +124,8 @@ export function RegistrationReviewList({
               Check the name, email and phone number before confirming.
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            <div className="relative w-full sm:max-w-[260px]">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative w-full sm:w-auto sm:max-w-[260px]">
               <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={searchQuery}
@@ -209,8 +209,8 @@ export function RegistrationReviewList({
               A record of requests that were confirmed or rejected.
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            <div className="relative w-full sm:max-w-[260px]">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative w-full sm:w-auto sm:max-w-[260px]">
               <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={searchQuery}
