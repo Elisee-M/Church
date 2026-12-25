@@ -592,7 +592,7 @@ export function PaymentsWorkspace({
                         <p className="text-xs font-semibold uppercase tracking-[0.08em]">
                           Proof of payment · awaiting verification
                         </p>
-                        <p className="mt-3 font-display text-3xl font-semibold leading-none text-foreground">
+                        <p className="mt-3 break-words font-display text-2xl font-semibold leading-tight text-foreground sm:text-3xl sm:leading-none">
                           {formatCurrency(selected.amount)}
                         </p>
                       </div>
@@ -639,7 +639,7 @@ export function PaymentsWorkspace({
                     <p className="text-xs font-semibold uppercase tracking-[0.08em]">
                       Failed transaction
                     </p>
-                    <p className="mt-3 font-display text-3xl font-semibold leading-none text-foreground">
+                    <p className="mt-3 break-words font-display text-2xl font-semibold leading-tight text-foreground sm:text-3xl sm:leading-none">
                       {formatCurrency(selected.amount)}
                     </p>
                     <p className="mt-3 text-sm leading-6">
