@@ -302,12 +302,12 @@ export function ReceiptsWorkspace() {
             title="Recent EBM references"
             description="External fiscal references linked to invoices"
             action={
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <ListSearchInput
                   value={recentEbmQuery}
                   onChange={setRecentEbmQuery}
                   placeholder="Search EBM references…"
-                  className="relative w-full sm:max-w-[180px]"
+                  className="relative w-full sm:w-auto sm:max-w-[180px]"
                 />
                 <Badge variant="warning">{invoicesWithEbm.length}</Badge>
               </div>
@@ -349,12 +349,12 @@ export function ReceiptsWorkspace() {
             title="Missing references"
             description="Paid invoices still awaiting an EBM reference"
             action={
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <ListSearchInput
                   value={missingEbmQuery}
                   onChange={setMissingEbmQuery}
                   placeholder="Search invoices…"
-                  className="relative w-full sm:max-w-[160px]"
+                  className="relative w-full sm:w-auto sm:max-w-[160px]"
                 />
                 <Badge variant={missingEbm.length > 0 ? "warning" : "success"}>
                   {missingEbm.length}
