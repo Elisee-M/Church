@@ -182,7 +182,7 @@ export function VerificationQueue() {
         <div className="rounded-card bg-surface p-4 xl:col-span-4">
           <p className="text-sm font-semibold">Verification overview</p>
           <p className="text-xs text-muted-foreground">This month&apos;s verified vs queue and rejected</p>
-          <div className="mt-2 flex items-center gap-3">
+          <div className="mt-2 flex flex-wrap items-center gap-3 sm:flex-nowrap">
             <div className="h-[140px] w-[140px] shrink-0">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -210,7 +210,7 @@ export function VerificationQueue() {
                 </PieChart>
               </ResponsiveContainer>
             </div>
-            <div className="space-y-1.5 text-xs">
+            <div className="min-w-0 flex-1 space-y-1.5 text-xs">
               <div className="flex items-center justify-between gap-3"><span className="flex items-center gap-1.5 text-muted-foreground"><span className="size-2 rounded-full bg-[#16a34a]" />Verified</span><span className="font-medium">{verifiedThisMonth.length} · {formatCurrency(verifiedAmount, true)}</span></div>
               <div className="flex items-center justify-between gap-3"><span className="flex items-center gap-1.5 text-muted-foreground"><span className="size-2 rounded-full bg-[#d97706]" />Pending</span><span className="font-medium">{pending.length} · {formatCurrency(awaiting, true)}</span></div>
               <div className="flex items-center justify-between gap-3"><span className="flex items-center gap-1.5 text-muted-foreground"><span className="size-2 rounded-full bg-[#dc2626]" />Rejected</span><span className="font-medium">{rejectedTransfers.length} · {formatCurrency(rejectedAmount, true)}</span></div>
@@ -227,8 +227,8 @@ export function VerificationQueue() {
               Approve or reject pending proofs. Approved payments are applied to invoices immediately.
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            <div className="relative w-full sm:max-w-[240px]">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative w-full sm:w-auto sm:max-w-[240px]">
               <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={searchQuery}
