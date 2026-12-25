@@ -274,7 +274,7 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
             title="Rented spaces"
             description={`${activeSpaces.length} spaces on record`}
             action={
-              <>
+              <div className="flex flex-wrap items-center gap-2">
                 <ListSearchInput
                   value={spaceQuery}
                   onChange={setSpaceQuery}
@@ -286,7 +286,7 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
                     <span className="sr-only">Open properties</span>
                   </Link>
                 </Button>
-              </>
+              </div>
             }
           >
             <div className="divide-y divide-border/70">
@@ -347,7 +347,7 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
             title="Agreements"
             description="Rental terms, spaces and renewal status"
             action={
-              <>
+              <div className="flex flex-wrap items-center gap-2">
                 <ListSearchInput
                   value={agreementQuery}
                   onChange={setAgreementQuery}
@@ -358,7 +358,7 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
                     All agreements <ArrowRight className="size-3.5" />
                   </Link>
                 </Button>
-              </>
+              </div>
             }
           >
             <div className="divide-y divide-border/70">
@@ -399,7 +399,7 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
             title="Invoice history"
             description="All invoices issued to this tenant"
             action={
-              <>
+              <div className="flex flex-wrap items-center gap-2">
                 <ListSearchInput
                   value={invoiceQuery}
                   onChange={setInvoiceQuery}
@@ -410,7 +410,7 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
                     All invoices <ArrowRight className="size-3.5" />
                   </Link>
                 </Button>
-              </>
+              </div>
             }
           >
             <div className="divide-y divide-border/70">
