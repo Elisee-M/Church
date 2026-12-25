@@ -74,7 +74,7 @@ export function OrganizationSwitcher() {
           <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-64">
+      <DropdownMenuContent align="end" className="w-[min(256px,calc(100vw-2rem))]">
         <DropdownMenuLabel className="normal-case tracking-normal">
           <p className="text-xs font-medium text-muted-foreground">Organizations</p>
         </DropdownMenuLabel>
