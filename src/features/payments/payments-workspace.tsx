@@ -582,7 +582,7 @@ export function PaymentsWorkspace({
               </SheetHeader>
             </div>
 
-            <div className="space-y-4 p-6">
+            <div className="space-y-4 p-4 sm:p-6">
               {selected.verification === "pending" ? (
                 <div className="overflow-hidden rounded-card bg-warning-soft text-warning-ink">
                   <div className="h-1 bg-warning" />
