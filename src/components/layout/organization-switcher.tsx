@@ -68,7 +68,7 @@ export function OrganizationSwitcher() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button className="flex h-11 max-w-[200px] items-center gap-2 rounded-pill bg-surface px-4 text-left text-sm font-medium transition-colors hover:bg-primary-soft">
+        <button className="flex h-9 max-w-[200px] items-center gap-1.5 rounded-pill bg-surface px-2.5 text-left text-sm font-medium transition-colors hover:bg-primary-soft sm:h-11 sm:gap-2 sm:px-4">
           <Building2 className="size-4 shrink-0 text-muted-foreground" />
           <span className="hidden truncate sm:block">{active?.organizationName ?? "Organization"}</span>
           <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" />
