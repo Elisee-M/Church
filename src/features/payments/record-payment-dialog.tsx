@@ -148,19 +148,21 @@ export function RecordPaymentDialog({
 
           {invoice && (
             <div className="grid grid-cols-3 gap-2 rounded-xl bg-background p-3">
-              <div>
-                <p className="text-xs uppercase tracking-wide text-muted-foreground">Invoice</p>
-                <p className="mt-0.5 text-xs font-medium">{formatCurrency(invoice.amount)}</p>
+              <div className="min-w-0">
+                <p className="text-[11px] uppercase tracking-wide text-muted-foreground sm:text-xs">Invoice</p>
+                <p className="mt-0.5 break-words text-[11px] font-medium sm:text-xs">
+                  {formatCurrency(invoice.amount)}
+                </p>
               </div>
-              <div>
-                <p className="text-xs uppercase tracking-wide text-muted-foreground">Paid</p>
-                <p className="mt-0.5 text-xs font-medium text-success">
+              <div className="min-w-0">
+                <p className="text-[11px] uppercase tracking-wide text-muted-foreground sm:text-xs">Paid</p>
+                <p className="mt-0.5 break-words text-[11px] font-medium text-success sm:text-xs">
                   {formatCurrency(invoice.amountPaid)}
                 </p>
               </div>
-              <div>
-                <p className="text-xs uppercase tracking-wide text-muted-foreground">Balance</p>
-                <p className="mt-0.5 text-xs font-semibold text-warning">
+              <div className="min-w-0">
+                <p className="text-[11px] uppercase tracking-wide text-muted-foreground sm:text-xs">Balance</p>
+                <p className="mt-0.5 break-words text-[11px] font-semibold text-warning sm:text-xs">
                   {formatCurrency(balance)}
                 </p>
               </div>
