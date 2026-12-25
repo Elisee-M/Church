@@ -123,8 +123,8 @@ export function AdminDocuments({ canUpload }: { canUpload: boolean }) {
           title="Tenant files"
           description="Choose a tenant to view or upload documents"
           action={
-            <div className="flex items-center gap-2">
-              <div className="relative w-full sm:max-w-[180px]">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative w-full sm:w-auto sm:max-w-[180px]">
                 <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   value={fileSearch}
@@ -140,7 +140,7 @@ export function AdminDocuments({ canUpload }: { canUpload: boolean }) {
                   setSelectedId(value);
                 }}
               >
-                <SelectTrigger size="sm" className="h-9 w-[190px] bg-background text-xs">
+                <SelectTrigger size="sm" className="h-9 w-full bg-background text-xs sm:w-[190px]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
