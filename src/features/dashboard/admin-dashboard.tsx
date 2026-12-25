@@ -190,9 +190,9 @@ export function AdminDashboard() {
           description={`${currentCycle} rent cycle`}
         >
           <div className="px-5 pb-5">
-            <div className="flex items-end justify-between">
-              <div>
-                <p className="font-display text-[32px] font-semibold leading-none tracking-tight">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div className="min-w-0">
+                <p className="font-display text-[26px] font-semibold leading-none tracking-tight sm:text-[32px]">
                   {formatPercent(metrics.collectionRate)}
                 </p>
                 <p className="mt-1.5 text-xs text-muted-foreground">of monthly expected rent</p>
