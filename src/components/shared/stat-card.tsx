@@ -55,7 +55,7 @@ export function StatCard({
           )}
         />
       ) : (
-        <p className="mt-3 font-display text-[24px] font-semibold leading-none tracking-[-0.03em] sm:text-[30px] md:text-[32px]">
+        <p className="mt-3 break-words font-display text-[19px] font-semibold leading-tight tracking-[-0.03em] sm:text-[30px] sm:leading-none md:text-[32px]">
           {value}
         </p>
       )}
