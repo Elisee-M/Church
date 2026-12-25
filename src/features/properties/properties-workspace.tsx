@@ -656,7 +656,9 @@ export function PropertiesWorkspace() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-xl bg-background p-3">
                   <p className="text-xs uppercase tracking-wide text-muted-foreground">Monthly rent</p>
-                  <p className="mt-0.5 text-[14px] font-semibold">{formatCurrency(selectedSpace.monthlyRent)}</p>
+                  <p className="mt-0.5 break-words text-[13px] font-semibold sm:text-[14px]">
+                    {formatCurrency(selectedSpace.monthlyRent)}
+                  </p>
                 </div>
                 <div className="rounded-xl bg-background p-3">
                   <p className="text-xs uppercase tracking-wide text-muted-foreground">Size</p>
