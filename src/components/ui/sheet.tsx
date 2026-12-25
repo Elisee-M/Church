@@ -23,8 +23,8 @@ function SheetContent({
       <SheetPrimitive.Content
         className={cn(
           "fixed z-50 flex flex-col bg-sidebar shadow-2xl transition ease-in-out",
-          side === "left" && "inset-y-0 left-0 h-full w-[290px] animate-in border-r border-sidebar-border",
-          side === "right" && "inset-y-0 right-0 h-full w-[320px] border-l border-sidebar-border",
+          side === "left" && "inset-y-0 left-0 h-full w-[min(290px,calc(100vw-1.5rem))] animate-in border-r border-sidebar-border",
+          side === "right" && "inset-y-0 right-0 h-full w-[min(320px,calc(100vw-1.5rem))] border-l border-sidebar-border",
           side === "top" && "inset-x-0 top-0 h-auto border-b border-sidebar-border",
           side === "bottom" && "inset-x-0 bottom-0 h-auto border-t border-sidebar-border",
           className,
