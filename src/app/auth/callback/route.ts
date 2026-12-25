@@ -8,12 +8,16 @@ export async function GET(request: Request) {
   const code = searchParams.get("code");
   const next = searchParams.get("next");
   const type = searchParams.get("type");
+  const isRecovery = type === "recovery" || next === "/auth/reset-password";
+  const expiredDestination = isRecovery
+    ? `${origin}/forgot-password?error=expired`
+    : `${origin}/login?error=auth_callback`;
 
   if (code) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
-      if (type === "recovery" || next === "/auth/reset-password") {
+      if (isRecovery) {
         return NextResponse.redirect(`${origin}/auth/reset-password`);
       }
       const {
@@ -37,7 +41,8 @@ export async function GET(request: Request) {
       }
       return NextResponse.redirect(`${origin}/login`);
     }
+    return NextResponse.redirect(expiredDestination);
   }
 
-  return NextResponse.redirect(`${origin}/login?error=auth_callback`);
+  return NextResponse.redirect(expiredDestination);
 }
