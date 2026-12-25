@@ -56,7 +56,7 @@ export function RentalInvoiceDocument({
   return (
     <div
       className={cn(
-        "mx-auto w-full max-w-[210mm] bg-white p-6 text-[#111111] sm:p-10",
+        "mx-auto w-full max-w-[210mm] bg-white p-4 text-[#111111] sm:p-10",
         className,
       )}
     >
@@ -85,7 +85,7 @@ export function RentalInvoiceDocument({
           )}
         </div>
 
-        <div className="text-right sm:min-w-52">
+        <div className="text-left sm:min-w-52 sm:text-right">
           <p className="text-lg font-bold uppercase tracking-[0.08em] sm:text-xl">
             Rental invoice
           </p>
@@ -125,7 +125,8 @@ export function RentalInvoiceDocument({
       <hr className="my-6 border-slate-200" />
 
       {/* Items */}
-      <table className="w-full table-fixed border-collapse text-[11px] sm:text-xs">
+      <div className="overflow-x-auto thin-scrollbar print:overflow-visible">
+        <table className="w-full min-w-[520px] table-fixed border-collapse text-[11px] print:min-w-full sm:text-xs">
         <thead>
           <tr className="border-b border-slate-200 text-[9px] uppercase tracking-[0.12em] text-slate-400 sm:text-[10px]">
             <th className="w-[40%] py-2 text-left font-medium">Item</th>
@@ -153,7 +154,8 @@ export function RentalInvoiceDocument({
             </tr>
           )}
         </tbody>
-      </table>
+        </table>
+      </div>
 
       {/* Totals */}
       <div className="mt-6 flex justify-end">
