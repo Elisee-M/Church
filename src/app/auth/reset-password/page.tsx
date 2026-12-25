@@ -37,7 +37,7 @@ export default function ResetPasswordPage() {
         toast.error("Reset link is invalid or expired", {
           description: "Request a new password reset link.",
         });
-        router.replace("/forgot-password");
+        router.replace("/forgot-password?error=expired");
       }
     });
   }, [router]);
