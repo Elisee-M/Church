@@ -51,7 +51,7 @@ export function UserMenu({ membershipRole }: { membershipRole?: AppRole }) {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <button className="flex h-11 items-center gap-2 rounded-pill bg-surface p-1 pr-3 transition-colors hover:bg-primary-soft">
+          <button className="flex h-9 items-center gap-2 rounded-pill bg-surface p-1 pr-1 transition-colors hover:bg-primary-soft sm:h-11 md:pr-3">
             <Avatar className="size-8">
               <AvatarFallback className="text-xs">{initials(user.name)}</AvatarFallback>
             </Avatar>
