@@ -293,7 +293,7 @@ function SettingsForm({
                     Generation is always confirmed manually in this demo.
                   </p>
                 </div>
-                <Switch
+                <Switch className="shrink-0"
                   checked={invoices.autoGenerateMonthly}
                   onCheckedChange={(checked) =>
                     setInvoices({ ...invoices, autoGenerateMonthly: checked })
@@ -326,7 +326,7 @@ function SettingsForm({
                     Penalties are shown as a separate line on overdue invoices, not baked into rent.
                   </p>
                 </div>
-                <Switch
+                <Switch className="shrink-0"
                   checked={penalties.enabled}
                   onCheckedChange={(checked) => setPenalties({ ...penalties, enabled: checked })}
                 />
@@ -424,7 +424,7 @@ function SettingsForm({
                       {channel.description}
                     </p>
                   </div>
-                  <Switch
+                  <Switch className="shrink-0"
                     checked={payments[channel.key]}
                     onCheckedChange={(checked) =>
                       setPayments({ ...payments, [channel.key]: checked })
@@ -482,7 +482,7 @@ function SettingsForm({
                     accountant.
                   </p>
                 </div>
-                <Switch
+                <Switch className="shrink-0"
                   checked={payments.requireVerificationForBank}
                   onCheckedChange={(checked) =>
                     setPayments({ ...payments, requireVerificationForBank: checked })
@@ -526,7 +526,7 @@ function SettingsForm({
                     Show the EBM panel on invoices so accountants can record references.
                   </p>
                 </div>
-                <Switch
+                <Switch className="shrink-0"
                   checked={ebm.enabled}
                   onCheckedChange={(checked) => setEbm({ ...ebm, enabled: checked })}
                 />
@@ -560,7 +560,7 @@ function SettingsForm({
                     When an EBM reference is recorded, show it on the related payment receipts.
                   </p>
                 </div>
-                <Switch
+                <Switch className="shrink-0"
                   checked={ebm.autoAttachReference}
                   onCheckedChange={(checked) => setEbm({ ...ebm, autoAttachReference: checked })}
                 />
