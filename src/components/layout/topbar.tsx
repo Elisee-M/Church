@@ -38,7 +38,7 @@ export function Topbar({
 
   return (
     <header className="sticky top-0 z-30 bg-background">
-      <div className="flex h-16 items-center gap-3 px-4 md:px-6 lg:px-8">
+      <div className="flex h-16 items-center gap-1.5 px-3 sm:gap-3 sm:px-4 md:px-6 lg:px-8">
         <Button variant="ghost" size="icon-sm" className="lg:hidden" onClick={onMenu}>
           <Menu className="size-5" />
           <span className="sr-only">Open navigation</span>
@@ -53,7 +53,7 @@ export function Topbar({
           </h1>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
           {membershipRole === "superadmin" && pathname === "/admin/dashboard" ? (
             <span className="hidden h-11 max-w-[180px] items-center gap-2 rounded-pill bg-surface px-4 text-sm font-medium sm:flex">
               <Building2 className="size-4 shrink-0 text-muted-foreground" />
